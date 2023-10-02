@@ -1,0 +1,10 @@
+<div class="relative">
+  <app-map-topbar />
+  <google-map width="100%" [height]="height" [zoom]="zoom" [center]="center" (mapClick)="click($event)">
+    <map-marker-clusterer>
+      <map-marker *ngFor="let marker of markers" [position]="marker.position" [label]="marker.label"
+        [title]="marker.title" [options]="marker.options">
+      </map-marker>
+    </map-marker-clusterer>
+  </google-map>
+</div>

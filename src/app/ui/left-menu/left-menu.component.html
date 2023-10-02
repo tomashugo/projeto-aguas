@@ -1,0 +1,102 @@
+<div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
+  <!-- Sidebar component, swap this element with another sidebar if you like -->
+  <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-600 px-6">
+    <div class="flex h-16 shrink-0 items-center">
+      <img class="h-8 w-auto" src="https://tailwindui.com/img/logos/mark.svg?color=white" alt="Your Company">
+    </div>
+    <nav class="flex flex-1 flex-col">
+      <ul role="list" class="flex flex-1 flex-col gap-y-7">
+        <li>
+          <ul role="list" class="-mx-2 space-y-1">
+            <li>
+              <!-- Current: "bg-indigo-700 text-white", Default: "text-indigo-200 hover:text-white hover:bg-indigo-700" -->
+              <a href="#"
+                class="bg-indigo-700 text-white group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                <svg class="h-6 w-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                  stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                </svg>
+                Início
+              </a>
+            </li>
+            <li>
+              <a href="#"
+                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" fill="none" viewBox="0 0 24 24"
+                  stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                </svg>
+                Usuários
+              </a>
+            </li>
+            <li>
+              <a href="#"
+                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 20L3 17V4L9 7M9 20L15 17M9 20V7M15 17L21 20V7L15 4M15 17V4M9 7L15 4" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Mapa
+              </a>
+            </li>
+            <li>
+              <a href="#"
+                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M2 5.25732C2 3.45835 3.567 2 5.5 2C7.433 2 9 3.45835 9 5.25732C9 7.04219 7.88292 9.12496 6.14003 9.86978C5.73374 10.0434 5.26626 10.0434 4.85997 9.86978C3.11708 9.12496 2 7.04219 2 5.25732Z"
+                    stroke="currentColor" stroke-width="1.5" />
+                  <path
+                    d="M15 17.2573C15 15.4584 16.567 14 18.5 14C20.433 14 22 15.4584 22 17.2573C22 19.0422 20.8829 21.125 19.14 21.8698C18.7337 22.0434 18.2663 22.0434 17.86 21.8698C16.1171 21.125 15 19.0422 15 17.2573Z"
+                    stroke="currentColor" stroke-width="1.5" />
+                  <path d="M18.5 17.5H18.509" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M5.49072 5.5H5.49972" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path
+                    d="M12.0002 4.25C11.586 4.25 11.2502 4.58579 11.2502 5C11.2502 5.41421 11.586 5.75 12.0002 5.75V4.25ZM12.0002 19L12.5305 19.5303C12.8234 19.2374 12.8234 18.7626 12.5305 18.4697L12.0002 19ZM17.2059 8.68732L17.6085 9.32007L17.2059 8.68732ZM6.79459 15.3127L7.19725 15.9454H7.19725L6.79459 15.3127ZM11.0305 16.9697C10.7377 16.6768 10.2628 16.6768 9.96989 16.9697C9.67699 17.2626 9.67699 17.7374 9.96989 18.0303L11.0305 16.9697ZM9.96989 19.9697C9.67699 20.2626 9.67699 20.7374 9.96989 21.0303C10.2628 21.3232 10.7377 21.3232 11.0305 21.0303L9.96989 19.9697ZM16.1321 4.25H12.0002V5.75H16.1321V4.25ZM12.0002 18.25H7.86833V19.75H12.0002V18.25ZM16.8032 8.05458L6.39193 14.6799L7.19725 15.9454L17.6085 9.32007L16.8032 8.05458ZM12.5305 18.4697L11.0305 16.9697L9.96989 18.0303L11.4699 19.5303L12.5305 18.4697ZM11.4699 18.4697L9.96989 19.9697L11.0305 21.0303L12.5305 19.5303L11.4699 18.4697ZM7.86833 18.25C6.61778 18.25 6.14219 16.6168 7.19725 15.9454L6.39193 14.6799C4.07083 16.157 5.11709 19.75 7.86833 19.75V18.25ZM16.1321 5.75C17.3827 5.75 17.8582 7.38318 16.8032 8.05458L17.6085 9.32007C19.9296 7.843 18.8833 4.25 16.1321 4.25V5.75Z"
+                    fill="currentColor" />
+                </svg>
+                Roteirizar
+              </a>
+            </li>
+            <li>
+              <a href="#"
+                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" fill="none" viewBox="0 0 24 24"
+                  stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+                </svg>
+                Base
+              </a>
+            </li>
+            <li>
+              <a href="#"
+                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" fill="none" viewBox="0 0 24 24"
+                  stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+                </svg>
+                Relatórios
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="-mx-6 mt-auto">
+          <a href="#"
+            class="flex items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700">
+            <img class="h-8 w-8 rounded-full bg-indigo-700"
+              src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=facearea&facepad=2&w=256&h=256&q=80"
+              alt="">
+            <span class="sr-only">Seu perfil</span>
+            <span aria-hidden="true">Tomás Almeida</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
