@@ -1,0 +1,129 @@
+export const cities = [
+  {
+    'cidade': 'São Gonçalo',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-2.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-3.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-4.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-5.json'
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/clientes/São-Gonçalo-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/clientes/São-Gonçalo-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/clientes/São-Gonçalo-2.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/clientes/São-Gonçalo-3.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/clientes/São-Gonçalo-4.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/clientes/São-Gonçalo-5.json'
+    ]
+  }, {
+    'cidade': 'Belford Roxo',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/belford-roxo/Belford-Roxo-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/belford-roxo/Belford-Roxo-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/belford-roxo/Belford-Roxo-2.json'
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/belford-roxo/clientes/Belford-Roxo-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/belford-roxo/clientes/Belford-Roxo-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/belford-roxo/clientes/Belford-Roxo-2.json'
+    ]
+  }, {
+    'cidade': 'Nova Iguaçu',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-2.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-3.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-4.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-5.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/Nova-Iguacu-6.json'
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-2.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-3.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-4.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-5.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nova-iguacu/clientes/Nova-Iguacu-6.json'
+    ]
+  }, {
+    'cidade': 'Duque de Caxias',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/Duque-de-Caxias-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/Duque-de-Caxias-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/Duque-de-Caxias-2.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/Duque-de-Caxias-3.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/clientes/Duque-de-Caxias-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/clientes/Duque-de-Caxias-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/clientes/Duque-de-Caxias-2.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/duque-de-caxias/clientes/Duque-de-Caxias-3.json',
+    ]
+  }, {
+    'cidade': 'São João de Meriti',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-joao-de-meriti/São-João-de-Meriti-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-joao-de-meriti/São-João-de-Meriti-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-joao-de-meriti/São-João-de-Meriti-2.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-joao-de-meriti/clientes/São-João-de-Meriti-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-joao-de-meriti/clientes/São-João-de-Meriti-1.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-joao-de-meriti/clientes/São-João-de-Meriti-2.json',
+    ]
+  }, {
+    'cidade': 'Magé',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/mage/Mage-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/mage/Mage-1.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/mage/clientes/Mage-0.json',
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/mage/clientes/Mage-1.json',
+    ]
+  }, {
+    'cidade': 'Itaboraí',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/itaborai/Itaborai.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/itaborai/clientes/Itaborai.json',
+    ]
+  }, {
+    'cidade': 'Japeri',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/japeri/Japeri.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/japeri/clientes/Japeri.json',
+    ]
+  }, {
+    'cidade': 'Maricá',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/marica/Marica.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/marica/clientes/Marica.json',
+    ]
+  }, {
+    'cidade': 'Mesquita',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/mesquita/Mesquita.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/mesquita/clientes/Mesquita.json',
+    ]
+  }, {
+    'cidade': 'Nilópolis',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nilopolis/Nilópolis.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/nilopolis/clientes/Nilópolis.json',
+    ]
+  }
+]
