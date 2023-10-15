@@ -10,9 +10,12 @@ export class ModalComponent {
   @Input() marker: any
   @Input() coordenadaSugerida?: any
 
+  hideModal () {
+    document.getElementById('modal')?.classList.add('hidden')
+  }
 
   irParaCoordenadaSugerida (lat: number, lng: number) {
-    document.getElementById('modal')?.classList.add('hidden')
     this.irParaCoordenada.emit({ lat, lng })
+    this.hideModal()
   }
 }

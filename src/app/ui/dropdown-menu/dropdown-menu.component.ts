@@ -11,6 +11,7 @@ export class DropdownMenuComponent {
   @Output() showCity = new EventEmitter<string>()
   @ViewChild('menuButton') menuButton!: ElementRef<HTMLButtonElement>
   @ViewChild('menu') menu!: ElementRef<HTMLDivElement>
+
   selected = ''
   filteredItems!: string[]
   status = false

@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MapInfoWindow } from '@angular/google-maps';
 import { MarkerClusterer } from '@googlemaps/markerclusterer';
 import { cities } from './cities';
@@ -17,16 +17,26 @@ type MyPolygon = {
   id: number
 }
 
+type PolylineOptionsType = {
+  path: google.maps.LatLngLiteral[]
+  geodesic: boolean
+  strokeColor: string
+  strokeOpacity: number
+  strokeWeight: number
+};
+
+
 @Component({
   selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css']
 })
-export class MapComponent implements OnInit {
+export class MapComponent implements OnInit, AfterViewInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow
   infoContent = ''
 
   url_coordenadas_ajustadas = 'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/coordenadas_ajustadas.json'
+  url_polyline = 'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/polyline.json'
 
   height!: number
   width!: number
@@ -41,6 +51,14 @@ export class MapComponent implements OnInit {
   coordenadasAjustadas: any[] = []
   coordenadaSugerida: any
   cityOptions!: any[]
+
+  polylineOptions: PolylineOptionsType = {
+    path: [],
+    geodesic: true,
+    strokeColor: '#FF0000',
+    strokeOpacity: 1.0,
+    strokeWeight: 3,
+  };
 
   urls = cities[1]['poligono']
 
@@ -155,14 +173,43 @@ export class MapComponent implements OnInit {
               fillOpacity: colors[i].fillOpacity,
               strokeColor: colors[i].strokeColor
             },
-            // id: Number(url?.split('-')?.pop()?.split('.')[0])
             id: i
           })
 
-          if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap });
           this.loading = false
         })
     })
+  }
+
+  ngAfterViewInit (): void {
+    this.http.get(this.url_polyline, this.httpOptions)
+      .subscribe((response: any) => {
+        this.polylineOptions.path = response
+
+
+        response.forEach((item: any, i: any) => {
+          if (i === 0) {
+            this.bouncingMarkers.push({
+              position: {
+                lat: Number(item.lat),
+                lng: Number(item.lng),
+              },
+              options: { animation: google.maps.Animation.BOUNCE },
+            })
+          }
+          else {
+            this.markers.push({
+              position: {
+                lat: Number(item.lat),
+                lng: Number(item.lng),
+              },
+              options: { animation: google.maps.Animation.BOUNCE },
+            })
+          }
+        })
+
+        if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap });
+      })
   }
 
   loaded () {
