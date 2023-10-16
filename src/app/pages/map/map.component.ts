@@ -151,9 +151,17 @@ export class MapComponent implements OnInit {
     }
   }
 
-
   resetBouncingMarkers () {
     this.bouncingMarkers = []
+  }
+
+  resetMapElements () {
+    this.bouncingMarkers = []
+    this.polygons = []
+    this.markers = []
+    this.clickedPolygon = -1
+    this.bouncingMarkers = []
+    this.polylineOptions.path = []
   }
 
   initMap (event: ButtonClickEvent) {
@@ -170,11 +178,8 @@ export class MapComponent implements OnInit {
       })
 
       this.urls = cities[this.index]['poligono']
-      this.polygons = []
-      this.markers = []
-      this.clickedPolygon = -1
-      this.bouncingMarkers = []
-      this.polylineOptions.path = []
+
+      this.resetMapElements()
 
       this.urls.forEach((url, i) => {
         this.http.get(url, this.httpOptions)
@@ -231,8 +236,7 @@ export class MapComponent implements OnInit {
   }
 
   initBdis (): void {
-    console.log(this.googleMap.data)
-    this.markers = []
+    this.resetMapElements()
     this.http.get(this.url_polyline, this.httpOptions)
       .subscribe((response: any) => {
         this.polylineOptions.path = response.map((item: any) => ({ 'lat': item.lat, 'lng': item.lng }))

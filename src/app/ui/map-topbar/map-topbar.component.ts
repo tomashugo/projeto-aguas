@@ -19,7 +19,7 @@ export class MapTopbarComponent {
   @ViewChild('menuCidades') menuCidades!: DropdownMenuComponent
   @ViewChild('menuRoteiros') menuRoteiros!: DropdownMenuComponent
 
-  selectedCity = ''
+  selected = ''
 
   emitEvent (label: string, selected: string) {
     this.buttonClick.emit({ label, selected: selected })
@@ -27,14 +27,16 @@ export class MapTopbarComponent {
 
   showCity (city: string) {
     this.emitEvent('Cidades', city)
+    this.menuRoteiros.buttonLabel = 'Roteiros'
   }
 
   showBdi (bdi: string) {
     this.emitEvent('Roteiros', bdi)
+    this.menuCidades.buttonLabel = 'Cidades'
   }
 
   selectedItem (item: string) {
-    this.selectedCity = item
+    this.selected = item
   }
 
   menuExpanded (event: DropdownMenuComponent) {
