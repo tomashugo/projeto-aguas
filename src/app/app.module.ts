@@ -1,16 +1,16 @@
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
+import { NgModule } from '@angular/core'
+import { BrowserModule } from '@angular/platform-browser'
 
-import { HttpClientModule } from '@angular/common/http';
-import { GoogleMapsModule } from '@angular/google-maps';
-import { RouterModule } from '@angular/router';
-import { AppComponent } from './app.component';
-import { HomeComponent } from './pages/home/home.component';
-import { MapComponent } from './pages/map/map.component';
-import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component';
-import { LeftMenuComponent } from './ui/left-menu/left-menu.component';
-import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component';
-import { ModalComponent } from './ui/modal/modal.component';
+import { HttpClientModule } from '@angular/common/http'
+import { GoogleMapsModule } from '@angular/google-maps'
+import { RouterModule } from '@angular/router'
+import { AppComponent } from './app.component'
+import { HomeComponent } from './pages/home/home.component'
+import { MapComponent } from './pages/map/map.component'
+import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component'
+import { LeftMenuComponent } from './ui/left-menu/left-menu.component'
+import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component'
+import { ModalComponent } from './ui/modal/modal.component'
 
 @NgModule({
   declarations: [

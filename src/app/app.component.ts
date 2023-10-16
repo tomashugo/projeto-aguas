@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -11,7 +11,7 @@ export class AppComponent {
   title = 'myApp'
   route: string = ''
 
-  constructor (private readonly router: Router, private readonly activatedRoute: ActivatedRoute) { }
+  constructor (private readonly router: Router) { }
 
   ngOnInit (): void {
     this.router.events
