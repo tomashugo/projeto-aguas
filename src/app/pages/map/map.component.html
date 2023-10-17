@@ -2,7 +2,7 @@
   <app-map-topbar [cities]="cityOptions" [bdis]="bdiOptions" (buttonClick)="initMap($event)" />
   <google-map #googleMap width="100%" [height]="height" [zoom]="zoom" [center]="center">
     <map-marker-clusterer [maxZoom]="14" (clusteringend)="loaded()" *ngIf="markerClusterer">
-      <map-polyline *ngIf="polylineOptions.path.length > 0" [options]="polylineOptions">
+      <map-polyline *ngFor="let polyline of polylines" [options]="polyline">
       </map-polyline>
       <map-polygon *ngFor="let pol of polygons" [paths]="pol.paths" [options]="pol.options"
         (polygonClick)="polygonClick(pol.id)($event)">

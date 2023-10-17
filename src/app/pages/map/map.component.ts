@@ -7,7 +7,6 @@ import { bdis } from './bdis'
 import { cities } from './cities'
 import { colors } from './colors'
 
-
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 
 type MyPolygon = {
@@ -56,13 +55,7 @@ export class MapComponent implements OnInit {
   bdiOptions!: string[]
   clickedPolygon = -1
 
-  polylineOptions: PolylineOptionsType = {
-    path: [],
-    geodesic: true,
-    strokeColor: '#FF0000',
-    strokeOpacity: 1.0,
-    strokeWeight: 3,
-  }
+  polylines: PolylineOptionsType[] = []
 
   urls = cities[1]['poligono']
 
@@ -161,7 +154,44 @@ export class MapComponent implements OnInit {
     this.markers = []
     this.clickedPolygon = -1
     this.bouncingMarkers = []
-    this.polylineOptions.path = []
+    this.polylines = []
+  }
+
+  initCities (selected: string) {
+    this.loading = true
+    cities.forEach((item, i) => {
+      if (item.cidade === selected) {
+        this.index = i
+      }
+    })
+
+    this.urls = cities[this.index]['poligono']
+
+    this.resetMapElements()
+
+    this.urls.forEach((url, i) => {
+      this.http.get(url, this.httpOptions)
+        .subscribe((response: any) => {
+          const coords = response[i]['coordinates'][0]
+          const polygonCoords: google.maps.LatLngLiteral[] = []
+          coords.forEach((item: any) => {
+            polygonCoords.push({ lat: item[0], lng: item[1] })
+          })
+          this.polygons.push({
+            paths: polygonCoords,
+            options: {
+              fillColor: colors[i].fillColor,
+              fillOpacity: colors[i].fillOpacity,
+              strokeColor: colors[i].strokeColor
+            },
+            id: i
+          })
+
+          this.loading = false
+          if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+          this.changeCenter('polygon')
+        })
+    })
   }
 
   initMap (event: ButtonClickEvent) {
@@ -170,40 +200,7 @@ export class MapComponent implements OnInit {
     }
 
     if (event.label === 'Cidades') {
-      this.loading = true
-      cities.forEach((item, i) => {
-        if (item.cidade === event.selected) {
-          this.index = i
-        }
-      })
-
-      this.urls = cities[this.index]['poligono']
-
-      this.resetMapElements()
-
-      this.urls.forEach((url, i) => {
-        this.http.get(url, this.httpOptions)
-          .subscribe((response: any) => {
-            const coords = response[i]['coordinates'][0]
-            const polygonCoords: google.maps.LatLngLiteral[] = []
-            coords.forEach((item: any) => {
-              polygonCoords.push({ lat: item[0], lng: item[1] })
-            })
-            this.polygons.push({
-              paths: polygonCoords,
-              options: {
-                fillColor: colors[i].fillColor,
-                fillOpacity: colors[i].fillOpacity,
-                strokeColor: colors[i].strokeColor
-              },
-              id: i
-            })
-
-            this.loading = false
-            if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
-            this.changeCenter('polygon')
-          })
-      })
+      this.initCities(event.selected)
     }
   }
 
@@ -239,7 +236,36 @@ export class MapComponent implements OnInit {
     this.resetMapElements()
     this.http.get(this.url_polyline, this.httpOptions)
       .subscribe((response: any) => {
-        this.polylineOptions.path = response.map((item: any) => ({ 'lat': item.lat, 'lng': item.lng }))
+        let colorIndex = 0
+        let newPolyLine: PolylineOptionsType = {
+          path: [],
+          geodesic: true,
+          strokeColor: colors[colorIndex].strokeColor,
+          strokeOpacity: 1.0,
+          strokeWeight: 3,
+        }
+
+
+        response.forEach((item: any, i: number) => {
+          console.log(colorIndex)
+          if (i % 14 === 0) {
+            this.polylines.push(newPolyLine)
+            colorIndex++
+            if (colorIndex === colors.length) {
+              colorIndex = 0
+            }
+            newPolyLine = {
+              path: [],
+              geodesic: true,
+              strokeColor: colors[colorIndex].strokeColor,
+              strokeOpacity: 1.0,
+              strokeWeight: 3,
+            }
+          }
+          newPolyLine.path.push({ 'lat': item.lat, 'lng': item.lng })
+        })
+        if (newPolyLine.path.length > 0)
+          this.polylines.push(newPolyLine)
 
         response.forEach((item: any, i: any) => {
           if (i === 0) {

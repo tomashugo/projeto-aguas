@@ -48,6 +48,36 @@ export const colors = [
     strokeColor: '#9381ff',
     fillColor: '#b8b8ff',
     fillOpacity: 0.3
+  },
+  {
+    strokeColor: '#7209b7',
+    fillColor: '#4cc9f0',
+    fillOpacity: 0.3
+  },
+  {
+    strokeColor: '#b5179e',
+    fillColor: '#480ca8',
+    fillOpacity: 0.3
+  },
+  {
+    strokeColor: '#f15bb5',
+    fillColor: '#00bbf9',
+    fillOpacity: 0.3
+  },
+  {
+    strokeColor: '#703d57',
+    fillColor: '#d9b8c4',
+    fillOpacity: 0.3
+  },
+  {
+    strokeColor: '#9381ff',
+    fillColor: '#b8b8ff',
+    fillOpacity: 0.3
+  },
+  {
+    strokeColor: '#ff3366',
+    fillColor: '#f6f7f8',
+    fillOpacity: 0.3
   }
 ]
 
