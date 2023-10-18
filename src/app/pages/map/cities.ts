@@ -1,5 +1,23 @@
 export const cities = [
   {
+    'cidade': 'Cerâmica Total',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/ceramica-total/Cerâmica_Total.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/ceramica-total/clientes/Cerâmica_Total.json',
+    ]
+  },
+  {
+    'cidade': 'Heliopolis',
+    'poligono': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/heliopolis/Heliopolis.json',
+    ],
+    'clientes': [
+      'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/heliopolis/clientes/Heliopolis.json',
+    ]
+  },
+  {
     'cidade': 'São Gonçalo',
     'poligono': [
       'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/sao-goncalo/São-Gonçalo-0.json',

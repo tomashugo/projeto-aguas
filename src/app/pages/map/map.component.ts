@@ -6,6 +6,8 @@ import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
 import { bdis } from './bdis'
 import { cities } from './cities'
 import { colors } from './colors'
+import { layers } from './layers'
+
 
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 
@@ -51,8 +53,12 @@ export class MapComponent implements OnInit {
   loading = false
   coordenadasAjustadas: any[] = []
   coordenadaSugerida: any
+
+  // @Input do map-topbar
   cityOptions!: string[]
   bdiOptions!: string[]
+  layersOptions!: string[]
+  
   clickedPolygon = -1
 
   polylines: PolylineOptionsType[] = []
@@ -77,6 +83,7 @@ export class MapComponent implements OnInit {
   ngOnInit (): void {
     this.cityOptions = cities.map((city) => city.cidade)
     this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
+    this.layersOptions = layers.map((layer) => layer.Nome)
     this.height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight
     this.height -= 56
     this.zoom = 13
@@ -196,11 +203,15 @@ export class MapComponent implements OnInit {
 
   initMap (event: ButtonClickEvent) {
     if (event.label === 'Roteiros') {
-      this.initBdis()
+      this.initBdis(event.selected)
     }
 
     if (event.label === 'Cidades') {
       this.initCities(event.selected)
+    }
+
+    if(event.label === 'Camadas') {
+      this.initLayers(event.selected)
     }
   }
 
@@ -232,9 +243,52 @@ export class MapComponent implements OnInit {
     }
   }
 
-  initBdis (): void {
-    this.resetMapElements()
-    this.http.get(this.url_polyline, this.httpOptions)
+  initLayers(layer: string): void {
+    this.loading = true
+    const selected = layers.filter((item) => item.Nome === layer)
+    this.http.get(selected[0].url, this.httpOptions)
+    .subscribe((response: any) => {
+        let colorIndex = 0
+        response.forEach((comunidade: {nome: string, coordenadas: any}, i: number) => {
+          const coords = comunidade['coordenadas']
+          const polygonCoords: google.maps.LatLngLiteral[] = []
+  
+          coords.forEach((item: any, i: number) => {
+            polygonCoords.push(item)
+          })
+
+          this.polygons.push({
+            paths: polygonCoords,
+            options: {
+              fillColor: colors[colorIndex].fillColor,
+              fillOpacity: colors[colorIndex].fillOpacity,
+              strokeColor: colors[colorIndex].strokeColor
+            },
+            id: i
+          })
+
+          colorIndex++
+
+          if (colorIndex === colors.length) {
+            colorIndex = 0
+          }
+        })
+
+        this.loading = false
+        if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+        this.changeCenter('polygon')
+
+
+        this.loading = false
+      }) 
+  }
+
+  initBdis (bdi: string): void {
+    // this.resetMapElements()
+    bdi = bdi.split(' ')[0]
+    const selected = bdis.filter((item) => item.Cidade === bdi)
+    console.log(selected)
+    this.http.get(selected[0].url, this.httpOptions)
       .subscribe((response: any) => {
         let colorIndex = 0
         let newPolyLine: PolylineOptionsType = {

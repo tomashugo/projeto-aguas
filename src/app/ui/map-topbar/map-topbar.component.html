@@ -3,4 +3,6 @@
     (selectedItem)="selectedItem($event)" (menuExpanded)="menuExpanded($event)" class="inline-flex" />
   <dropdown-menu #menuRoteiros [label]="'Roteiros'" [items]="bdis" (showItem)="showBdi($event)"
     (selectedItem)="selectedItem($event)" (menuExpanded)="menuExpanded($event)" class="inline-flex" />
+  <dropdown-menu #menuCamadas [label]="'Camadas'" [items]="layers" (showItem)="showLayers($event)"
+    (selectedItem)="selectedItem($event)" (menuExpanded)="menuExpanded($event)" class="inline-flex" />
 </div>
