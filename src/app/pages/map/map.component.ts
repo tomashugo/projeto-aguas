@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http'
-import { Component, OnInit, ViewChild } from '@angular/core'
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core'
 import { GoogleMap, MapInfoWindow } from '@angular/google-maps'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
 import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
@@ -8,10 +8,15 @@ import { cities } from './cities'
 import { colors } from './colors'
 import { layers } from './layers'
 
-
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 
-type MyPolygon = {
+interface PolygonPayload {
+  name: string | undefined
+}
+
+interface MyPolygon {
+  type: 'CITY' | 'LAYER'
+  payload: PolygonPayload
   paths: google.maps.LatLngLiteral[]
   options: {
     fillColor: string
@@ -21,7 +26,7 @@ type MyPolygon = {
   id: number
 }
 
-type PolylineOptionsType = {
+interface PolylineOptionsType {
   path: google.maps.LatLngLiteral[]
   geodesic: boolean
   strokeColor: string
@@ -34,7 +39,7 @@ type PolylineOptionsType = {
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css']
 })
-export class MapComponent implements OnInit {
+export class MapComponent implements OnInit, AfterViewInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow
   infoContent = ''
 
@@ -54,17 +59,20 @@ export class MapComponent implements OnInit {
   coordenadasAjustadas: any[] = []
   coordenadaSugerida: any
 
+  tooltipInfoWindow = new google.maps.InfoWindow()
+
+  tooltipStyle = ''
+
   // @Input do map-topbar
   cityOptions!: string[]
   bdiOptions!: string[]
   layersOptions!: string[]
-  
+
   clickedPolygon = -1
 
   polylines: PolylineOptionsType[] = []
 
-  urls = cities[1]['poligono']
-
+  urls = cities[1].poligono
   markerClusterer!: MarkerClusterer
 
   httpOptions = {
@@ -76,9 +84,11 @@ export class MapComponent implements OnInit {
     })
   }
 
+  mousePosition!: { x: number, y: number }
+
   @ViewChild(GoogleMap) googleMap!: GoogleMap
 
-  constructor (private http: HttpClient) { }
+  constructor (private readonly http: HttpClient) { }
 
   ngOnInit (): void {
     this.cityOptions = cities.map((city) => city.cidade)
@@ -89,37 +99,49 @@ export class MapComponent implements OnInit {
     this.zoom = 13
     this.center = {
       lat: -22.95157,
-      lng: -43.2047872,
-    };
+      lng: -43.2047872
+    }
 
     this.http.get(this.url_coordenadas_ajustadas, this.httpOptions)
-      .subscribe((response: any) => this.coordenadasAjustadas = response)
+      .subscribe((response: any) => { this.coordenadasAjustadas = response })
   }
 
+  ngAfterViewInit (): void {
+    const map1 =
+      this.googleMap?.data.getMap()
 
-  openInfo (marker: any) {
+    this.googleMap?.data.addListener('mouseover', function mouseOverDataItem (mouseEvent: any) {
+      const titleText = mouseEvent.feature.getProperty('propContainingTooltipText')
+
+      if (titleText !== null) {
+        map1?.getDiv().setAttribute('title', 'Teste')
+      }
+    })
+  }
+
+  openInfo (marker: any): void {
     document.getElementById('modal')?.classList.remove('hidden')
     this.selectedMarker = marker
-    const coordenadaAjustada = this.coordenadasAjustadas.filter((item) => item.endereco_completo == marker.label)[0]
-    if (coordenadaAjustada) {
+    const coordenadaAjustada = this.coordenadasAjustadas.filter((item) => item.endereco_completo === marker.label)[0]
+    if (coordenadaAjustada.length > 0) {
       this.coordenadaSugerida = { lat: coordenadaAjustada.lat_posterior, lng: coordenadaAjustada.lng_posterior }
     } else {
       this.coordenadaSugerida = null
     }
   }
 
-  irParaCoordenada (coordenada: any) {
+  irParaCoordenada (coordenada: any): void {
     this.bouncingMarkers.push({
       position: {
         lat: Number(coordenada.lat),
-        lng: Number(coordenada.lng),
+        lng: Number(coordenada.lng)
       },
-      options: { animation: google.maps.Animation.BOUNCE },
+      options: { animation: google.maps.Animation.BOUNCE }
     })
 
     this.center = {
       lat: Number(coordenada.lat),
-      lng: Number(coordenada.lng),
+      lng: Number(coordenada.lng)
     }
 
     this.zoom = 15
@@ -127,7 +149,7 @@ export class MapComponent implements OnInit {
 
   polygonClick (id: number) {
     return (event: any) => {
-      if (this.clickedPolygon != id) {
+      if (this.clickedPolygon !== id) {
         this.loading = true
         setTimeout(() => {
           this.loaded()
@@ -139,10 +161,10 @@ export class MapComponent implements OnInit {
               this.markers.push({
                 position: {
                   lat: Number(item.lat),
-                  lng: Number(item.lng),
+                  lng: Number(item.lng)
                 },
                 label: item.num_ligacao
-              });
+              })
             })
             this.changeCenter('marker')
             this.clickedPolygon = id
@@ -151,11 +173,11 @@ export class MapComponent implements OnInit {
     }
   }
 
-  resetBouncingMarkers () {
+  resetBouncingMarkers (): void {
     this.bouncingMarkers = []
   }
 
-  resetMapElements () {
+  resetMapElements (): void {
     this.bouncingMarkers = []
     this.polygons = []
     this.markers = []
@@ -164,7 +186,7 @@ export class MapComponent implements OnInit {
     this.polylines = []
   }
 
-  initCities (selected: string) {
+  initCities (selected: string): void {
     this.loading = true
     cities.forEach((item, i) => {
       if (item.cidade === selected) {
@@ -172,19 +194,23 @@ export class MapComponent implements OnInit {
       }
     })
 
-    this.urls = cities[this.index]['poligono']
+    this.urls = cities[this.index].poligono
+    const cityName = cities[this.index].cidade
 
     this.resetMapElements()
 
     this.urls.forEach((url, i) => {
       this.http.get(url, this.httpOptions)
         .subscribe((response: any) => {
-          const coords = response[i]['coordinates'][0]
+          const coords = response[i].coordinates[0]
+          console.log(response[i])
           const polygonCoords: google.maps.LatLngLiteral[] = []
           coords.forEach((item: any) => {
             polygonCoords.push({ lat: item[0], lng: item[1] })
           })
           this.polygons.push({
+            type: 'CITY',
+            payload: { name: cityName },
             paths: polygonCoords,
             options: {
               fillColor: colors[i].fillColor,
@@ -195,13 +221,13 @@ export class MapComponent implements OnInit {
           })
 
           this.loading = false
-          if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+          if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
           this.changeCenter('polygon')
         })
     })
   }
 
-  initMap (event: ButtonClickEvent) {
+  initMap (event: ButtonClickEvent): void {
     if (event.label === 'Roteiros') {
       this.initBdis(event.selected)
     }
@@ -210,19 +236,19 @@ export class MapComponent implements OnInit {
       this.initCities(event.selected)
     }
 
-    if(event.label === 'Camadas') {
+    if (event.label === 'Camadas') {
       this.initLayers(event.selected)
     }
   }
 
-  accum (accumulator: number, currentValue: number) {
+  accum (accumulator: number, currentValue: number): number {
     return accumulator + currentValue
   }
 
-  changeCenter (changeType?: string) {
+  changeCenter (changeType?: string): void {
     const bounds = new google.maps.LatLngBounds()
 
-    if (this.markers.length > 0 && (changeType === 'marker' || !changeType)) {
+    if (this.markers.length > 0 && (changeType === 'marker' || changeType === undefined)) {
       this.markers.forEach((marker: { position: { lat: number, lng: number } }) => {
         const newPoint = new google.maps.LatLng(marker.position.lat, marker.position.lng)
         bounds.extend(newPoint)
@@ -243,21 +269,33 @@ export class MapComponent implements OnInit {
     }
   }
 
-  initLayers(layer: string): void {
+  initLayers (layer: string): void {
     this.loading = true
     const selected = layers.filter((item) => item.Nome === layer)
     this.http.get(selected[0].url, this.httpOptions)
-    .subscribe((response: any) => {
+      .subscribe((response: any) => {
         let colorIndex = 0
-        response.forEach((comunidade: {nome: string, coordenadas: any}, i: number) => {
-          const coords = comunidade['coordenadas']
+        response.forEach((objeto: { nome: string, coordenadas: any, nom_bairro: string }, i: number) => {
+          const coords = objeto.coordenadas
           const polygonCoords: google.maps.LatLngLiteral[] = []
-  
+
           coords.forEach((item: any, i: number) => {
             polygonCoords.push(item)
           })
 
+          let name = ''
+
+          if (objeto.nome !== undefined) {
+            name = objeto.nome
+          }
+
+          if (objeto.nom_bairro !== undefined) {
+            name = objeto.nom_bairro
+          }
+
           this.polygons.push({
+            type: 'LAYER',
+            payload: { name },
             paths: polygonCoords,
             options: {
               fillColor: colors[colorIndex].fillColor,
@@ -275,19 +313,18 @@ export class MapComponent implements OnInit {
         })
 
         this.loading = false
-        if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+        if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
         this.changeCenter('polygon')
-
-
         this.loading = false
-      }) 
+      })
   }
 
   initBdis (bdi: string): void {
-    // this.resetMapElements()
-    bdi = bdi.split(' ')[0]
-    const selected = bdis.filter((item) => item.Cidade === bdi)
-    console.log(selected)
+    this.resetMapElements()
+    const splittedBdi = bdi.split(' ')
+    splittedBdi.pop()
+    const bdiName = splittedBdi.join(' ')
+    const selected = bdis.filter((item) => item.Cidade === bdiName)
     this.http.get(selected[0].url, this.httpOptions)
       .subscribe((response: any) => {
         let colorIndex = 0
@@ -296,12 +333,10 @@ export class MapComponent implements OnInit {
           geodesic: true,
           strokeColor: colors[colorIndex].strokeColor,
           strokeOpacity: 1.0,
-          strokeWeight: 3,
+          strokeWeight: 3
         }
 
-
         response.forEach((item: any, i: number) => {
-          console.log(colorIndex)
           if (i % 14 === 0) {
             this.polylines.push(newPolyLine)
             colorIndex++
@@ -313,28 +348,29 @@ export class MapComponent implements OnInit {
               geodesic: true,
               strokeColor: colors[colorIndex].strokeColor,
               strokeOpacity: 1.0,
-              strokeWeight: 3,
+              strokeWeight: 3
             }
           }
-          newPolyLine.path.push({ 'lat': item.lat, 'lng': item.lng })
+          newPolyLine.path.push({ lat: item.lat, lng: item.lng })
         })
-        if (newPolyLine.path.length > 0)
+        if (newPolyLine.path.length > 0) {
           this.polylines.push(newPolyLine)
+        }
 
         response.forEach((item: any, i: any) => {
           if (i === 0) {
             this.bouncingMarkers.push({
               position: {
                 lat: Number(item.lat),
-                lng: Number(item.lng),
+                lng: Number(item.lng)
               },
-              options: { animation: google.maps.Animation.BOUNCE },
+              options: { animation: google.maps.Animation.BOUNCE }
             })
           }
           this.markers.push({
             position: {
               lat: Number(item.lat),
-              lng: Number(item.lng),
+              lng: Number(item.lng)
             },
             num_ligacao: item.num_ligacao,
             bairro: item.bairro,
@@ -343,12 +379,33 @@ export class MapComponent implements OnInit {
           })
         })
 
-        if (!this.markerClusterer) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+        if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
         this.changeCenter()
       })
   }
 
-  loaded () {
+  polygonMousemove (polygon: MyPolygon) {
+    return (event: google.maps.PolyMouseEvent) => {
+      if (polygon.payload.name !== null && event.latLng !== undefined) {
+        const lat = event?.latLng?.lat()
+        const lng = event?.latLng?.lng()
+
+        this.tooltipInfoWindow.setPosition({
+          lat: lat !== undefined ? lat * 0.99998 : 0,
+          lng: lng !== undefined ? lng * 0.99998 : 0
+        })
+
+        this.tooltipInfoWindow.setContent(polygon.payload.name)
+        this.tooltipInfoWindow.open(this.googleMap.data.getMap())
+      }
+    }
+  }
+
+  polygonMouseout (event: google.maps.PolyMouseEvent): void {
+    this.tooltipInfoWindow.close()
+  }
+
+  loaded (): void {
     setTimeout(() => {
       this.loading = false
     })
