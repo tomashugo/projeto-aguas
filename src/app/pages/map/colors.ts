@@ -80,7 +80,3 @@ export const colors = [
     fillOpacity: 0.3
   }
 ]
-
-
-
-

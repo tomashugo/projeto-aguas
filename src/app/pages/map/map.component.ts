@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http'
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core'
+import { Component, OnInit, ViewChild } from '@angular/core'
 import { GoogleMap, MapInfoWindow } from '@angular/google-maps'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
 import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
@@ -39,7 +39,7 @@ interface PolylineOptionsType {
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css']
 })
-export class MapComponent implements OnInit, AfterViewInit {
+export class MapComponent implements OnInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow
   infoContent = ''
 
@@ -89,6 +89,9 @@ export class MapComponent implements OnInit, AfterViewInit {
   @ViewChild(GoogleMap) googleMap!: GoogleMap
 
   constructor (private readonly http: HttpClient) { }
+  ngAfterViewInit (): void {
+    throw new Error('Method not implemented.')
+  }
 
   ngOnInit (): void {
     this.cityOptions = cities.map((city) => city.cidade)
@@ -104,19 +107,6 @@ export class MapComponent implements OnInit, AfterViewInit {
 
     this.http.get(this.url_coordenadas_ajustadas, this.httpOptions)
       .subscribe((response: any) => { this.coordenadasAjustadas = response })
-  }
-
-  ngAfterViewInit (): void {
-    const map1 =
-      this.googleMap?.data.getMap()
-
-    this.googleMap?.data.addListener('mouseover', function mouseOverDataItem (mouseEvent: any) {
-      const titleText = mouseEvent.feature.getProperty('propContainingTooltipText')
-
-      if (titleText !== null) {
-        map1?.getDiv().setAttribute('title', 'Teste')
-      }
-    })
   }
 
   openInfo (marker: any): void {
@@ -314,7 +304,7 @@ export class MapComponent implements OnInit, AfterViewInit {
 
         this.loading = false
         if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
-        this.changeCenter('polygon')
+        // this.changeCenter('polygon')
         this.loading = false
       })
   }
@@ -387,13 +377,11 @@ export class MapComponent implements OnInit, AfterViewInit {
   polygonMousemove (polygon: MyPolygon) {
     return (event: google.maps.PolyMouseEvent) => {
       if (polygon.payload.name !== null && event.latLng !== undefined) {
-        const lat = event?.latLng?.lat()
-        const lng = event?.latLng?.lng()
-
-        this.tooltipInfoWindow.setPosition({
-          lat: lat !== undefined ? lat * 0.99998 : 0,
-          lng: lng !== undefined ? lng * 0.99998 : 0
+        this.tooltipInfoWindow.setOptions({
+          pixelOffset: new google.maps.Size(0, -15)
         })
+
+        this.tooltipInfoWindow.setPosition(event.latLng)
 
         this.tooltipInfoWindow.setContent(polygon.payload.name)
         this.tooltipInfoWindow.open(this.googleMap.data.getMap())

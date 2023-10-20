@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { DropdownMenuComponent } from '../dropdown-menu/dropdown-menu.component';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core'
+import { DropdownMenuComponent } from '../dropdown-menu/dropdown-menu.component'
 
-export type ButtonClickEvent = {
-  label: string,
+export interface ButtonClickEvent {
+  label: string
   selected: string
 }
 
@@ -21,12 +21,12 @@ export class MapTopbarComponent implements OnInit {
   @ViewChild('menuRoteiros') menuRoteiros!: DropdownMenuComponent
   @ViewChild('menuCamadas') menuCamadas!: DropdownMenuComponent
 
-  private buttonList: any[] = []
+  buttonList: any[] = []
 
   selected = ''
 
-  private emitEvent (label: string, selected: string) {
-    this.buttonClick.emit({ label, selected: selected })
+  emitEvent (label: string, selected: string): void {
+    this.buttonClick.emit({ label, selected })
   }
 
   ngOnInit (): void {
@@ -46,29 +46,29 @@ export class MapTopbarComponent implements OnInit {
     ]
   }
 
-  showCity (city: string) {
+  showCity (city: string): void {
     this.emitEvent('Cidades', city)
     this.menuRoteiros.buttonLabel = 'Roteiros'
     this.menuCamadas.buttonLabel = 'Camadas'
   }
 
-  showBdi (bdi: string) {
+  showBdi (bdi: string): void {
     this.emitEvent('Roteiros', bdi)
     this.menuCidades.buttonLabel = 'Cidades'
     this.menuCamadas.buttonLabel = 'Camadas'
   }
 
-  showLayers(layer: string) {
+  showLayers (layer: string): void {
     this.emitEvent('Camadas', layer)
-    this.menuRoteiros.buttonLabel = 'Roteiros'
-    this.menuCidades.buttonLabel = 'Cidades'
+    // this.menuRoteiros.buttonLabel = 'Roteiros'
+    // this.menuCidades.buttonLabel = 'Cidades'
   }
 
-  selectedItem (item: string) {
+  selectedItem (item: string): void {
     this.selected = item
   }
 
-  menuExpanded (event: DropdownMenuComponent) {
+  menuExpanded (event: DropdownMenuComponent): void {
     if (event.label === 'Cidades') {
       if (this.menuRoteiros.status) this.menuRoteiros.toggle()
       if (this.menuCamadas.status) this.menuCamadas.toggle()

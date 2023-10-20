@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core'
 
 @Component({
   selector: 'dropdown-menu',
@@ -30,28 +30,27 @@ export class DropdownMenuComponent implements OnInit {
     this.buttonLabel = this.label
   }
 
-  itemsFilter (event: any) {
+  itemsFilter (event: any): void {
     const value = event.target.value.toLowerCase()
-    if (value != '') {
+    if (value !== '') {
       this.filteredItems = this.filteredItems.filter((itemValue) => itemValue.toLowerCase().includes(value))
-    }
-    else {
+    } else {
       this.filteredItems = this.items
     }
   }
 
-  selectItem (event: any) {
+  selectItem (event: any): void {
     this.selected = event.target.value
     this.selectedItem.emit(this.selected)
   }
 
-  showItemEvent () {
+  showItemEvent (): void {
     this.showItem.emit(this.selected)
     this.buttonLabel = this.selected
     this.toggle()
   }
 
-  toggle () {
+  toggle (): void {
     const menu = document.getElementById(`dropdownMenu-${this.label}`)
 
     const left = this.menuButton.nativeElement.offsetLeft
@@ -63,11 +62,10 @@ export class DropdownMenuComponent implements OnInit {
       menu?.classList.add('block')
       const menuWidth = this.menu.nativeElement.clientWidth
       const leftOffset = (menuWidth - width) / 2
-      menu?.setAttribute("style", `position: absolute; left: ${left - leftOffset}px; top: ${top + 50}px; margin: 0px;height: auto;`)
+      menu?.setAttribute('style', `position: absolute; left: ${left - leftOffset}px; top: ${top + 50}px; margin: 0px;height: auto;`)
       this.status = true
       this.menuExpanded.emit(this)
-    }
-    else {
+    } else {
       menu?.classList.remove('block')
       menu?.classList.add('hidden')
       this.status = false
