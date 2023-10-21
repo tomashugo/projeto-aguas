@@ -260,6 +260,12 @@ export class MapComponent implements OnInit {
   }
 
   initLayers (layer: string): void {
+    let mustChange = false
+
+    if (this.polygons.length == 0 && this.markers.length == 0) {
+      mustChange = true
+    }
+
     this.loading = true
     const selected = layers.filter((item) => item.Nome === layer)
     this.http.get(selected[0].url, this.httpOptions)
@@ -304,7 +310,9 @@ export class MapComponent implements OnInit {
 
         this.loading = false
         if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
-        // this.changeCenter('polygon')
+        if (mustChange) {
+          this.changeCenter('polygon')
+        }
         this.loading = false
       })
   }
