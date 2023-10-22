@@ -113,7 +113,7 @@ export class MapComponent implements OnInit {
     document.getElementById('modal')?.classList.remove('hidden')
     this.selectedMarker = marker
     const coordenadaAjustada = this.coordenadasAjustadas.filter((item) => item.endereco_completo === marker.label)[0]
-    if (coordenadaAjustada.length > 0) {
+    if (coordenadaAjustada !== undefined) {
       this.coordenadaSugerida = { lat: coordenadaAjustada.lat_posterior, lng: coordenadaAjustada.lng_posterior }
     } else {
       this.coordenadaSugerida = null
