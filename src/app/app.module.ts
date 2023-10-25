@@ -1,5 +1,6 @@
 import { HttpClientModule } from '@angular/common/http'
 import { NgModule } from '@angular/core'
+import { ReactiveFormsModule } from '@angular/forms'
 import { GoogleMapsModule } from '@angular/google-maps'
 import { BrowserModule } from '@angular/platform-browser'
 import { RouterModule } from '@angular/router'
@@ -9,13 +10,13 @@ import { BaseComponent } from './pages/base/base.component'
 import { HomeComponent } from './pages/home/home.component'
 import { MapComponent } from './pages/map/map.component'
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component'
+import { DownloadComponent } from './ui/icons/download/download.component'
 import { InfoComponent } from './ui/icons/info/info.component'
 import { NotValidComponent } from './ui/icons/not-valid/not-valid.component'
 import { ValidComponent } from './ui/icons/valid/valid.component'
 import { LeftMenuComponent } from './ui/left-menu/left-menu.component'
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component'
-import { ModalComponent } from './ui/modal/modal.component';
-import { DownloadComponent } from './ui/icons/download/download.component'
+import { ModalComponent } from './ui/modal/modal.component'
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { DownloadComponent } from './ui/icons/download/download.component'
     DownloadComponent
   ],
   imports: [
+    ReactiveFormsModule,
     GoogleMapsModule,
     HttpClientModule,
     BrowserModule,
