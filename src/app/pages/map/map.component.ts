@@ -262,7 +262,7 @@ export class MapComponent implements OnInit {
   initLayers (layer: string): void {
     let mustChange = false
 
-    if (this.polygons.length == 0 && this.markers.length == 0) {
+    if (this.polygons.length === 0 && this.markers.length === 0) {
       mustChange = true
     }
 

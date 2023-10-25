@@ -1,0 +1,81 @@
+<div class="px-4 py-10 sm:px-6 lg:px-8">
+  <div>
+    <div>
+      <nav class="hidden sm:flex" aria-label="Breadcrumb">
+        <ol role="list" class="flex items-center space-x-4">
+          <li>
+            <div class="flex">
+              <a href="#" class="text-sm font-medium text-gray-500 hover:text-gray-700">Base</a>
+            </div>
+          </li>
+        </ol>
+      </nav>
+    </div>
+    <div class="mt-2 md:flex md:items-center md:justify-between">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-2xl font-bold leading-7 text-zinc-900 sm:truncate sm:text-3xl sm:tracking-tight">
+          Enviar Bases
+        </h2>
+      </div>
+    </div>
+    <div class="mt-8">
+      <div class="mb-3">
+        <div class="flex flex-1 justify-between gap-x-3">
+          <input
+            class="relative m-0 block w-full min-w-0 flex-auto cursor-pointer rounded border border-solid border-neutral-300 bg-clip-padding px-3 py-[0.32rem] font-normal leading-[2.15] text-neutral-700 transition duration-300 ease-in-out file:-mx-3 file:-my-[0.32rem] file:cursor-pointer file:overflow-hidden file:rounded-none file:border-0 file:border-solid file:border-inherit file:bg-neutral-100 file:px-3 file:py-[0.32rem] file:text-neutral-700 file:transition file:duration-150 file:ease-in-out file:[border-inline-end-width:1px] file:[margin-inline-end:0.75rem] hover:file:bg-neutral-200 focus:border-primary focus:text-neutral-700 focus:shadow-te-primary focus:outline-none dark:border-neutral-600 dark:text-neutral-200 dark:file:bg-neutral-700 dark:file:text-neutral-100 dark:focus:border-primary"
+            id="formFileLg" type="file" /> <button type="button"
+            class="rounded-lg bg-indigo-600 px-3 py-1 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+            Enviar
+          </button>
+        </div>
+
+        <label for="formFileLg" class="mb-2 text-xs inline-block text-neutral-700 dark:text-neutral-200">
+          São aceitos arquivos no formato .xlsx
+        </label>
+      </div>
+      <div class="mt-8 flow-root">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+              <table class="min-w-full divide-y divide-gray-300">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">
+                      Nome do arquivo
+                    </th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Enviado Por</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Enviado Em</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Tamanho</th>
+                    <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Validado</th>
+                    <th scope="col" class="px-3 py-3.5 pr-4 text-left text-sm font-semibold text-gray-900"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 bg-white">
+                  <tr *ngFor="let item of files">
+                    <td class="whitespace-nowrap py-4 pl-4 text-sm font-medium text-gray-900 sm:pl-6">
+                      {{item.filename}}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{item.createdBy}}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      {{item.createdAt}}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{(item.size / 1024) | number:
+                      '1.0-0'}}
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm">
+                      <svg-valid *ngIf="item.status === 'valid'" />
+                      <svg-not-valid *ngIf="item.status === 'invalid'" />
+                      <svg-info *ngIf="item.status === 'waiting'" />
+                    </td>
+                    <td class="whitespace-nowrap px-3 py-4 pr-4 text-sm">
+                      <svg-download />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
