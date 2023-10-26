@@ -22,6 +22,7 @@
     "@googlemaps/js-api-loader": "^1.16.2",
     "@googlemaps/markerclusterer": "^2.5.0",
     "@lucio/graham-scan": "^1.0.0",
+    "date-fns": "^2.30.0",
     "flowbite": "^1.8.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
