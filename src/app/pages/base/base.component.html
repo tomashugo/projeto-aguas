@@ -68,7 +68,7 @@
                     <td class="whitespace-nowrap px-3 py-4 text-sm">
                       <svg-valid *ngIf="item.status === 'valid'" />
                       <svg-not-valid *ngIf="item.status === 'invalid'" />
-                      <svg-info *ngIf="item.status === 'waiting'" />
+                      <svg-info *ngIf="item.status === 'waiting' || item.status === 'working'" />
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 pr-4 text-sm">
                       <svg-download />
