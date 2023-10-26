@@ -1,5 +1,5 @@
-import ptBR from 'date-fns/locale/pt-BR'
 import { format } from 'date-fns'
+import ptBR from 'date-fns/locale/pt-BR'
 
 import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
@@ -19,7 +19,7 @@ interface ToastMessage {
   styleUrls: ['./base.component.css']
 })
 export class BaseComponent implements OnInit {
-  @ViewChild('formInput') formInput!: any 
+  @ViewChild('formInput') formInput!: any
 
   showToast = false
   loading = false
@@ -87,7 +87,7 @@ export class BaseComponent implements OnInit {
         this.form.patchValue({
           file
         })
-        
+
         this.form.get('file')?.updateValueAndValidity()
         this.disableUploadButton = false
       }
@@ -96,12 +96,12 @@ export class BaseComponent implements OnInit {
 
   getFiles (): void {
     this.http.get('http://localhost:5050/api/list-uploads', this.httpOptions)
-    .subscribe((response: any) => { 
-      this.files = response.uploads
-      this.files.forEach((file: any) => {
-        file.createdAt = format(new Date(file.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
+      .subscribe((response: any) => {
+        this.files = response.uploads
+        this.files.forEach((file: any) => {
+          file.createdAt = format(new Date(file.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
+        })
       })
-    })
   }
 
   ngOnInit (): void {
@@ -122,7 +122,7 @@ export class BaseComponent implements OnInit {
     this.disableUploadButton = true
 
     this.fileUploadService.addFile(arquivo, 'http://localhost:5050/api/upload').subscribe((event: HttpEvent<HttpEventType>) => {
-      this.form.reset()         
+      this.form.reset()
       switch (event.type) {
         case HttpEventType.UploadProgress:
           if (event.total !== null && event.total !== undefined) {
@@ -135,7 +135,7 @@ export class BaseComponent implements OnInit {
               this.toastMessage = this.successMessage
               this.showToastMessage()
               this.getFiles()
-              this.formInput.nativeElement.value = ''   
+              this.formInput.nativeElement.value = ''
               setTimeout(() => {
                 this.uploadProgress = 0
                 this.loaded()
