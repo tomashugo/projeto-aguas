@@ -7,8 +7,10 @@ import { RouterModule } from '@angular/router'
 
 import { AppComponent } from './app.component'
 import { BaseComponent } from './pages/base/base.component'
+import { CreateRouteComponent } from './pages/create-route/create-route.component'
 import { HomeComponent } from './pages/home/home.component'
 import { MapComponent } from './pages/map/map.component'
+import { RouteComponent } from './pages/route/route.component'
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component'
 import { DownloadComponent } from './ui/icons/download/download.component'
 import { InfoComponent } from './ui/icons/info/info.component'
@@ -31,7 +33,9 @@ import { ModalComponent } from './ui/modal/modal.component'
     ValidComponent,
     NotValidComponent,
     InfoComponent,
-    DownloadComponent
+    DownloadComponent,
+    RouteComponent,
+    CreateRouteComponent
   ],
   imports: [
     ReactiveFormsModule,
@@ -43,7 +47,9 @@ import { ModalComponent } from './ui/modal/modal.component'
       { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
       { path: 'home', component: HomeComponent },
       { path: 'map', component: MapComponent },
-      { path: 'base', component: BaseComponent }
+      { path: 'base', component: BaseComponent },
+      { path: 'route', component: RouteComponent },
+      { path: 'create-route', component: CreateRouteComponent }
     ], {
       scrollPositionRestoration: 'enabled'
     })
