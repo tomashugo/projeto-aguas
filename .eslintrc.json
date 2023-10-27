@@ -1,5 +1,6 @@
 {
   "rules": {
-    "semi": "off"
+    "semi": "off",
+    "@typescript-eslint/restrict-template-expressions": "error"
   }
 }
