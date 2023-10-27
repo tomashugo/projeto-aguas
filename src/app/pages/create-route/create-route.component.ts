@@ -11,6 +11,7 @@ export class CreateRouteComponent implements OnInit {
   validUploads!: any
   qtClients!: number
   form: FormGroup
+  showErrorMessages = false
 
   constructor (
     private readonly http: HttpClient,
@@ -31,8 +32,8 @@ export class CreateRouteComponent implements OnInit {
       pendente: false,
       retorno: false,
       nao_enviado: false,
-      qt_coletores: [null, [Validators.required, Validators.min(1)]],
-      qt_notas: [null, [Validators.required, Validators.min(14)]],
+      qt_coletores: [null, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]{1,}$/gm)]],
+      qt_notas: [null, [Validators.required, Validators.min(10)]],
       dados_coletores: [null, Validators.required],
       lig_ref: [null, [Validators.required, Validators.pattern(/^[1-9][0-9]{8}$/gm)]]
     })
@@ -61,10 +62,15 @@ export class CreateRouteComponent implements OnInit {
 
     Object.keys(this.form.controls).forEach((key: string) => {
       if (this.form.controls[key].errors !== null) {
+        console.log(this.form.controls[key].errors)
         countErrors = countErrors + 1
         formValid = false
       }
     })
+
+    if (!formValid) {
+      this.showErrorMessages = true
+    }
 
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     console.log(`Form is valid: ${formValid}`)
