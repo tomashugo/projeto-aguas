@@ -1,6 +1,9 @@
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
+import { throwError } from 'rxjs'
+import { catchError } from 'rxjs/operators'
+import { ToastMessage } from '../base/base.component'
 
 @Component({
   selector: 'app-create-route',
@@ -12,6 +15,33 @@ export class CreateRouteComponent implements OnInit {
   qtClients!: number
   form: FormGroup
   showErrorMessages = false
+  showToast = false
+
+  toastMessage!: ToastMessage
+
+  successMessage: ToastMessage = {
+    title: 'Sucesso',
+    color: 'bg-emerald-500',
+    message: 'Roteiro salvo com sucesso'
+  }
+
+  inputError: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Inconsistência nos dados enviados'
+  }
+
+  validationError: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Verifique os campos inválidos'
+  }
+
+  internalError: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Erro desconhecido'
+  }
 
   constructor (
     private readonly http: HttpClient,
@@ -32,10 +62,10 @@ export class CreateRouteComponent implements OnInit {
       pendente: false,
       retorno: false,
       nao_enviado: false,
-      qt_coletores: [null, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]{1,}$/gm)]],
-      qt_notas: [null, [Validators.required, Validators.min(10)]],
-      dados_coletores: [null, Validators.required],
-      lig_ref: [null, [Validators.required, Validators.pattern(/^[1-9][0-9]{8}$/gm)]]
+      qt_coletores: [null, [Validators.required, Validators.min(1), Validators.pattern(/\d+/g)]],
+      qt_notas: [null, [Validators.required, Validators.min(10), Validators.pattern(/\d+/g)]],
+      dados_coletores: [null, Validators.required]
+      // lig_ref: [null, [Validators.required, Validators.pattern(/^[1-9][0-9]{8}$/gm)]]
     })
   }
 
@@ -56,11 +86,23 @@ export class CreateRouteComponent implements OnInit {
     })
   }
 
+  closeToast (): void {
+    this.showToast = false
+  }
+
   checkValidation (): void {
     let formValid = true
     let countErrors = 0
 
+    let insertObject = {}
+
+    const baseOriginalName = this.validUploads.filter((up: any) => this.form.controls['base'].value === up.id)[0].originalname
+
+    insertObject = { baseOriginalName }
+
     Object.keys(this.form.controls).forEach((key: string) => {
+      insertObject = { [key]: this.form.controls[key].value, ...insertObject }
+
       if (this.form.controls[key].errors !== null) {
         console.log(this.form.controls[key].errors)
         countErrors = countErrors + 1
@@ -70,11 +112,52 @@ export class CreateRouteComponent implements OnInit {
 
     if (!formValid) {
       this.showErrorMessages = true
+      this.toastMessage = this.validationError
+      this.showToastMessage()
+    } else {
+      this.http
+        .post<any>('http://localhost:5050/api/add-filter', insertObject, { reportProgress: true, observe: 'events' })
+        .pipe(catchError(this.errorMgmt))
+        .subscribe((event: any) => {
+          this.form.reset()
+          switch (event.type) {
+            case HttpEventType.Response:
+              switch (event.status) {
+                case 200:
+                  this.toastMessage = this.successMessage
+                  this.showToastMessage()
+                  break
+                case 500:
+                  this.toastMessage = this.internalError
+                  this.showToastMessage()
+                  break
+                case 400:
+                  this.toastMessage = this.inputError
+                  this.showToastMessage()
+                  break
+              }
+          }
+          this.toastMessage = this.successMessage
+        })
+    }
+  }
+
+  errorMgmt (error: HttpErrorResponse): any {
+    let errorMessage = ''
+
+    if (error.error instanceof ErrorEvent) {
+      errorMessage = error.error.message
+    } else {
+      errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`
     }
 
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    console.log(`Form is valid: ${formValid}`)
-    // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-    console.log(`Errors count: ${countErrors}`)
+    return throwError(() => errorMessage)
+  }
+
+  showToastMessage (): void {
+    this.showToast = true
+    setTimeout(() => {
+      this.showToast = false
+    }, 4000)
   }
 }

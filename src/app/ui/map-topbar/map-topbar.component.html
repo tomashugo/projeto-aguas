@@ -1,8 +1,8 @@
 <div class="w-full h-14 flex py-3 bg-indigo-600 gap-x-2 flex-1 justify-center">
-  <dropdown-menu #menuCidades [label]="'Cidades'" [items]="cities" (showItem)="showCity($event)"
+  <dropdown-menu *ngIf="cities" #menuCidades [label]="'Polígonos'" [items]="cities" (showItem)="showCity($event)"
     (selectedItem)="selectedItem($event)" (menuExpanded)="menuExpanded($event)" class="inline-flex" />
-  <dropdown-menu #menuRoteiros [label]="'Roteiros'" [items]="bdis" (showItem)="showBdi($event)"
+  <dropdown-menu *ngIf="bdis" #menuRoteiros [label]="'Roteiros'" [items]="bdis" (showItem)="showBdi($event)"
     (selectedItem)="selectedItem($event)" (menuExpanded)="menuExpanded($event)" class="inline-flex" />
-  <dropdown-menu #menuCamadas [label]="'Camadas'" [items]="layers" (showItem)="showLayers($event)"
+  <dropdown-menu *ngIf="layers" #menuCamadas [label]="'Camadas'" [items]="layers" (showItem)="showLayers($event)"
     (selectedItem)="selectedItem($event)" (menuExpanded)="menuExpanded($event)" class="inline-flex" />
 </div>

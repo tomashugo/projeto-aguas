@@ -10,6 +10,7 @@ import { BaseComponent } from './pages/base/base.component'
 import { CreateRouteComponent } from './pages/create-route/create-route.component'
 import { HomeComponent } from './pages/home/home.component'
 import { MapComponent } from './pages/map/map.component'
+import { RouteDetailComponent } from './pages/route-detail/route-detail.component'
 import { RouteComponent } from './pages/route/route.component'
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component'
 import { DownloadComponent } from './ui/icons/download/download.component'
@@ -35,7 +36,8 @@ import { ModalComponent } from './ui/modal/modal.component'
     InfoComponent,
     DownloadComponent,
     RouteComponent,
-    CreateRouteComponent
+    CreateRouteComponent,
+    RouteDetailComponent
   ],
   imports: [
     ReactiveFormsModule,
@@ -49,7 +51,8 @@ import { ModalComponent } from './ui/modal/modal.component'
       { path: 'map', component: MapComponent },
       { path: 'base', component: BaseComponent },
       { path: 'route', component: RouteComponent },
-      { path: 'create-route', component: CreateRouteComponent }
+      { path: 'create-route', component: CreateRouteComponent },
+      { path: 'route-detail/:id', component: RouteDetailComponent }
     ], {
       scrollPositionRestoration: 'enabled'
     })

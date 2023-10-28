@@ -7,7 +7,7 @@ import { FormBuilder, FormGroup } from '@angular/forms'
 
 import { FileUploadService } from 'src/app/services/file-upload.service'
 
-interface ToastMessage {
+export interface ToastMessage {
   title: string
   color: string
   message: string

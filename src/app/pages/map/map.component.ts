@@ -3,8 +3,8 @@ import { Component, OnInit, ViewChild } from '@angular/core'
 import { GoogleMap, MapInfoWindow } from '@angular/google-maps'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
 import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
+import { FilterModel } from 'src/domain/filter'
 import { bdis } from './bdis'
-import { cities } from './cities'
 import { colors } from './colors'
 import { layers } from './layers'
 
@@ -46,6 +46,10 @@ export class MapComponent implements OnInit {
   url_coordenadas_ajustadas = 'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/coordenadas_ajustadas.json'
   url_polyline = 'https://s3.us-east-1.amazonaws.com/tomashugo.com/poligonos/polyline.json'
 
+  clients!: any[]
+
+  filters!: FilterModel[]
+  id!: number
   height!: number
   width!: number
   zoom!: number
@@ -72,7 +76,6 @@ export class MapComponent implements OnInit {
 
   polylines: PolylineOptionsType[] = []
 
-  urls = cities[1].poligono
   markerClusterer!: MarkerClusterer
 
   httpOptions = {
@@ -89,12 +92,17 @@ export class MapComponent implements OnInit {
   @ViewChild(GoogleMap) googleMap!: GoogleMap
 
   constructor (private readonly http: HttpClient) { }
-  ngAfterViewInit (): void {
-    throw new Error('Method not implemented.')
+
+  getCities (): void {
+    this.http.get('http://localhost:5050/api/list-filter').subscribe((response: any) => {
+      this.filters = response
+      this.cityOptions = this.filters.map((city: any) => city.nome_edicao)
+      console.log(this.cityOptions)
+    })
   }
 
   ngOnInit (): void {
-    this.cityOptions = cities.map((city) => city.cidade)
+    this.getCities()
     this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
     this.layersOptions = layers.map((layer) => layer.Nome)
     this.height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight
@@ -141,24 +149,25 @@ export class MapComponent implements OnInit {
     return (event: any) => {
       if (this.clickedPolygon !== id) {
         this.loading = true
+
         setTimeout(() => {
           this.loaded()
         }, 3000)
-        this.http.get(cities[this.index].clientes[id], this.httpOptions)
-          .subscribe((response: any) => {
-            this.markers = []
-            response.forEach((item: any) => {
-              this.markers.push({
-                position: {
-                  lat: Number(item.lat),
-                  lng: Number(item.lng)
-                },
-                label: item.num_ligacao
-              })
-            })
-            this.changeCenter('marker')
-            this.clickedPolygon = id
+
+        this.markers = []
+
+        this.clients.forEach((item: any) => {
+          this.markers.push({
+            position: {
+              lat: Number(item.lat),
+              lng: Number(item.lng)
+            },
+            label: item.num_ligacao
           })
+        })
+
+        this.changeCenter('marker')
+        this.clickedPolygon = id
       }
     }
   }
@@ -178,43 +187,32 @@ export class MapComponent implements OnInit {
 
   initCities (selected: string): void {
     this.loading = true
-    cities.forEach((item, i) => {
-      if (item.cidade === selected) {
-        this.index = i
-      }
-    })
 
-    this.urls = cities[this.index].poligono
-    const cityName = cities[this.index].cidade
+    const filtered = this.filters.filter((item: FilterModel) => item.nome_edicao === selected)[0]
+    this.id = this.filters.indexOf(filtered)
 
     this.resetMapElements()
 
-    this.urls.forEach((url, i) => {
-      this.http.get(url, this.httpOptions)
-        .subscribe((response: any) => {
-          const coords = response[i].coordinates[0]
-          console.log(response[i])
-          const polygonCoords: google.maps.LatLngLiteral[] = []
-          coords.forEach((item: any) => {
-            polygonCoords.push({ lat: item[0], lng: item[1] })
-          })
-          this.polygons.push({
-            type: 'CITY',
-            payload: { name: cityName },
-            paths: polygonCoords,
-            options: {
-              fillColor: colors[i].fillColor,
-              fillOpacity: colors[i].fillOpacity,
-              strokeColor: colors[i].strokeColor
-            },
-            id: i
-          })
-
-          this.loading = false
-          if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
-          this.changeCenter('polygon')
+    this.http.get(`http://localhost:5050/api/load-base-filter/${filtered._id}`, this.httpOptions)
+      .subscribe((response: any) => {
+        const polygonCoords = response.baseFilter.vertex
+        this.clients = response.baseFilter.clients
+        this.polygons.push({
+          type: 'CITY',
+          payload: { name: filtered.nome_edicao },
+          paths: polygonCoords,
+          options: {
+            fillColor: colors[this.id].fillColor,
+            fillOpacity: colors[this.id].fillOpacity,
+            strokeColor: colors[this.id].strokeColor
+          },
+          id: this.id
         })
-    })
+
+        this.loading = false
+        if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+        this.changeCenter('polygon')
+      })
   }
 
   initMap (event: ButtonClickEvent): void {
