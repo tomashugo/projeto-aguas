@@ -1,11 +1,11 @@
-import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { NavigationEnd, Router } from '@angular/router';
-import { throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { FilterModel } from 'src/domain/filter';
-import { ToastMessage } from '../base/base.component';
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http'
+import { Component } from '@angular/core'
+import { FormBuilder, FormGroup, Validators } from '@angular/forms'
+import { NavigationEnd, Router } from '@angular/router'
+import { throwError } from 'rxjs'
+import { catchError } from 'rxjs/operators'
+import { FilterModel } from 'src/domain/filter'
+import { ToastMessage } from '../base/base.component'
 
 @Component({
   selector: 'app-route-detail',
@@ -74,8 +74,8 @@ export class RouteDetailComponent {
       pendente: null,
       retorno: null,
       nao_enviado: null,
-      qt_coletores: [null, [Validators.required, Validators.min(1), Validators.pattern(/\d+/g)]],
-      qt_notas: [null, [Validators.required, Validators.min(10), Validators.pattern(/\d+/g)]],
+      qt_coletores: [null, [Validators.required, Validators.min(1)]],
+      qt_notas: [null, [Validators.required, Validators.min(10)]],
       dados_coletores: [null, Validators.required],
       lig_ref: [null, [Validators.required, Validators.pattern(/^[1-9][0-9]{8}$/gm)]]
     })
@@ -92,11 +92,7 @@ export class RouteDetailComponent {
     }
   }
 
-  ngOnInit (): void {
-    this.http.get('http://localhost:5050/api/list-valid-uploads').subscribe((response: any) => {
-      this.validUploads = response.uploads
-    })
-
+  loadFilter (): void {
     this.http.get(`http://localhost:5050/api/load-filter-by-id/${this.id}`).subscribe((response: any) => {
       this.filter = response
 
@@ -145,7 +141,16 @@ export class RouteDetailComponent {
       this.form.get('qt_coletores')?.setValue(this.filter.qt_coletores)
       this.form.get('qt_notas')?.setValue(this.filter.qt_notas)
       this.form.get('dados_coletores')?.setValue(this.filter.dados_coletores)
+      this.form.get('lig_ref')?.setValue(this.filter.lig_ref)
     })
+  }
+
+  ngOnInit (): void {
+    this.http.get('http://localhost:5050/api/list-valid-uploads').subscribe((response: any) => {
+      this.validUploads = response.uploads
+    })
+
+    this.loadFilter()
   }
 
   closeToast (): void {
@@ -160,16 +165,22 @@ export class RouteDetailComponent {
 
     const baseOriginalName = this.validUploads.filter((up: any) => this.form.controls['base'].value === up.id)[0].originalname
 
-    insertObject = { baseOriginalName }
+    console.log(this.filter)
+
+    insertObject = { baseOriginalName, id: this.filter.id }
 
     Object.keys(this.form.controls).forEach((key: string) => {
       insertObject = { [key]: this.form.controls[key].value, ...insertObject }
 
       if (this.form.controls[key].errors !== null) {
+        console.log(key)
+        console.log(this.form.controls[key].errors)
         countErrors = countErrors + 1
         formValid = false
       }
     })
+
+    console.log(insertObject)
 
     if (!formValid) {
       this.showErrorMessages = true
@@ -177,14 +188,14 @@ export class RouteDetailComponent {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>('http://localhost:5050/api/add-filter', insertObject, { reportProgress: true, observe: 'events' })
+        .post<any>('http://localhost:5050/api/edit-filter', insertObject, { reportProgress: true, observe: 'events' })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
-          this.form.reset()
           switch (event.type) {
             case HttpEventType.Response:
               switch (event.status) {
                 case 200:
+                  this.loadFilter()
                   this.toastMessage = this.successMessage
                   this.showToastMessage()
                   break

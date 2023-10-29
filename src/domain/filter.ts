@@ -1,4 +1,5 @@
 export interface FilterModel {
+  id?: string
   _id: string
   nome_edicao: string
   base: string
