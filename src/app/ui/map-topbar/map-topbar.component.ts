@@ -32,7 +32,7 @@ export class MapTopbarComponent implements OnInit {
   ngOnInit (): void {
     this.buttonList = [
       {
-        label: 'Cidades',
+        label: 'Polígonos',
         componentRef: this.menuCidades
       },
       {
@@ -47,14 +47,14 @@ export class MapTopbarComponent implements OnInit {
   }
 
   showCity (city: string): void {
-    this.emitEvent('Cidades', city)
+    this.emitEvent('Polígonos', city)
     this.menuRoteiros.buttonLabel = 'Roteiros'
     this.menuCamadas.buttonLabel = 'Camadas'
   }
 
   showBdi (bdi: string): void {
     this.emitEvent('Roteiros', bdi)
-    this.menuCidades.buttonLabel = 'Cidades'
+    this.menuCidades.buttonLabel = 'Polígonos'
     this.menuCamadas.buttonLabel = 'Camadas'
   }
 
@@ -69,7 +69,7 @@ export class MapTopbarComponent implements OnInit {
   }
 
   menuExpanded (event: DropdownMenuComponent): void {
-    if (event.label === 'Cidades') {
+    if (event.label === 'Polígonos') {
       if (this.menuRoteiros.status) this.menuRoteiros.toggle()
       if (this.menuCamadas.status) this.menuCamadas.toggle()
     }

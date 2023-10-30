@@ -97,13 +97,14 @@ export class MapComponent implements OnInit {
     this.http.get('http://localhost:5050/api/list-filter').subscribe((response: any) => {
       this.filters = response
       this.cityOptions = this.filters.map((city: any) => city.nome_edicao)
-      console.log(this.cityOptions)
+      const roteirizados = this.filters.filter((filter: any) => filter.roteirizado)
+      this.bdiOptions = roteirizados.map((filter: any) => filter.nome_edicao)
     })
   }
 
   ngOnInit (): void {
     this.getCities()
-    this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
+    // this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
     this.layersOptions = layers.map((layer) => layer.Nome)
     this.height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight
     this.height -= 56
@@ -220,7 +221,7 @@ export class MapComponent implements OnInit {
       this.initBdis(event.selected)
     }
 
-    if (event.label === 'Cidades') {
+    if (event.label === 'Polígonos') {
       this.initCities(event.selected)
     }
 
@@ -316,13 +317,11 @@ export class MapComponent implements OnInit {
   }
 
   initBdis (bdi: string): void {
-    this.resetMapElements()
-    const splittedBdi = bdi.split(' ')
-    splittedBdi.pop()
-    const bdiName = splittedBdi.join(' ')
-    const selected = bdis.filter((item) => item.Cidade === bdiName)
-    this.http.get(selected[0].url, this.httpOptions)
+    const selected = this.filters.filter((item) => item.nome_edicao === bdi)[0]
+    console.log(selected)
+    this.http.get(`http://localhost:5050/api/load-base-filter/${selected._id}`, this.httpOptions)
       .subscribe((response: any) => {
+        response = response.baseFilter
         let colorIndex = 0
         let newPolyLine: PolylineOptionsType = {
           path: [],
@@ -332,7 +331,7 @@ export class MapComponent implements OnInit {
           strokeWeight: 3
         }
 
-        response.forEach((item: any, i: number) => {
+        response.roteiro.forEach((item: any, i: number) => {
           if (i % 14 === 0) {
             this.polylines.push(newPolyLine)
             colorIndex++
@@ -349,11 +348,12 @@ export class MapComponent implements OnInit {
           }
           newPolyLine.path.push({ lat: item.lat, lng: item.lng })
         })
+
         if (newPolyLine.path.length > 0) {
           this.polylines.push(newPolyLine)
         }
 
-        response.forEach((item: any, i: any) => {
+        response.roteiro.forEach((item: any, i: any) => {
           if (i === 0) {
             this.bouncingMarkers.push({
               position: {

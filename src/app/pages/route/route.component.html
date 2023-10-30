@@ -49,6 +49,7 @@
                   </th>
                   <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Qt Clientes
                     Filtrados</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Roteirizado</th>
                   <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                     <span class="sr-only">Ver</span>
                   </th>
@@ -64,6 +65,10 @@
                   <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{filter.createdAt}}</td>
                   <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{filter.qty_clients}}</td>
                   <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{filter.qty_filtered}}</td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    <svg-valid *ngIf="filter.roteirizado" />
+                    <svg-info *ngIf="!filter.roteirizado" />
+                  </td>
                   <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                     <a data-target="#" [routerLink]="['/route-detail', filter._id]"
                       class="text-indigo-600 hover:text-indigo-900">Detalhes<span class="sr-only">,

@@ -62,8 +62,8 @@ export class CreateRouteComponent implements OnInit {
       pendente: false,
       retorno: false,
       nao_enviado: false,
-      qt_coletores: [null, [Validators.required, Validators.min(1), Validators.pattern(/\d+/g)]],
-      qt_notas: [null, [Validators.required, Validators.min(10), Validators.pattern(/\d+/g)]],
+      qt_coletores: [null, [Validators.required, Validators.min(1)]],
+      qt_notas: [null, [Validators.required, Validators.min(10)]],
       dados_coletores: [null, Validators.required]
       // lig_ref: [null, [Validators.required, Validators.pattern(/^[1-9][0-9]{8}$/gm)]]
     })

@@ -47,7 +47,8 @@ import { ModalComponent } from './ui/modal/modal.component'
     RouterModule.forRoot([
       { path: '', pathMatch: 'full', redirectTo: 'home' },
       { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
-      { path: 'home', component: HomeComponent },
+      // { path: 'home', component: HomeComponent },
+      { path: 'home', redirectTo: 'map' },
       { path: 'map', component: MapComponent },
       { path: 'base', component: BaseComponent },
       { path: 'route', component: RouteComponent },
