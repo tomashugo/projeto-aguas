@@ -48,6 +48,12 @@ export class BaseComponent implements OnInit {
     message: 'Não serão aceitos espaços ou caracteres especiais no nome do arquivo'
   }
 
+  invalidationMessage: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Não serão aceitos espaços ou caracteres especiais no nome do arquivo'
+  }
+
   httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
@@ -143,6 +149,12 @@ export class BaseComponent implements OnInit {
           }
       }
     })
+  }
+
+  showInvalidation(event: string): void {
+    this.invalidationMessage.message = event
+    this.toastMessage = this.invalidationMessage
+    this.showToastMessage()
   }
 
   closeToast (): void {
