@@ -18,14 +18,30 @@ export class RouteComponent implements OnInit {
     private readonly router: Router
   ) { }
 
+  compareCreatedAt(item1: any, item2: any) {
+    const date1 = new Date(item1.createdAt)
+    const date2 = new Date(item2.createdAt)
+
+    return date2.getTime() - date1.getTime()
+  }
+
   ngOnInit (): void {
     this.http.get('http://localhost:5050/api/list-filter').subscribe((response) => {
       this.filters = response
 
+      this.filters.sort(this.compareCreatedAt)
+
       this.filters.forEach((filter: any) => {
+        filter.linkDownload = `http://localhost:5050/api/download/${filter._id}`
         filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
       })
     })
+  }
+
+  download(file: string) {
+    return (event: any) => {
+      window.location.href = file
+    }
   }
 
   async goTo (path: string): Promise<void> {

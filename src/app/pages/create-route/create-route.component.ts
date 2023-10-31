@@ -62,6 +62,10 @@ export class CreateRouteComponent implements OnInit {
       pendente: false,
       retorno: false,
       nao_enviado: false,
+      fonte_coordenada: null,
+      tipo_ligacao: null,
+      situacao: null,
+      ultimo_status: null,
       qt_coletores: [null, [Validators.required, Validators.min(1)]],
       qt_notas: [null, [Validators.required, Validators.min(10)]],
       dados_coletores: [null, Validators.required]
@@ -139,6 +143,33 @@ export class CreateRouteComponent implements OnInit {
           }
           this.toastMessage = this.successMessage
         })
+    }
+  }
+
+  changeGroup(event: any) {
+    const selectName = event.target.name
+    const selectValue = this.form.controls[selectName].value
+    switch (selectName) {
+      case 'fonte_coordenada':
+        this.form.controls['analytics'].setValue(selectValue)
+        this.form.controls['gss'].setValue(selectValue)
+        this.form.controls['leitura'].setValue(selectValue)
+        this.form.controls['reambulacao_adrcv'].setValue(selectValue)
+        this.form.controls['reambulacao_vcg'].setValue(selectValue)
+        break
+      case 'tipo_ligacao':
+        this.form.controls['hidrometrado'].setValue(selectValue)
+        this.form.controls['consumo_fixo'].setValue(selectValue)
+        break
+      case 'situacao':
+        this.form.controls['ativa'].setValue(selectValue)
+        this.form.controls['cortada'].setValue(selectValue)
+        break
+      case 'ultimo_status':
+        this.form.controls['pendente'].setValue(selectValue)
+        this.form.controls['retorno'].setValue(selectValue)
+        this.form.controls['nao_enviado'].setValue(selectValue)
+        break
     }
   }
 

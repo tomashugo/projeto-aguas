@@ -73,6 +73,13 @@ export class BaseComponent implements OnInit {
     })
   }
 
+  compareCreatedAt(item1: any, item2: any) {
+    const date1 = new Date(item1.createdAt)
+    const date2 = new Date(item2.createdAt)
+
+    return date2.getTime() - date1.getTime()
+  }
+
   changeInput (event?: Event): void {
     const target = event?.target as HTMLInputElement
 
@@ -104,6 +111,7 @@ export class BaseComponent implements OnInit {
     this.http.get('http://localhost:5050/api/list-uploads', this.httpOptions)
       .subscribe((response: any) => {
         this.files = response.uploads
+        this.files.sort(this.compareCreatedAt)
         this.files.forEach((file: any) => {
           file.createdAt = format(new Date(file.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
         })

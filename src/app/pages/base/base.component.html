@@ -51,7 +51,6 @@
                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Tamanho</th>
                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Qt Clientes</th>
                     <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Validado</th>
-                    <th scope="col" class="px-3 py-3.5 pr-4 text-left text-sm font-semibold text-gray-900"></th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 bg-white">
@@ -63,16 +62,13 @@
                       {{item.createdAt}}
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{(item.size / 1024) | number:
-                      '1.0-0'}} MB
+                      '1.0-0'}} kB
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ item.qty_clients }}</td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm">
                       <svg-valid *ngIf="item.status === 'valid'" />
                       <svg-not-valid (showInvalidation)="showInvalidation($event)" [item]="item" *ngIf="item.status === 'invalid'" />
                       <svg-info  *ngIf="item.status === 'waiting' || item.status === 'working'" />
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-4 pr-4 text-sm">
-                      <svg-download />
                     </td>
                   </tr>
                 </tbody>
