@@ -1,5 +1,5 @@
 <div id="map-div" class="relative">
-  <app-map-topbar [cities]="cityOptions" [bdis]="bdiOptions" [layers]="layersOptions" (buttonClick)="initMap($event)" />
+  <app-map-topbar [cities]="cityOptions" [bdis]="bdiOptions" [layers]="layersOptions" (buttonClick)="initMap($event)" (clearClick)="clearMap($event)" />
   <google-map #googleMap width="100%" [height]="height" [zoom]="zoom" [center]="center">
     <map-marker-clusterer [maxZoom]="14" (clusteringend)="loaded()" *ngIf="markerClusterer">
       <map-polyline *ngFor="let polyline of polylines" [options]="polyline">

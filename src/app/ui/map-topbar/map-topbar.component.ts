@@ -13,6 +13,7 @@ export interface ButtonClickEvent {
 })
 export class MapTopbarComponent implements OnInit {
   @Output() buttonClick = new EventEmitter<ButtonClickEvent>()
+  @Output() clearClick = new EventEmitter<void>()
   @Input() cities!: string[]
   @Input() bdis!: string[]
   @Input() layers!: string[]
@@ -66,6 +67,10 @@ export class MapTopbarComponent implements OnInit {
 
   selectedItem (item: string): void {
     this.selected = item
+  }
+
+  clear(event: any) {
+    this.clearClick.emit()
   }
 
   menuExpanded (event: DropdownMenuComponent): void {

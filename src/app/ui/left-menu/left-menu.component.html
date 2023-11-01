@@ -2,7 +2,14 @@
   <!-- Sidebar component, swap this element with another sidebar if you like -->
   <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-600 px-6">
     <div class="flex h-16 shrink-0 items-center">
-      <img class="h-8 w-auto" src="https://tailwindui.com/img/logos/mark.svg?color=white" alt="Your Company">
+      <!-- <img class="h-8 w-auto" src="https://tailwindui.com/img/logos/mark.svg?color=white" alt="Your Company"> -->
+      <h2 style="font-family: 'Quicksand', sans-serif;" class="text-zinc-200 text-5xl mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300">
+        aria
+        <span class="animate-pulse absolute top-0">
+          <span class="absolute inline-flex rounded-full bg-sky-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"></span>
+        </span>
+      </h2>
     </div>
     <nav class="flex flex-1 flex-col">
       <ul role="list" class="flex flex-1 flex-col gap-y-7">
@@ -12,7 +19,7 @@
               <!-- Current: "bg-indigo-700 text-white", Default: "text-indigo-200 hover:text-white hover:bg-indigo-700" -->
               <a data-target="#" [routerLink]="['/home']"
                 [ngClass]="route == '/home' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                class="group flex transition delay-100 gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                   stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -24,7 +31,7 @@
             <li>
               <a data-target="#" [routerLink]="['/base']"
                 [ngClass]="route == '/base' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" fill="none" viewBox="0 0 24 24"
                   stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round"
@@ -36,7 +43,7 @@
             <li>
               <a data-target="#" [routerLink]="['/route']"
                 [ngClass]="route == '/route' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="text-indigo-200 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
                   <path
                     d="M2 5.25732C2 3.45835 3.567 2 5.5 2C7.433 2 9 3.45835 9 5.25732C9 7.04219 7.88292 9.12496 6.14003 9.86978C5.73374 10.0434 5.26626 10.0434 4.85997 9.86978C3.11708 9.12496 2 7.04219 2 5.25732Z"
@@ -59,7 +66,7 @@
             <li>
               <a data-target="#" [routerLink]="['/map']"
                 [ngClass]="route == '/map' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
+                class="group flex gap-x-3 transition delay-100 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
                   <path d="M9 20L3 17V4L9 7M9 20L15 17M9 20V7M15 17L21 20V7L15 4M15 17V4M9 7L15 4" stroke="currentColor"
                     stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />

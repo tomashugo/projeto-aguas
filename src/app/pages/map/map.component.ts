@@ -186,6 +186,10 @@ export class MapComponent implements OnInit {
     this.polylines = []
   }
 
+  clearMap(event: any) {
+    this.resetMapElements()
+  }
+
   initCities (selected: string): void {
     this.loading = true
 
