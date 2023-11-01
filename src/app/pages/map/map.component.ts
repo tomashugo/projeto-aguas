@@ -158,12 +158,13 @@ export class MapComponent implements OnInit {
         this.markers = []
 
         this.clients.forEach((item: any) => {
+          console.log(item)
           this.markers.push({
             position: {
-              lat: Number(item.lat),
-              lng: Number(item.lng)
+              lat: Number(item.COD_LATITUDE) ? Number(item.COD_LATITUDE) : Number(item.lat), 
+              lng: Number(item.COD_LONGITUDE) ? Number(item.COD_LONGITUDE) : Number(item.lng) 
             },
-            label: item.num_ligacao
+            label: item.num_ligacao ? item.num_ligacao  : item.NUM_LIGACAO
           })
         })
 
@@ -207,9 +208,9 @@ export class MapComponent implements OnInit {
           payload: { name: filtered.nome_edicao },
           paths: polygonCoords,
           options: {
-            fillColor: colors[this.id].fillColor,
-            fillOpacity: colors[this.id].fillOpacity,
-            strokeColor: colors[this.id].strokeColor
+            fillColor: colors[this.id % 14].fillColor,
+            fillOpacity: colors[this.id % 14].fillOpacity,
+            strokeColor: colors[this.id % 14].strokeColor
           },
           id: this.id
         })
