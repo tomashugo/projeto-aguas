@@ -17,6 +17,12 @@
           Crie uma nova roteirização
         </h2>
       </div>
+      <div *ngIf="filter?.roteirizado" class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+        <button (click)="downloadSobras()" type="button" class="inline-flex items-center gap-x-1.5 rounded-md bg-indigo-600 px-2.5 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+          <svg class="h-5 w-5 -ml-0.5" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#ffffff" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>Download-3</title> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"> <g id="Download-3"> <rect id="Rectangle" fill-rule="nonzero" x="0" y="0" width="24" height="24"> </rect> <line x1="12" y1="5" x2="12" y2="15" id="Path" stroke="#fff" stroke-width="2" stroke-linecap="round"> </line> <path d="M17,11 L12.7071,15.2929 C12.3166,15.6834 11.6834,15.6834 11.2929,15.2929 L7,11" id="Path" stroke="#fff" stroke-width="2" stroke-linecap="round"> </path> <line x1="19" y1="20" x2="5" y2="20" id="Path" stroke="#fff" stroke-width="2" stroke-linecap="round"> </line> </g> </g> </g></svg>
+          Baixar sobras
+        </button>
+      </div>
     </div>
   </div>
 

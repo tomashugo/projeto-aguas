@@ -1,11 +1,12 @@
 import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http'
-import { Component } from '@angular/core'
+import { Component, Inject } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { NavigationEnd, Router } from '@angular/router'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { FilterModel } from 'src/domain/filter'
 import { ToastMessage } from '../base/base.component'
+import { DOCUMENT } from '@angular/common'
 
 @Component({
   selector: 'app-route-detail',
@@ -21,6 +22,7 @@ export class RouteDetailComponent {
   id!: string
   filter!: FilterModel
   isDisabled = true
+  linkDownloadSobras = ''
 
   toastMessage!: ToastMessage
 
@@ -51,7 +53,8 @@ export class RouteDetailComponent {
   constructor (
     private readonly http: HttpClient,
     private readonly fb: FormBuilder,
-    private readonly router: Router
+    private readonly router: Router,
+    @Inject(DOCUMENT) readonly document: Document
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -95,6 +98,7 @@ export class RouteDetailComponent {
   loadFilter (): void {
     this.http.get(`http://localhost:5050/api/load-filter-by-id/${this.id}`).subscribe((response: any) => {
       this.filter = response
+      this.linkDownloadSobras = `http://localhost:5050/api/download-sobras/${this.id}`
 
       this.form.get('nome_edicao')?.setValue(this.filter.nome_edicao)
       this.form.get('nome_edicao')?.disable()
@@ -143,6 +147,12 @@ export class RouteDetailComponent {
       this.form.get('dados_coletores')?.setValue(this.filter.dados_coletores)
       this.form.get('lig_ref')?.setValue(this.filter.lig_ref)
     })
+  }
+
+  get window(): Window | null { return this.document.defaultView; }
+  
+  downloadSobras(): void {
+    this.window?.open(this.linkDownloadSobras)
   }
 
   ngOnInit (): void {
