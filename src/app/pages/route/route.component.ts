@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { Router } from '@angular/router'
+import env from 'config/env'
 
 import { format } from 'date-fns'
 import ptBR from 'date-fns/locale/pt-BR'
@@ -26,13 +27,13 @@ export class RouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
-    this.http.get('http://localhost:5050/api/list-filter').subscribe((response) => {
+    this.http.get(`${env.apiUrl}/list-filter`).subscribe((response) => {
       this.filters = response
 
       this.filters.sort(this.compareCreatedAt)
 
       this.filters.forEach((filter: any) => {
-        filter.linkDownload = `http://localhost:5050/api/download/${filter._id}`
+        filter.linkDownload = `${env.apiUrl}/download/${filter._id}`
         filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
       })
     })

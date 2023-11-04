@@ -7,6 +7,7 @@ import { catchError } from 'rxjs/operators'
 import { FilterModel } from 'src/domain/filter'
 import { ToastMessage } from '../base/base.component'
 import { DOCUMENT } from '@angular/common'
+import env from 'config/env'
 
 @Component({
   selector: 'app-route-detail',
@@ -87,7 +88,7 @@ export class RouteDetailComponent {
   changeSelect (event: any): void {
     if (event.target.value !== 'none') {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      this.http.get(`http://localhost:5050/api/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
+      this.http.get(`${env.apiUrl}/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
         this.qtClients = response.itemCount
       })
     } else {
@@ -96,9 +97,9 @@ export class RouteDetailComponent {
   }
 
   loadFilter (): void {
-    this.http.get(`http://localhost:5050/api/load-filter-by-id/${this.id}`).subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/load-filter-by-id/${this.id}`).subscribe((response: any) => {
       this.filter = response
-      this.linkDownloadSobras = `http://localhost:5050/api/download-sobras/${this.id}`
+      this.linkDownloadSobras = `${env.apiUrl}/download-sobras/${this.id}`
 
       this.form.get('nome_edicao')?.setValue(this.filter.nome_edicao)
       this.form.get('nome_edicao')?.disable()
@@ -156,7 +157,7 @@ export class RouteDetailComponent {
   }
 
   ngOnInit (): void {
-    this.http.get('http://localhost:5050/api/list-valid-uploads').subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/list-valid-uploads`).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
 
@@ -198,7 +199,7 @@ export class RouteDetailComponent {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>('http://localhost:5050/api/edit-filter', insertObject, { reportProgress: true, observe: 'events' })
+        .post<any>(`${env.apiUrl}/edit-filter`, insertObject, { reportProgress: true, observe: 'events' })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
           switch (event.type) {

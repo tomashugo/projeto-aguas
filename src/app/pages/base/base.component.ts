@@ -6,6 +6,7 @@ import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 
 import { FileUploadService } from 'src/app/services/file-upload.service'
+import env from 'config/env'
 
 export interface ToastMessage {
   title: string
@@ -108,7 +109,7 @@ export class BaseComponent implements OnInit {
   }
 
   getFiles (): void {
-    this.http.get('http://localhost:5050/api/list-uploads', this.httpOptions)
+    this.http.get(`${env.apiUrl}/list-uploads`, this.httpOptions)
       .subscribe((response: any) => {
         this.files = response.uploads
         this.files.sort(this.compareCreatedAt)
@@ -135,7 +136,7 @@ export class BaseComponent implements OnInit {
 
     this.disableUploadButton = true
 
-    this.fileUploadService.addFile(arquivo, 'http://localhost:5050/api/upload').subscribe((event: HttpEvent<HttpEventType>) => {
+    this.fileUploadService.addFile(arquivo, `${env.apiUrl}/upload`).subscribe((event: HttpEvent<HttpEventType>) => {
       this.form.reset()
       switch (event.type) {
         case HttpEventType.UploadProgress:

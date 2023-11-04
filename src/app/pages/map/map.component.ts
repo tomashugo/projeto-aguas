@@ -7,6 +7,7 @@ import { FilterModel } from 'src/domain/filter'
 import { bdis } from './bdis'
 import { colors } from './colors'
 import { layers } from './layers'
+import env from 'config/env'
 
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 
@@ -43,8 +44,7 @@ export class MapComponent implements OnInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow
   infoContent = ''
 
-  url_coordenadas_ajustadas = 'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/coordenadas_ajustadas.json'
-  url_polyline = 'https://s3.us-east-1.amazonaws.com/tomashugo.com/poligonos/polyline.json'
+  // url_coordenadas_ajustadas = 'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/coordenadas_ajustadas.json'
 
   clients!: any[]
 
@@ -94,7 +94,7 @@ export class MapComponent implements OnInit {
   constructor (private readonly http: HttpClient) { }
 
   getCities (): void {
-    this.http.get('http://localhost:5050/api/list-filter').subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/list-filter`).subscribe((response: any) => {
       this.filters = response
       this.cityOptions = this.filters.map((city: any) => city.nome_edicao)
       const roteirizados = this.filters.filter((filter: any) => filter.roteirizado)
@@ -114,8 +114,8 @@ export class MapComponent implements OnInit {
       lng: -43.2047872
     }
 
-    this.http.get(this.url_coordenadas_ajustadas, this.httpOptions)
-      .subscribe((response: any) => { this.coordenadasAjustadas = response })
+    // this.http.get(this.url_coordenadas_ajustadas, this.httpOptions)
+    //   .subscribe((response: any) => { this.coordenadasAjustadas = response })
   }
 
   openInfo (marker: any): void {
@@ -199,7 +199,7 @@ export class MapComponent implements OnInit {
 
     this.resetMapElements()
 
-    this.http.get(`http://localhost:5050/api/load-base-filter/${filtered._id}`, this.httpOptions)
+    this.http.get(`${env.apiUrl}/load-base-filter/${filtered._id}`, this.httpOptions)
       .subscribe((response: any) => {
         const polygonCoords = response.baseFilter.vertex
         this.clients = response.baseFilter.clients
@@ -324,7 +324,7 @@ export class MapComponent implements OnInit {
   initBdis (bdi: string): void {
     const selected = this.filters.filter((item) => item.nome_edicao === bdi)[0]
     console.log(selected)
-    this.http.get(`http://localhost:5050/api/load-base-filter/${selected._id}`, this.httpOptions)
+    this.http.get(`${env.apiUrl}/load-base-filter/${selected._id}`, this.httpOptions)
       .subscribe((response: any) => {
         response = response.baseFilter
         let colorIndex = 0

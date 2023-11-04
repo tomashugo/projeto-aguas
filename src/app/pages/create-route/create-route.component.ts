@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ToastMessage } from '../base/base.component'
+import env from 'config/env'
 
 @Component({
   selector: 'app-create-route',
@@ -76,7 +77,7 @@ export class CreateRouteComponent implements OnInit {
   changeSelect (event: any): void {
     if (event.target.value !== 'none') {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      this.http.get(`http://localhost:5050/api/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
+      this.http.get(`${env.apiUrl}/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
         this.qtClients = response.itemCount
       })
     } else {
@@ -85,7 +86,7 @@ export class CreateRouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
-    this.http.get('http://localhost:5050/api/list-valid-uploads').subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/list-valid-uploads`).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
   }
@@ -120,7 +121,7 @@ export class CreateRouteComponent implements OnInit {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>('http://localhost:5050/api/add-filter', insertObject, { reportProgress: true, observe: 'events' })
+        .post<any>(`${env.apiUrl}/add-filter`, insertObject, { reportProgress: true, observe: 'events' })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
           this.form.reset()
