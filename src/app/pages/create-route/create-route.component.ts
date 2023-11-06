@@ -1,10 +1,10 @@
 import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
+import env from 'config/env'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ToastMessage } from '../base/base.component'
-import env from 'config/env'
 
 @Component({
   selector: 'app-create-route',
@@ -147,7 +147,7 @@ export class CreateRouteComponent implements OnInit {
     }
   }
 
-  changeGroup(event: any) {
+  changeGroup (event: any): void {
     const selectName = event.target.name
     const selectValue = this.form.controls[selectName].value
     switch (selectName) {

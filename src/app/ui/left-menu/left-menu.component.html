@@ -2,8 +2,8 @@
   <!-- Sidebar component, swap this element with another sidebar if you like -->
   <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-600 px-6">
     <div class="flex h-16 shrink-0 items-center">
-      <!-- <img class="h-8 w-auto" src="https://tailwindui.com/img/logos/mark.svg?color=white" alt="Your Company"> -->
-      <h2 style="font-family: 'Quicksand', sans-serif;" class="text-zinc-200 text-5xl mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300">
+      <h2 style="font-family: 'Quicksand', sans-serif;"
+        class="text-zinc-200 text-5xl mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300">
         aria
         <span class="animate-pulse absolute top-0">
           <span class="absolute inline-flex rounded-full bg-sky-400 opacity-75"></span>
@@ -62,7 +62,7 @@
                 Roteirizar
               </a>
             </li>
-            
+
             <li>
               <a data-target="#" [routerLink]="['/map']"
                 [ngClass]="route == '/map' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"

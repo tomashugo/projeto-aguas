@@ -9,6 +9,7 @@ import { AppComponent } from './app.component'
 import { BaseComponent } from './pages/base/base.component'
 import { CreateRouteComponent } from './pages/create-route/create-route.component'
 import { HomeComponent } from './pages/home/home.component'
+import { LoginComponent } from './pages/login/login.component'
 import { MapComponent } from './pages/map/map.component'
 import { RouteDetailComponent } from './pages/route-detail/route-detail.component'
 import { RouteComponent } from './pages/route/route.component'
@@ -37,7 +38,8 @@ import { ModalComponent } from './ui/modal/modal.component'
     DownloadComponent,
     RouteComponent,
     CreateRouteComponent,
-    RouteDetailComponent
+    RouteDetailComponent,
+    LoginComponent
   ],
   imports: [
     ReactiveFormsModule,
@@ -53,7 +55,8 @@ import { ModalComponent } from './ui/modal/modal.component'
       { path: 'base', component: BaseComponent },
       { path: 'route', component: RouteComponent },
       { path: 'create-route', component: CreateRouteComponent },
-      { path: 'route-detail/:id', component: RouteDetailComponent }
+      { path: 'route-detail/:id', component: RouteDetailComponent },
+      { path: 'login', component: LoginComponent }
     ], {
       scrollPositionRestoration: 'enabled'
     })

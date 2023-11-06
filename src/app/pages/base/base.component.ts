@@ -5,8 +5,8 @@ import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/comm
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 
-import { FileUploadService } from 'src/app/services/file-upload.service'
 import env from 'config/env'
+import { FileUploadService } from 'src/app/services/file-upload.service'
 
 export interface ToastMessage {
   title: string
@@ -74,7 +74,7 @@ export class BaseComponent implements OnInit {
     })
   }
 
-  compareCreatedAt(item1: any, item2: any) {
+  compareCreatedAt (item1: any, item2: any): number {
     const date1 = new Date(item1.createdAt)
     const date2 = new Date(item2.createdAt)
 
@@ -160,7 +160,7 @@ export class BaseComponent implements OnInit {
     })
   }
 
-  showInvalidation(event: string): void {
+  showInvalidation (event: string): void {
     this.invalidationMessage.message = event
     this.toastMessage = this.invalidationMessage
     this.showToastMessage()
