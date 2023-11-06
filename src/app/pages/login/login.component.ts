@@ -39,10 +39,9 @@ export class LoginComponent implements OnInit {
 
       this.loginService.login({ email, password }).subscribe(
         {
-          // @eslint-disable-next-line @typescript-eslint/no-floating-promises
+          // eslint-disable-next-line @typescript-eslint/no-misused-promises
           next: async (response: any) => {
             localStorage.setItem('accessToken', response.accessToken)
-            // @eslint-disable-next-line @typescript-eslint/no-floating-promises
             await this.router.navigate(['/base'])
             window.location.reload()
           },
