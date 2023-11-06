@@ -108,6 +108,7 @@ export class MapComponent implements OnInit {
     this.getCities()
     // this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
     this.layersOptions = layers.map((layer) => layer.Nome)
+    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
     this.height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight
     this.height -= 56
     this.zoom = 13
@@ -163,9 +164,12 @@ export class MapComponent implements OnInit {
           console.log(item)
           this.markers.push({
             position: {
+              // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
               lat: Number(item.COD_LATITUDE) ? Number(item.COD_LATITUDE) : Number(item.lat),
+              // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
               lng: Number(item.COD_LONGITUDE) ? Number(item.COD_LONGITUDE) : Number(item.lng)
             },
+            // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
             label: item.num_ligacao ? item.num_ligacao : item.NUM_LIGACAO
           })
         })
