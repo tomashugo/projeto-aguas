@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { Router } from '@angular/router'
-import env from 'config/env'
 
 import { LoginService } from 'src/app/services/login.service'
 
@@ -11,7 +10,6 @@ import { LoginService } from 'src/app/services/login.service'
 })
 export class LoginComponent implements OnInit {
   form: FormGroup
-  logoPath = `${env.domain}/images/logo.png`
 
   constructor (
     private readonly fb: FormBuilder,
