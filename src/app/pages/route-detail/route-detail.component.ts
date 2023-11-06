@@ -111,7 +111,7 @@ export class RouteDetailComponent {
   loadFilter (): void {
     this.http.get(`${env.apiUrl}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
       this.filter = response
-      this.linkDownloadSobras = `${env.apiUrl}/download-sobras/${this.id}`
+      this.linkDownloadSobras = `${env.apiUrl}/download-sobras/${this.id}/${this.accessToken}`
 
       this.form.get('nome_edicao')?.setValue(this.filter.nome_edicao)
       this.form.get('nome_edicao')?.disable()

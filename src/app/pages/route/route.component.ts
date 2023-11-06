@@ -46,7 +46,7 @@ export class RouteComponent implements OnInit {
 
       this.filters.forEach((filter: any) => {
         // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        filter.linkDownload = `${env.apiUrl}/download/${filter._id}`
+        filter.linkDownload = `${env.apiUrl}/download/${filter._id}/${this.accessToken}`
         filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
       })
     })
