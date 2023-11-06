@@ -1,13 +1,13 @@
-import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http'
+import { DOCUMENT } from '@angular/common'
+import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, Inject } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { NavigationEnd, Router } from '@angular/router'
+import env from 'config/env'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { FilterModel } from 'src/domain/filter'
 import { ToastMessage } from '../base/base.component'
-import { DOCUMENT } from '@angular/common'
-import env from 'config/env'
 
 @Component({
   selector: 'app-route-detail',
@@ -49,6 +49,18 @@ export class RouteDetailComponent {
     title: 'Erro',
     color: 'bg-rose-500',
     message: 'Erro desconhecido'
+  }
+
+  accessToken = localStorage.getItem('accessToken') as string
+
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
+    })
   }
 
   constructor (
@@ -97,7 +109,7 @@ export class RouteDetailComponent {
   }
 
   loadFilter (): void {
-    this.http.get(`${env.apiUrl}/load-filter-by-id/${this.id}`).subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
       this.filter = response
       this.linkDownloadSobras = `${env.apiUrl}/download-sobras/${this.id}`
 
@@ -150,14 +162,14 @@ export class RouteDetailComponent {
     })
   }
 
-  get window(): Window | null { return this.document.defaultView; }
-  
-  downloadSobras(): void {
+  get window (): Window | null { return this.document.defaultView }
+
+  downloadSobras (): void {
     this.window?.open(this.linkDownloadSobras)
   }
 
   ngOnInit (): void {
-    this.http.get(`${env.apiUrl}/list-valid-uploads`).subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
 
@@ -199,7 +211,7 @@ export class RouteDetailComponent {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>(`${env.apiUrl}/edit-filter`, insertObject, { reportProgress: true, observe: 'events' })
+        .post<any>(`${env.apiUrl}/edit-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
           switch (event.type) {

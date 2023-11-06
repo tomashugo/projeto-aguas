@@ -55,12 +55,15 @@ export class BaseComponent implements OnInit {
     message: 'Não serão aceitos espaços ou caracteres especiais no nome do arquivo'
   }
 
+  accessToken = localStorage.getItem('accessToken') as string
+
   httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET',
-      'Access-Control-Allow-Headers': 'X-Requested-With,content-type'
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
     })
   }
 
@@ -136,7 +139,7 @@ export class BaseComponent implements OnInit {
 
     this.disableUploadButton = true
 
-    this.fileUploadService.addFile(arquivo, `${env.apiUrl}/upload`).subscribe((event: HttpEvent<HttpEventType>) => {
+    this.fileUploadService.addFile(arquivo, `${env.apiUrl}/upload`, this.httpOptions.headers).subscribe((event: HttpEvent<HttpEventType>) => {
       this.form.reset()
       switch (event.type) {
         case HttpEventType.UploadProgress:

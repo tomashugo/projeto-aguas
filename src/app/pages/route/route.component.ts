@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { Router } from '@angular/router'
 import env from 'config/env'
@@ -19,7 +19,19 @@ export class RouteComponent implements OnInit {
     private readonly router: Router
   ) { }
 
-  compareCreatedAt(item1: any, item2: any) {
+  accessToken = localStorage.getItem('accessToken') as string
+
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
+    })
+  }
+
+  compareCreatedAt (item1: any, item2: any): number {
     const date1 = new Date(item1.createdAt)
     const date2 = new Date(item2.createdAt)
 
@@ -27,19 +39,20 @@ export class RouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
-    this.http.get(`${env.apiUrl}/list-filter`).subscribe((response) => {
+    this.http.get(`${env.apiUrl}/list-filter`, this.httpOptions).subscribe((response) => {
       this.filters = response
 
       this.filters.sort(this.compareCreatedAt)
 
       this.filters.forEach((filter: any) => {
+        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
         filter.linkDownload = `${env.apiUrl}/download/${filter._id}`
         filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
       })
     })
   }
 
-  download(file: string) {
+  download (file: string) {
     return (event: any) => {
       window.location.href = file
     }

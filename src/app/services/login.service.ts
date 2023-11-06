@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http'
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http'
 import { Injectable } from '@angular/core'
 import { Router } from '@angular/router'
 import { Observable, catchError, throwError } from 'rxjs'
@@ -14,26 +14,25 @@ export class LoginService {
     private readonly route: Router
   ) { }
 
-  async redirect (): Promise<void> {
-    await this.route.navigate(['/base'])
-    window.location.reload()
+  accessToken = localStorage.getItem('accessToken') as string
+
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
+    })
   }
 
-  async login (loginData: { email: string, password: string }): Promise<void> {
-    await this.http.post(`${env.apiUrl}/login`, loginData).subscribe((response: any) => {
-      const accessToken = response.accessToken as string
-      console.log(`accessToken :${accessToken}`)
-      localStorage.setItem('accessToken', accessToken)
-    })
-
-    if (localStorage.getItem('accessToken') !== undefined && localStorage.getItem('accessToken') !== null) {
-      await this.redirect()
-    }
+  login (loginData: { email: string, password: string }): Observable<any> {
+    return this.http.post(`${env.apiUrl}/login`, loginData)
   }
 
   async getUserData (): Promise<Observable<any>> {
-    const accessToken = await localStorage.getItem('accessToken')
-    return this.http.post(`${env.apiUrl}/load-account-by-access-token`, { accessToken }, { observe: 'events' })
+    const accessToken = await localStorage.getItem('accessToken') as string
+    return this.http.post(`${env.apiUrl}/load-account-by-access-token`, { accessToken }, this.httpOptions)
       .pipe(catchError(this.errorMgmt))
   }
 

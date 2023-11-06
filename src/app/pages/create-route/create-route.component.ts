@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http'
+import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import env from 'config/env'
@@ -74,10 +74,22 @@ export class CreateRouteComponent implements OnInit {
     })
   }
 
+  accessToken = localStorage.getItem('accessToken') as string
+
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
+    })
+  }
+
   changeSelect (event: any): void {
     if (event.target.value !== 'none') {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      this.http.get(`${env.apiUrl}/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
+      this.http.get(`${env.apiUrl}/item-count-base-clients/${event.target.value}`, this.httpOptions).subscribe((response: any) => {
         this.qtClients = response.itemCount
       })
     } else {
@@ -86,7 +98,7 @@ export class CreateRouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
-    this.http.get(`${env.apiUrl}/list-valid-uploads`).subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
   }
@@ -121,7 +133,7 @@ export class CreateRouteComponent implements OnInit {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>(`${env.apiUrl}/add-filter`, insertObject, { reportProgress: true, observe: 'events' })
+        .post<any>(`${env.apiUrl}/add-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
           this.form.reset()

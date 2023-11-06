@@ -1,6 +1,5 @@
-import { Component } from '@angular/core'
+import { Component, OnInit } from '@angular/core'
 import { NavigationEnd, Router } from '@angular/router'
-import { Observable } from 'rxjs'
 import { filter } from 'rxjs/operators'
 import { LoginService } from './services/login.service'
 
@@ -9,7 +8,7 @@ import { LoginService } from './services/login.service'
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = 'myApp'
   route: string = ''
   accountData!: any
@@ -21,7 +20,7 @@ export class AppComponent {
   ) { }
 
   async ngOnInit (): Promise<void> {
-    this.router.events
+    await this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event) => {
         if (event instanceof NavigationEnd) {
@@ -30,26 +29,23 @@ export class AppComponent {
         }
       })
 
-    await this.loginService.hasAccessToken()
-      .then(async (response: boolean) => {
-        this.connected = response
-        console.log(this.connected)
-        if (!this.connected) {
-          // eslint-disable-next-line @typescript-eslint/no-floating-promises
-          this.router.navigate(['/login'])
-        }
-        await this.loginService.getUserData().then((response: Observable<any>) => {
-          response.subscribe((response: any) => {
-            this.accountData = response.body
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            this.router.navigate(['/base'])
-          }, (error) => {
-            console.log(error)
-            this.connected = false
+    if (localStorage.getItem('accessToken') !== null && localStorage.getItem('accessToken') !== undefined) {
+      this.connected = true
+
+      if (this.accountData === undefined) {
+        const returnUserData = await this.loginService.getUserData()
+        returnUserData.subscribe({
+          next: (value: any) => {
+            this.accountData = value
+          },
+          error: (value: any) => {
             // eslint-disable-next-line @typescript-eslint/no-floating-promises
             this.router.navigate(['/login'])
-          })
+          }
         })
-      })
+      }
+    } else {
+      await this.router.navigate(['/login'])
+    }
   }
 }

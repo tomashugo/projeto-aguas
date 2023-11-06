@@ -2,12 +2,11 @@ import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { GoogleMap, MapInfoWindow } from '@angular/google-maps'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
+import env from 'config/env'
 import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
 import { FilterModel } from 'src/domain/filter'
-import { bdis } from './bdis'
 import { colors } from './colors'
 import { layers } from './layers'
-import env from 'config/env'
 
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 
@@ -78,12 +77,15 @@ export class MapComponent implements OnInit {
 
   markerClusterer!: MarkerClusterer
 
+  accessToken = localStorage.getItem('accessToken') as string
+
   httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET',
-      'Access-Control-Allow-Headers': 'X-Requested-With,content-type'
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
     })
   }
 
@@ -94,7 +96,7 @@ export class MapComponent implements OnInit {
   constructor (private readonly http: HttpClient) { }
 
   getCities (): void {
-    this.http.get(`${env.apiUrl}/list-filter`).subscribe((response: any) => {
+    this.http.get(`${env.apiUrl}/list-filter`, this.httpOptions).subscribe((response: any) => {
       this.filters = response
       this.cityOptions = this.filters.map((city: any) => city.nome_edicao)
       const roteirizados = this.filters.filter((filter: any) => filter.roteirizado)
@@ -161,10 +163,10 @@ export class MapComponent implements OnInit {
           console.log(item)
           this.markers.push({
             position: {
-              lat: Number(item.COD_LATITUDE) ? Number(item.COD_LATITUDE) : Number(item.lat), 
-              lng: Number(item.COD_LONGITUDE) ? Number(item.COD_LONGITUDE) : Number(item.lng) 
+              lat: Number(item.COD_LATITUDE) ? Number(item.COD_LATITUDE) : Number(item.lat),
+              lng: Number(item.COD_LONGITUDE) ? Number(item.COD_LONGITUDE) : Number(item.lng)
             },
-            label: item.num_ligacao ? item.num_ligacao  : item.NUM_LIGACAO
+            label: item.num_ligacao ? item.num_ligacao : item.NUM_LIGACAO
           })
         })
 
@@ -187,7 +189,7 @@ export class MapComponent implements OnInit {
     this.polylines = []
   }
 
-  clearMap(event: any) {
+  clearMap (event: any): void {
     this.resetMapElements()
   }
 
