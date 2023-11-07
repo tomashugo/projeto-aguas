@@ -221,10 +221,6 @@ export class RouteDetailComponent {
                   this.loadFilter()
                   this.toastMessage = this.successMessage
                   this.showToastMessage()
-                  setInterval(() => {
-                    event.status = 0
-                    this.router.navigate(['/route'])
-                  }, 2000)
                   break
                 case 500:
                   this.toastMessage = this.internalError
