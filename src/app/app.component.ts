@@ -39,6 +39,7 @@ export class AppComponent implements OnInit {
             this.accountData = value
           },
           error: (value: any) => {
+            this.connected = false
             localStorage.removeItem('accessToken')
             // eslint-disable-next-line @typescript-eslint/no-floating-promises
             this.router.navigate(['/login'])
