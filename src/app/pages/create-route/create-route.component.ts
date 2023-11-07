@@ -5,6 +5,7 @@ import env from 'config/env'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ToastMessage } from '../base/base.component'
+import { Router } from '@angular/router'
 
 @Component({
   selector: 'app-create-route',
@@ -46,7 +47,8 @@ export class CreateRouteComponent implements OnInit {
 
   constructor (
     private readonly http: HttpClient,
-    private readonly fb: FormBuilder
+    private readonly fb: FormBuilder,
+    private readonly router: Router
   ) {
     this.form = this.fb.group({
       nome_edicao: ['', Validators.required],
@@ -143,6 +145,9 @@ export class CreateRouteComponent implements OnInit {
                 case 200:
                   this.toastMessage = this.successMessage
                   this.showToastMessage()
+                  setInterval(() => {
+                    this.router.navigate(['/route'])
+                  }, 2000)
                   break
                 case 500:
                   this.toastMessage = this.internalError
