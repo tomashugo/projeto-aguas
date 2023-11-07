@@ -89,6 +89,15 @@ export class MapComponent implements OnInit {
     })
   }
 
+  httpOptions2 = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type'
+    })
+  }
+
   mousePosition!: { x: number, y: number }
 
   @ViewChild(GoogleMap) googleMap!: GoogleMap
@@ -278,7 +287,7 @@ export class MapComponent implements OnInit {
 
     this.loading = true
     const selected = layers.filter((item) => item.Nome === layer)
-    this.http.get(selected[0].url, this.httpOptions)
+    this.http.get(selected[0].url, this.httpOptions2)
       .subscribe((response: any) => {
         let colorIndex = 0
         response.forEach((objeto: { nome: string, coordenadas: any, nom_bairro: string }, i: number) => {
