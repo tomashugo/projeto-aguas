@@ -17,10 +17,32 @@
           Crie uma nova roteirização
         </h2>
       </div>
-      <div *ngIf="filter?.roteirizado" class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+      <div *ngIf="filter?.roteirizado" class="mt-4 gap-x-2 sm:ml-16 sm:mt-0 sm:flex-none">
+        <span class="inline-flex items-center rounded-md bg-gray-50 px-2.5 py-1.5 mr-2 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+          <svg class="h-5 w-5 mr-1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M4 18V6" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"></path> <path d="M20 6V18" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"></path> <path d="M12 10C16.4183 10 20 8.20914 20 6C20 3.79086 16.4183 2 12 2C7.58172 2 4 3.79086 4 6C4 8.20914 7.58172 10 12 10Z" stroke="#1C274C" stroke-width="1.5"></path> <path d="M20 12C20 14.2091 16.4183 16 12 16C7.58172 16 4 14.2091 4 12" stroke="#1C274C" stroke-width="1.5"></path> <path d="M20 18C20 20.2091 16.4183 22 12 22C7.58172 22 4 20.2091 4 18" stroke="#1C274C" stroke-width="1.5"></path> </g></svg>
+          Total: {{filter.qty_filtered}} clientes
+        </span>
+        <span class="inline-flex items-center rounded-md bg-gray-50 px-2.5 py-1.5 mr-2 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+          <svg class="h-5 w-5 mr-1.5 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M2 5.25732C2 3.45835 3.567 2 5.5 2C7.433 2 9 3.45835 9 5.25732C9 7.04219 7.88292 9.12496 6.14003 9.86978C5.73374 10.0434 5.26626 10.0434 4.85997 9.86978C3.11708 9.12496 2 7.04219 2 5.25732Z"
+              stroke="#1C274C" stroke-width="1.5" />
+            <path
+              d="M15 17.2573C15 15.4584 16.567 14 18.5 14C20.433 14 22 15.4584 22 17.2573C22 19.0422 20.8829 21.125 19.14 21.8698C18.7337 22.0434 18.2663 22.0434 17.86 21.8698C16.1171 21.125 15 19.0422 15 17.2573Z"
+              stroke="#1C274C" stroke-width="1.5" />
+            <path d="M18.5 17.5H18.509" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path d="M5.49072 5.5H5.49972" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <path
+              d="M12.0002 4.25C11.586 4.25 11.2502 4.58579 11.2502 5C11.2502 5.41421 11.586 5.75 12.0002 5.75V4.25ZM12.0002 19L12.5305 19.5303C12.8234 19.2374 12.8234 18.7626 12.5305 18.4697L12.0002 19ZM17.2059 8.68732L17.6085 9.32007L17.2059 8.68732ZM6.79459 15.3127L7.19725 15.9454H7.19725L6.79459 15.3127ZM11.0305 16.9697C10.7377 16.6768 10.2628 16.6768 9.96989 16.9697C9.67699 17.2626 9.67699 17.7374 9.96989 18.0303L11.0305 16.9697ZM9.96989 19.9697C9.67699 20.2626 9.67699 20.7374 9.96989 21.0303C10.2628 21.3232 10.7377 21.3232 11.0305 21.0303L9.96989 19.9697ZM16.1321 4.25H12.0002V5.75H16.1321V4.25ZM12.0002 18.25H7.86833V19.75H12.0002V18.25ZM16.8032 8.05458L6.39193 14.6799L7.19725 15.9454L17.6085 9.32007L16.8032 8.05458ZM12.5305 18.4697L11.0305 16.9697L9.96989 18.0303L11.4699 19.5303L12.5305 18.4697ZM11.4699 18.4697L9.96989 19.9697L11.0305 21.0303L12.5305 19.5303L11.4699 18.4697ZM7.86833 18.25C6.61778 18.25 6.14219 16.6168 7.19725 15.9454L6.39193 14.6799C4.07083 16.157 5.11709 19.75 7.86833 19.75V18.25ZM16.1321 5.75C17.3827 5.75 17.8582 7.38318 16.8032 8.05458L17.6085 9.32007C19.9296 7.843 18.8833 4.25 16.1321 4.25V5.75Z"
+              fill="#1C274C" />
+          </svg>
+          Roteirizados: {{filter.qty_roteiro}} clientes
+        </span>
         <button (click)="downloadSobras()" type="button" class="inline-flex items-center gap-x-1.5 rounded-md bg-indigo-600 px-2.5 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
           <svg class="h-5 w-5 -ml-0.5" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#ffffff" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>Download-3</title> <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"> <g id="Download-3"> <rect id="Rectangle" fill-rule="nonzero" x="0" y="0" width="24" height="24"> </rect> <line x1="12" y1="5" x2="12" y2="15" id="Path" stroke="#fff" stroke-width="2" stroke-linecap="round"> </line> <path d="M17,11 L12.7071,15.2929 C12.3166,15.6834 11.6834,15.6834 11.2929,15.2929 L7,11" id="Path" stroke="#fff" stroke-width="2" stroke-linecap="round"> </path> <line x1="19" y1="20" x2="5" y2="20" id="Path" stroke="#fff" stroke-width="2" stroke-linecap="round"> </line> </g> </g> </g></svg>
-          Baixar sobras
+          Baixar {{(filter.qty_filtered - filter.qty_roteiro)}} sobras
         </button>
       </div>
     </div>
@@ -291,7 +313,8 @@
 
     <div class="mt-6 flex items-center justify-end gap-x-6">
       <button type="submit" (click)="checkValidation()"
-        class="rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+        class="rounded-md  inline-flex items-center bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+        <svg class="h-5 w-5 mr-1" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g id="Edit / Add_Plus"> <path id="Vector" d="M6 12H12M12 12H18M12 12V18M12 12V6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g> </g></svg>
         Criar Roteiro
       </button>
       <!-- <button type="submit" (click)="checkValidation()"

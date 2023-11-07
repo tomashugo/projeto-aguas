@@ -1,11 +1,21 @@
-import { Component, Input } from '@angular/core'
+import { Component, Input, OnInit } from '@angular/core'
+import { initFlowbite } from 'flowbite'
 
 @Component({
   selector: 'app-left-menu',
   templateUrl: './left-menu.component.html',
   styleUrls: ['./left-menu.component.css']
 })
-export class LeftMenuComponent {
+export class LeftMenuComponent implements OnInit {
   @Input() route!: string
   @Input() accountData!: any
+
+  ngOnInit(): void {
+    initFlowbite()
+  }
+
+  logout(): void {
+    localStorage.removeItem('accessToken')
+    window.location.reload()
+  }
 }

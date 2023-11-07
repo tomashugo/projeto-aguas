@@ -75,10 +75,10 @@
               </a>
             </li>
           </ul>
-        </li>
-        <li *ngIf="accountData" class="-mx-6 mt-auto">
-          <a href="#"
-            class="flex items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700">
+        </li>               
+        <span class="-mx-6 mt-auto">                 
+          <button  id="dropdownTopButton" data-dropdown-toggle="dropdownTop" data-dropdown-placement="top"
+            class="flex w-full items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700" type="button">
             <span class="inline-block h-8 w-8 overflow-hidden rounded-full bg-gray-100">
               <svg class="h-full w-full text-gray-300" fill="currentColor" viewBox="0 0 24 24">
                 <path
@@ -86,9 +86,27 @@
               </svg>
             </span>
             <span class="sr-only">Seu perfil</span>
-            <span aria-hidden="true">{{accountData.name}}</span>
-          </a>
-        </li>
+            <span aria-hidden="true" *ngIf="accountData">{{accountData.name}}</span>
+          </button>
+        
+          <!-- Dropdown menu -->
+          <div id="dropdownTop" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
+            <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownTopButton">
+              <!-- <li>
+                <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Dashboard</a>
+              </li>
+              <li>
+                <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Settings</a>
+              </li>
+              <li>
+                <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Earnings</a>
+              </li> -->
+              <li>
+                <a (click)="logout()" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Sair</a>
+              </li>
+            </ul>
+          </div>
+        </span>
       </ul>
     </nav>
   </div>

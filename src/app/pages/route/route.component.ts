@@ -5,6 +5,7 @@ import env from 'config/env'
 
 import { format } from 'date-fns'
 import ptBR from 'date-fns/locale/pt-BR'
+import { initFlowbite } from 'flowbite'
 
 @Component({
   selector: 'app-route',
@@ -39,6 +40,7 @@ export class RouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
+    initFlowbite()
     this.http.get(`${env.apiUrl}/list-filter`, this.httpOptions).subscribe((response) => {
       this.filters = response
 

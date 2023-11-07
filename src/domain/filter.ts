@@ -21,6 +21,8 @@ export interface FilterModel {
   lig_ref: string
   qt_coletores: number
   qt_notas: number
+  qty_filtered: number
+  qty_roteiro: number
   createdAt: Date
   createdBy: string
 }
