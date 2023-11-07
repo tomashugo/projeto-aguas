@@ -223,6 +223,7 @@ export class RouteDetailComponent {
                   this.showToastMessage()
                   setInterval(() => {
                     this.router.navigate(['/route'])
+                    event.status = 0
                   }, 2000)
                   break
                 case 500:

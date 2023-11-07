@@ -147,6 +147,7 @@ export class CreateRouteComponent implements OnInit {
                   this.showToastMessage()
                   setInterval(() => {
                     this.router.navigate(['/route'])
+                    event.status = 0
                   }, 2000)
                   break
                 case 500:
