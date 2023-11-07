@@ -145,6 +145,7 @@ export class CreateRouteComponent implements OnInit {
                 case 200:
                   this.toastMessage = this.successMessage
                   this.showToastMessage()
+                  console.log('entrou aqui')
                   setInterval(() => {
                     event.status = 0
                     this.router.navigate(['/route'])
