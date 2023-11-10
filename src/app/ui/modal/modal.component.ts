@@ -14,6 +14,14 @@ export class ModalComponent {
     document.getElementById('modal')?.classList.add('hidden')
   }
 
+  async saveToClipboard (stringToSave: string): Promise<void> {
+    await navigator.clipboard.writeText(stringToSave)
+    document.getElementById('copiado-badge')?.classList.remove('hidden')
+    setTimeout(() => {
+      document.getElementById('copiado-badge')?.classList.add('hidden')
+    }, 1500)
+  }
+
   irParaCoordenadaSugerida (lat: number, lng: number): void {
     this.irParaCoordenada.emit({ lat, lng })
     this.hideModal()
