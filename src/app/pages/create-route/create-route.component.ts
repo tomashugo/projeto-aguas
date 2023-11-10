@@ -1,11 +1,11 @@
+import env from 'config/env'
+
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
-import env from 'config/env'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ToastMessage } from '../base/base.component'
-import { Router } from '@angular/router'
 
 @Component({
   selector: 'app-create-route',
@@ -18,6 +18,7 @@ export class CreateRouteComponent implements OnInit {
   form: FormGroup
   showErrorMessages = false
   showToast = false
+  includeComunidades = true
 
   toastMessage!: ToastMessage
 
@@ -47,9 +48,7 @@ export class CreateRouteComponent implements OnInit {
 
   constructor (
     private readonly http: HttpClient,
-    private readonly fb: FormBuilder,
-    private readonly router: Router
-  ) {
+    private readonly fb: FormBuilder) {
     this.form = this.fb.group({
       nome_edicao: ['', Validators.required],
       base: [null, Validators.required],
@@ -88,6 +87,10 @@ export class CreateRouteComponent implements OnInit {
     })
   }
 
+  changeIncludeComunidades (event: boolean): void {
+    this.includeComunidades = event
+  }
+
   changeSelect (event: any): void {
     if (event.target.value !== 'none') {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
@@ -117,7 +120,7 @@ export class CreateRouteComponent implements OnInit {
 
     const baseOriginalName = this.validUploads.filter((up: any) => this.form.controls['base'].value === up.id)[0].originalname
 
-    insertObject = { baseOriginalName }
+    insertObject = { baseOriginalName, includeComunidades: this.includeComunidades }
 
     Object.keys(this.form.controls).forEach((key: string) => {
       insertObject = { [key]: this.form.controls[key].value, ...insertObject }

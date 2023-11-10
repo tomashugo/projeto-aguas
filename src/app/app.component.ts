@@ -3,7 +3,6 @@ import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs/operators'
 import { LoginService } from './services/login.service'
 
-
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',

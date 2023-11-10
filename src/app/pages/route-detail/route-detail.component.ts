@@ -24,6 +24,7 @@ export class RouteDetailComponent {
   filter!: FilterModel
   isDisabled = true
   linkDownloadSobras = ''
+  includeComunidades!: boolean
 
   toastMessage!: ToastMessage
 
@@ -110,10 +111,16 @@ export class RouteDetailComponent {
 
   loadFilter (): void {
     this.http.get(`${env.apiUrl}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
+      console.log(response)
       this.filter = response
       this.linkDownloadSobras = `${env.apiUrl}/download-sobras/${this.id}/${this.accessToken}`
-      
-      console.log(this.filter)
+
+      if (this.filter.includeComunidades !== undefined) {
+        console.log('é diferente de undefined')
+        this.includeComunidades = this.filter.includeComunidades
+      }
+
+      console.log(this.includeComunidades)
 
       this.form.get('nome_edicao')?.setValue(this.filter.nome_edicao)
       this.form.get('nome_edicao')?.disable()

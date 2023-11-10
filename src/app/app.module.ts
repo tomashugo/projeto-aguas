@@ -20,7 +20,8 @@ import { NotValidComponent } from './ui/icons/not-valid/not-valid.component'
 import { ValidComponent } from './ui/icons/valid/valid.component'
 import { LeftMenuComponent } from './ui/left-menu/left-menu.component'
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component'
-import { ModalComponent } from './ui/modal/modal.component'
+import { ModalComponent } from './ui/modal/modal.component';
+import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component'
 
 @NgModule({
   declarations: [
@@ -39,7 +40,8 @@ import { ModalComponent } from './ui/modal/modal.component'
     RouteComponent,
     CreateRouteComponent,
     RouteDetailComponent,
-    LoginComponent
+    LoginComponent,
+    ToggleButtonComponent
   ],
   imports: [
     ReactiveFormsModule,
