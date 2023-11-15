@@ -365,9 +365,22 @@ export class MapComponent implements OnInit {
           strokeWeight: 3
         }
 
-        response.roteiro.forEach((item: any, i: number) => {
-          if (i % qtyNotasRoteiro === 0 && i !== 0) {
-            console.log(i)
+        let tamanhoBdi = 0
+
+        for (let i = 1; i < response.roteiro.length; i++) {
+          console.log(response.roteiro[i])
+          if (response.roteiro[i].coletor !== response.roteiro[i - 1].coletor) {
+            tamanhoBdi = i
+            break
+          }
+        }
+
+        console.log(tamanhoBdi)
+
+        for (let i = 0; i < response.roteiro.length; i++) {
+          const item = response.roteiro[i]
+
+          if (i % tamanhoBdi === 0) {
             this.polylines.push(newPolyLine)
             colorIndex++
             if (colorIndex === colors.length) {
@@ -384,8 +397,26 @@ export class MapComponent implements OnInit {
           if (isNaN(item.lat)) {
             console.log(item)
           }
-          newPolyLine.path.push({ lat: item.lat, lng: item.lng })
-        })
+          newPolyLine.path.push({ lat: parseFloat(item.lat), lng: parseFloat(item.lng) })
+        }
+
+        // response.roteiro.forEach((item: any, i: number) => {
+        //   if (i % 14 === 0) {
+        //     this.polylines.push(newPolyLine)
+        //     colorIndex++
+        //     if (colorIndex === colors.length) {
+        //       colorIndex = 0
+        //     }
+        //     newPolyLine = {
+        //       path: [],
+        //       geodesic: true,
+        //       strokeColor: colors[colorIndex].strokeColor,
+        //       strokeOpacity: 1.0,
+        //       strokeWeight: 3
+        //     }
+        //   }
+        //   newPolyLine.path.push({ lat: item.lat, lng: item.lng })
+        // })
 
         if (newPolyLine.path.length > 0) {
           this.polylines.push(newPolyLine)
