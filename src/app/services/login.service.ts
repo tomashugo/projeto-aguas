@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core'
 import { Router } from '@angular/router'
 import { Observable, catchError, throwError } from 'rxjs'
 
-import env from 'config/env'
+import { environment } from '../../environments/environment'
 
 @Injectable({
   providedIn: 'root'
@@ -27,12 +27,12 @@ export class LoginService {
   }
 
   login (loginData: { email: string, password: string }): Observable<any> {
-    return this.http.post(`${env.apiUrl}/login`, loginData)
+    return this.http.post(`${environment.API_URL}/login`, loginData)
   }
 
   async getUserData (): Promise<Observable<any>> {
     const accessToken = await localStorage.getItem('accessToken') as string
-    return this.http.post(`${env.apiUrl}/load-account-by-access-token`, { accessToken }, this.httpOptions)
+    return this.http.post(`${environment.API_URL}/load-account-by-access-token`, { accessToken }, this.httpOptions)
       .pipe(catchError(this.errorMgmt))
   }
 

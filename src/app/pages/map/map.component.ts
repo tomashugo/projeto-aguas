@@ -1,8 +1,9 @@
+import { environment } from '../../../environments/environment'
+
 import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { GoogleMap, MapInfoWindow } from '@angular/google-maps'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
-import env from 'config/env'
 import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
 import { FilterModel } from 'src/domain/filter'
 import { colors } from './colors'
@@ -105,7 +106,7 @@ export class MapComponent implements OnInit {
   constructor (private readonly http: HttpClient) { }
 
   getCities (): void {
-    this.http.get(`${env.apiUrl}/list-filter`, this.httpOptions).subscribe((response: any) => {
+    this.http.get(`${environment.API_URL}/list-filter`, this.httpOptions).subscribe((response: any) => {
       this.filters = response
       this.cityOptions = this.filters.map((city: any) => city.nome_edicao)
       const roteirizados = this.filters.filter((filter: any) => filter.roteirizado)
@@ -114,6 +115,7 @@ export class MapComponent implements OnInit {
   }
 
   ngOnInit (): void {
+    console.log(environment.API_URL)
     this.getCities()
     // this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
     this.layersOptions = layers.map((layer) => layer.Nome)
@@ -214,7 +216,7 @@ export class MapComponent implements OnInit {
 
     this.resetMapElements()
 
-    this.http.get(`${env.apiUrl}/load-base-filter/${filtered._id}`, this.httpOptions)
+    this.http.get(`${environment.API_URL}/load-base-filter/${filtered._id}`, this.httpOptions)
       .subscribe((response: any) => {
         const polygonCoords = response.baseFilter.vertex
         this.clients = response.baseFilter.clients
@@ -338,11 +340,23 @@ export class MapComponent implements OnInit {
 
   initBdis (bdi: string): void {
     const selected = this.filters.filter((item) => item.nome_edicao === bdi)[0]
-    console.log(selected)
-    this.http.get(`${env.apiUrl}/load-base-filter/${selected._id}`, this.httpOptions)
+    this.http.get(`${environment.API_URL}/load-base-filter/${selected._id}`, this.httpOptions)
       .subscribe((response: any) => {
         response = response.baseFilter
+
+        console.log(response.roteiro)
+
+        let qtyNotasRoteiro = 0
+
+        for (var i=1;i<response.roteiro.length;i++) {
+          if (response.roteiro[i].coletor != response.roteiro[i-1].coletor) {
+            qtyNotasRoteiro = i 
+            break
+          }
+        }
+
         let colorIndex = 0
+
         let newPolyLine: PolylineOptionsType = {
           path: [],
           geodesic: true,
@@ -352,7 +366,8 @@ export class MapComponent implements OnInit {
         }
 
         response.roteiro.forEach((item: any, i: number) => {
-          if (i % 14 === 0) {
+          if (i % qtyNotasRoteiro === 0 && i !== 0) {
+            console.log(i)
             this.polylines.push(newPolyLine)
             colorIndex++
             if (colorIndex === colors.length) {
@@ -365,6 +380,9 @@ export class MapComponent implements OnInit {
               strokeOpacity: 1.0,
               strokeWeight: 3
             }
+          }
+          if (isNaN(item.lat)) {
+            console.log(item)
           }
           newPolyLine.path.push({ lat: item.lat, lng: item.lng })
         })

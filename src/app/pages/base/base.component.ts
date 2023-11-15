@@ -1,11 +1,12 @@
 import { format } from 'date-fns'
 import ptBR from 'date-fns/locale/pt-BR'
 
+import { environment } from '../../../environments/environment'
+
 import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 
-import env from 'config/env'
 import { FileUploadService } from 'src/app/services/file-upload.service'
 
 export interface ToastMessage {
@@ -112,7 +113,7 @@ export class BaseComponent implements OnInit {
   }
 
   getFiles (): void {
-    this.http.get(`${env.apiUrl}/list-uploads`, this.httpOptions)
+    this.http.get(`${environment.API_URL}/list-uploads`, this.httpOptions)
       .subscribe((response: any) => {
         this.files = response.uploads
         this.files.sort(this.compareCreatedAt)
@@ -139,7 +140,7 @@ export class BaseComponent implements OnInit {
 
     this.disableUploadButton = true
 
-    this.fileUploadService.addFile(arquivo, `${env.apiUrl}/upload`, this.httpOptions.headers).subscribe((event: HttpEvent<HttpEventType>) => {
+    this.fileUploadService.addFile(arquivo, `${environment.API_URL}/upload`, this.httpOptions.headers).subscribe((event: HttpEvent<HttpEventType>) => {
       this.form.reset()
       switch (event.type) {
         case HttpEventType.UploadProgress:

@@ -1,9 +1,10 @@
+import { environment } from '../../../environments/environment'
+
 import { DOCUMENT } from '@angular/common'
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, Inject } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { NavigationEnd, Router } from '@angular/router'
-import env from 'config/env'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { FilterModel } from 'src/domain/filter'
@@ -101,7 +102,7 @@ export class RouteDetailComponent {
   changeSelect (event: any): void {
     if (event.target.value !== 'none') {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      this.http.get(`${env.apiUrl}/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
+      this.http.get(`${environment.API_URL}/item-count-base-clients/${event.target.value}`).subscribe((response: any) => {
         this.qtClients = response.itemCount
       })
     } else {
@@ -110,10 +111,10 @@ export class RouteDetailComponent {
   }
 
   loadFilter (): void {
-    this.http.get(`${env.apiUrl}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
+    this.http.get(`${environment.API_URL}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
       console.log(response)
       this.filter = response
-      this.linkDownloadSobras = `${env.apiUrl}/download-sobras/${this.id}/${this.accessToken}`
+      this.linkDownloadSobras = `${environment.API_URL}/download-sobras/${this.id}/${this.accessToken}`
 
       if (this.filter.includeComunidades !== undefined) {
         console.log('é diferente de undefined')
@@ -178,7 +179,7 @@ export class RouteDetailComponent {
   }
 
   ngOnInit (): void {
-    this.http.get(`${env.apiUrl}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
+    this.http.get(`${environment.API_URL}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
 
@@ -220,7 +221,7 @@ export class RouteDetailComponent {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>(`${env.apiUrl}/edit-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
+        .post<any>(`${environment.API_URL}/edit-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
           switch (event.type) {

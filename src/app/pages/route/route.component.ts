@@ -1,7 +1,8 @@
+import { environment } from '../../../environments/environment'
+
 import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { Router } from '@angular/router'
-import env from 'config/env'
 
 import { format } from 'date-fns'
 import ptBR from 'date-fns/locale/pt-BR'
@@ -41,14 +42,15 @@ export class RouteComponent implements OnInit {
 
   ngOnInit (): void {
     initFlowbite()
-    this.http.get(`${env.apiUrl}/list-filter`, this.httpOptions).subscribe((response) => {
+    this.http.get(`${environment.API_URL}/list-filter`, this.httpOptions).subscribe((response) => {
+      console.log(response)
       this.filters = response
 
       this.filters.sort(this.compareCreatedAt)
 
       this.filters.forEach((filter: any) => {
         // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        filter.linkDownload = `${env.apiUrl}/download/${filter._id}/${this.accessToken}`
+        filter.linkDownload = `${environment.API_URL}/download/${filter._id}/${this.accessToken}`
         filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
       })
     })

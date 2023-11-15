@@ -1,4 +1,5 @@
-import env from 'config/env'
+import { environment } from '../../../environments/environment'
+
 
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
@@ -94,7 +95,7 @@ export class CreateRouteComponent implements OnInit {
   changeSelect (event: any): void {
     if (event.target.value !== 'none') {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      this.http.get(`${env.apiUrl}/item-count-base-clients/${event.target.value}`, this.httpOptions).subscribe((response: any) => {
+      this.http.get(`${environment.API_URL}/item-count-base-clients/${event.target.value}`, this.httpOptions).subscribe((response: any) => {
         this.qtClients = response.itemCount
       })
     } else {
@@ -103,7 +104,7 @@ export class CreateRouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
-    this.http.get(`${env.apiUrl}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
+    this.http.get(`${environment.API_URL}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
   }
@@ -138,7 +139,7 @@ export class CreateRouteComponent implements OnInit {
       this.showToastMessage()
     } else {
       this.http
-        .post<any>(`${env.apiUrl}/add-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
+        .post<any>(`${environment.API_URL}/add-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
         .pipe(catchError(this.errorMgmt))
         .subscribe((event: any) => {
           this.form.reset()
