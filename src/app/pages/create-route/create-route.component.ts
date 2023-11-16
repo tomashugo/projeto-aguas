@@ -118,8 +118,17 @@ export class CreateRouteComponent implements OnInit {
     let countErrors = 0
 
     let insertObject = {}
+    let baseOriginalName
 
-    const baseOriginalName = this.validUploads.filter((up: any) => this.form.controls['base'].value === up.id)[0].originalname
+    if (this.form.controls['base']['errors'] === null) {
+      baseOriginalName = this.validUploads.filter((up: any) => this.form.controls['base'].value === up.id)[0].originalname      
+    }
+    else {
+      this.showErrorMessages = true
+      this.toastMessage = this.validationError
+      this.showToastMessage()
+      return
+    }
 
     insertObject = { baseOriginalName, includeComunidades: this.includeComunidades }
 
