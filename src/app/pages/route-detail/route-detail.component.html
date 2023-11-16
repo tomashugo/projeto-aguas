@@ -317,8 +317,13 @@
             </div>
             <p class="mt-3 text-sm leading-6 text-gray-600">Cole aqui os coletores no formato NOME DO LIDER,NOME DO
               COLETOR.</p>
+            <p *ngIf="showErrorMessages && form.errors?.['collectorValidatorError'].errors !== null && form.errors?.['collectorValidatorError']"
+              class="mt-3 text-sm leading-6 text-rose-600">
+              Quantidade de Coletores {{form.errors?.['collectorValidatorError'].qt_coletores}} porém 
+              {{form.errors?.['collectorValidatorError'].qt_dados_coletores}} informados no campo 'Dados de coletores'
+            </p>
             <p *ngIf="showErrorMessages && form.controls['dados_coletores'].errors !== null && form.controls['dados_coletores'].errors['required']"
-              class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p>
+              class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p> 
           </div>
         </div>
       </div>

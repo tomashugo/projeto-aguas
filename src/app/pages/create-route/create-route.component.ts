@@ -1,12 +1,12 @@
 import { environment } from '../../../environments/environment'
 
-
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ToastMessage } from '../base/base.component'
+import { ColectorValidator } from 'src/form-validators/colector-validator'
 
 @Component({
   selector: 'app-create-route',
@@ -127,7 +127,7 @@ export class CreateRouteComponent implements OnInit {
       insertObject = { [key]: this.form.controls[key].value, ...insertObject }
 
       if (this.form.controls[key].errors !== null) {
-        console.log(this.form.controls[key].errors)
+        // console.log(this.form.controls[key].errors)
         countErrors = countErrors + 1
         formValid = false
       }

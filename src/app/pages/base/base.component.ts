@@ -124,6 +124,7 @@ export class BaseComponent implements OnInit {
   }
 
   ngOnInit (): void {
+    console.log(environment.API_URL)
     this.getFiles()
   }
 

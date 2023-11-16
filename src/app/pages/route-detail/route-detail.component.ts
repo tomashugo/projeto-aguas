@@ -3,12 +3,13 @@ import { environment } from '../../../environments/environment'
 import { DOCUMENT } from '@angular/common'
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, Inject } from '@angular/core'
-import { FormBuilder, FormGroup, Validators } from '@angular/forms'
+import { AbstractControlOptions, FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { NavigationEnd, Router } from '@angular/router'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { FilterModel } from 'src/domain/filter'
 import { ToastMessage } from '../base/base.component'
+import { ColectorValidator } from 'src/form-validators/colector-validator'
 
 @Component({
   selector: 'app-route-detail',
@@ -16,7 +17,7 @@ import { ToastMessage } from '../base/base.component'
   styleUrls: ['./route-detail.component.css']
 })
 export class RouteDetailComponent {
-  validUploads!: any
+  validUploads!: any 
   qtClients!: number
   form!: FormGroup
   showErrorMessages = false
@@ -95,8 +96,12 @@ export class RouteDetailComponent {
       qt_coletores: [null, [Validators.required, Validators.min(1)]],
       qt_notas: [null, [Validators.required, Validators.min(10)]],
       dados_coletores: [null, Validators.required],
-      lig_ref: [null, [Validators.required, Validators.pattern(/^[1-9][0-9]{8}$/gm)]]
-    })
+      lig_ref: [null, [Validators.required, Validators.pattern(/[1-9][0-9]{8}/gm)]]
+    },
+    {
+      validators: ColectorValidator
+    } as AbstractControlOptions
+    )
   }
 
   changeSelect (event: any): void {
@@ -112,16 +117,12 @@ export class RouteDetailComponent {
 
   loadFilter (): void {
     this.http.get(`${environment.API_URL}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
-      console.log(response)
       this.filter = response
       this.linkDownloadSobras = `${environment.API_URL}/download-sobras/${this.id}/${this.accessToken}`
 
       if (this.filter.includeComunidades !== undefined) {
-        console.log('é diferente de undefined')
         this.includeComunidades = this.filter.includeComunidades
       }
-
-      console.log(this.includeComunidades)
 
       this.form.get('nome_edicao')?.setValue(this.filter.nome_edicao)
       this.form.get('nome_edicao')?.disable()
@@ -198,22 +199,16 @@ export class RouteDetailComponent {
 
     const baseOriginalName = this.validUploads.filter((up: any) => this.form.controls['base'].value === up.id)[0].originalname
 
-    console.log(this.filter)
-
     insertObject = { baseOriginalName, id: this.filter.id }
 
     Object.keys(this.form.controls).forEach((key: string) => {
       insertObject = { [key]: this.form.controls[key].value, ...insertObject }
 
       if (this.form.controls[key].errors !== null) {
-        console.log(key)
-        console.log(this.form.controls[key].errors)
         countErrors = countErrors + 1
         formValid = false
       }
     })
-
-    console.log(insertObject)
 
     if (!formValid) {
       this.showErrorMessages = true
