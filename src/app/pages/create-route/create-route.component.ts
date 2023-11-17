@@ -2,7 +2,7 @@ import { environment } from '../../../environments/environment'
 
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
-import { FormBuilder, FormGroup, Validators } from '@angular/forms'
+import { AbstractControlOptions, FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ToastMessage } from '../base/base.component'
@@ -72,8 +72,11 @@ export class CreateRouteComponent implements OnInit {
       qt_coletores: [null, [Validators.required, Validators.min(1)]],
       qt_notas: [null, [Validators.required, Validators.min(10)]],
       dados_coletores: [null, Validators.required],
-      lig_ref: [null, [Validators.required, Validators.pattern(/[1-9][0-9]{8}/gm)]]
-    })
+      // lig_ref: [null, [Validators.required, Validators.pattern(/[1-9][0-9]{8}/gm)]]
+    },
+    {
+      validators: ColectorValidator
+    } as AbstractControlOptions)
   }
 
   accessToken = localStorage.getItem('accessToken') as string
@@ -133,10 +136,10 @@ export class CreateRouteComponent implements OnInit {
     insertObject = { baseOriginalName, includeComunidades: this.includeComunidades }
 
     Object.keys(this.form.controls).forEach((key: string) => {
+      this.form.controls[key].markAsTouched({onlySelf: true})
       insertObject = { [key]: this.form.controls[key].value, ...insertObject }
 
-      if (this.form.controls[key].errors !== null) {
-        // console.log(this.form.controls[key].errors)
+      if (this.form.controls[key].errors !== null || this.form?.errors !== null) {
         countErrors = countErrors + 1
         formValid = false
       }

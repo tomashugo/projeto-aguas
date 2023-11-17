@@ -100,8 +100,7 @@ export class RouteDetailComponent {
     },
     {
       validators: ColectorValidator
-    } as AbstractControlOptions
-    )
+    } as AbstractControlOptions)
   }
 
   changeSelect (event: any): void {
@@ -202,9 +201,10 @@ export class RouteDetailComponent {
     insertObject = { baseOriginalName, id: this.filter.id }
 
     Object.keys(this.form.controls).forEach((key: string) => {
+      this.form.controls[key].markAsTouched({onlySelf: true})
       insertObject = { [key]: this.form.controls[key].value, ...insertObject }
 
-      if (this.form.controls[key].errors !== null) {
+      if (this.form.controls[key].errors !== null || this.form?.errors !== null) {
         countErrors = countErrors + 1
         formValid = false
       }
