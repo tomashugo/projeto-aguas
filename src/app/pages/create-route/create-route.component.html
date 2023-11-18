@@ -293,7 +293,7 @@
 
         <div class="max-w-2xl space-y-10 md:col-span-2">
           <fieldset>
-            <legend class="text-sm font-semibold leading-6 text-gray-900">Filtro de comunidades</legend>
+            <legend class="text-sm font-semibold leading-6 text-gray-900">Comunidades</legend>
             <div class="mt-6 space-y-6">
               <div class="relative flex gap-x-3">
                 <div class="flex h-6 items-center">
@@ -303,6 +303,20 @@
                   <label for="comments" class="font-medium text-gray-900">Comunidades</label>
                   <p class="text-gray-500">Marque para incluir e desmarque para excluir clientes que estão dentro das
                     áreas de comunidades.</p>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="text-sm font-semibold leading-6 text-gray-900">Rede de abastecimento de água</legend>
+            <div class="mt-6 space-y-6">
+              <div class="relative flex gap-x-3">
+                <div class="flex h-6 items-center">
+                  <toggle-button [defaultValue]="includeOnlyRede" (value)="changeIncludeOnlyRede($event)" />
+                </div>
+                <div class="text-sm leading-6">
+                  <label for="comments" class="font-medium text-gray-900">Rede de água</label>
+                  <p class="text-gray-500">Marque para incluir somente clientes próximos a rede de água.</p>
                 </div>
               </div>
             </div>

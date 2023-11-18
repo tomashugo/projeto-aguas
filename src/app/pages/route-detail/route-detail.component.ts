@@ -27,6 +27,7 @@ export class RouteDetailComponent {
   isDisabled = true
   linkDownloadSobras = ''
   includeComunidades!: boolean
+  includeRedeAgua!: boolean
 
   toastMessage!: ToastMessage
 
@@ -121,6 +122,10 @@ export class RouteDetailComponent {
 
       if (this.filter.includeComunidades !== undefined) {
         this.includeComunidades = this.filter.includeComunidades
+      }
+
+      if (this.filter.includeRedeAgua !== undefined) {
+        this.includeRedeAgua = this.filter.includeRedeAgua
       }
 
       this.form.get('nome_edicao')?.setValue(this.filter.nome_edicao)

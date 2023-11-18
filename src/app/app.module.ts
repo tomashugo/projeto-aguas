@@ -21,7 +21,8 @@ import { ValidComponent } from './ui/icons/valid/valid.component'
 import { LeftMenuComponent } from './ui/left-menu/left-menu.component'
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component'
 import { ModalComponent } from './ui/modal/modal.component';
-import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component'
+import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
+import { MobileComponent } from './pages/mobile/mobile.component'
 
 @NgModule({
   declarations: [
@@ -41,7 +42,8 @@ import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.componen
     CreateRouteComponent,
     RouteDetailComponent,
     LoginComponent,
-    ToggleButtonComponent
+    ToggleButtonComponent,
+    MobileComponent
   ],
   imports: [
     ReactiveFormsModule,
@@ -58,7 +60,8 @@ import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.componen
       { path: 'route', component: RouteComponent },
       { path: 'create-route', component: CreateRouteComponent },
       { path: 'route-detail/:id', component: RouteDetailComponent },
-      { path: 'login', component: LoginComponent }
+      { path: 'login', component: LoginComponent },
+      { path: 'mobile', component: MobileComponent }
     ], {
       scrollPositionRestoration: 'enabled'
     })

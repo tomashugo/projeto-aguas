@@ -1,11 +1,11 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core'
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core'
 
 @Component({
   selector: 'dropdown-menu',
   templateUrl: './dropdown-menu.component.html',
   styleUrls: ['./dropdown-menu.component.css']
 })
-export class DropdownMenuComponent implements OnInit {
+export class DropdownMenuComponent implements OnInit, OnChanges {
   @Input() items!: string[]
   @Input() label!: string
   @Output() selectedItem = new EventEmitter<string>()
@@ -29,6 +29,13 @@ export class DropdownMenuComponent implements OnInit {
   ngOnInit (): void {
     this.buttonLabel = this.label
   }
+
+  ngOnChanges (change: SimpleChanges): void {
+    setTimeout(() => {
+      this.filteredItems = this.items.sort()
+    }, 0)
+  }
+  
 
   itemsFilter (event: any): void {
     const value = event.target.value.toLowerCase()

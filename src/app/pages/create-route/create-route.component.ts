@@ -20,6 +20,7 @@ export class CreateRouteComponent implements OnInit {
   showErrorMessages = false
   showToast = false
   includeComunidades = true
+  includeOnlyRede = false
 
   toastMessage!: ToastMessage
 
@@ -91,8 +92,18 @@ export class CreateRouteComponent implements OnInit {
     })
   }
 
+  ngOnInit (): void {
+    this.http.get(`${environment.API_URL}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
+      this.validUploads = response.uploads
+    })
+  }
+
   changeIncludeComunidades (event: boolean): void {
     this.includeComunidades = event
+  }
+
+  changeIncludeOnlyRede (event: boolean): void {
+    this.includeOnlyRede = event
   }
 
   changeSelect (event: any): void {
@@ -104,13 +115,7 @@ export class CreateRouteComponent implements OnInit {
     } else {
       this.qtClients = 0
     }
-  }
-
-  ngOnInit (): void {
-    this.http.get(`${environment.API_URL}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
-      this.validUploads = response.uploads
-    })
-  }
+  }  
 
   closeToast (): void {
     this.showToast = false
@@ -133,7 +138,7 @@ export class CreateRouteComponent implements OnInit {
       return
     }
 
-    insertObject = { baseOriginalName, includeComunidades: this.includeComunidades }
+    insertObject = { baseOriginalName, includeComunidades: this.includeComunidades, includeOnlyRede: this.includeOnlyRede }
 
     Object.keys(this.form.controls).forEach((key: string) => {
       this.form.controls[key].markAsTouched({onlySelf: true})
@@ -150,6 +155,7 @@ export class CreateRouteComponent implements OnInit {
       this.toastMessage = this.validationError
       this.showToastMessage()
     } else {
+      console.log(insertObject)
       this.http
         .post<any>(`${environment.API_URL}/add-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
         .pipe(catchError(this.errorMgmt))

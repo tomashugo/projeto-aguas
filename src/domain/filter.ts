@@ -25,5 +25,6 @@ export interface FilterModel {
   qty_roteiro: number
   createdAt: Date
   createdBy: string
-  includeComunidades: boolean
+  includeComunidades?: boolean
+  includeRedeAgua?: boolean
 }

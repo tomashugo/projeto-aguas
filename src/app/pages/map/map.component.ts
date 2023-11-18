@@ -72,6 +72,8 @@ export class MapComponent implements OnInit {
   bdiOptions!: string[]
   layersOptions!: string[]
 
+  redeDeAgua!: any | null
+
   clickedPolygon = -1
 
   polylines: PolylineOptionsType[] = []
@@ -127,9 +129,6 @@ export class MapComponent implements OnInit {
       lat: -22.95157,
       lng: -43.2047872
     }
-
-    // this.http.get(this.url_coordenadas_ajustadas, this.httpOptions)
-    //   .subscribe((response: any) => { this.coordenadasAjustadas = response })
   }
 
   openInfo (marker: any): void {
@@ -219,7 +218,20 @@ export class MapComponent implements OnInit {
     this.http.get(`${environment.API_URL}/load-base-filter/${filtered._id}`, this.httpOptions)
       .subscribe((response: any) => {
         const polygonCoords = response.baseFilter.vertex
+
         this.clients = response.baseFilter.clients
+
+        if (response.baseFilter.rede_de_agua !== undefined) {
+          const redeAgua = this.layersOptions.filter((item: string) => item === 'Rede de água')
+          if (redeAgua.length === 0) this.layersOptions.push('Rede de água')
+          this.redeDeAgua = response.baseFilter.rede_de_agua
+        }
+        else {
+          this.layersOptions = this.layersOptions.filter((item:string) => item != 'Rede de água')
+          this.layersOptions = JSON.parse(JSON.stringify(this.layersOptions))
+          this.redeDeAgua = null
+        }
+
         this.polygons.push({
           type: 'CITY',
           payload: { name: filtered.nome_edicao },
@@ -288,54 +300,77 @@ export class MapComponent implements OnInit {
     }
 
     this.loading = true
-    const selected = layers.filter((item) => item.Nome === layer)
-    this.http.get(selected[0].url, this.httpOptions2)
-      .subscribe((response: any) => {
-        let colorIndex = 0
-        response.forEach((objeto: { nome: string, coordenadas: any, nom_bairro: string }, i: number) => {
-          const coords = objeto.coordenadas
-          const polygonCoords: google.maps.LatLngLiteral[] = []
-
-          coords.forEach((item: any, i: number) => {
-            polygonCoords.push(item)
+    
+    if (layer !== 'Rede de água') {
+      const selected = layers.filter((item) => item.Nome === layer)
+      this.http.get(selected[0].url, this.httpOptions2)
+        .subscribe((response: any) => {
+          let colorIndex = 0
+          response.forEach((objeto: { nome: string, coordenadas: any, nom_bairro: string }, i: number) => {
+            const coords = objeto.coordenadas
+            const polygonCoords: google.maps.LatLngLiteral[] = []
+  
+            coords.forEach((item: any, i: number) => {
+              polygonCoords.push(item)
+            })
+  
+            let name = ''
+  
+            if (objeto.nome !== undefined) {
+              name = objeto.nome
+            }
+  
+            if (objeto.nom_bairro !== undefined) {
+              name = objeto.nom_bairro
+            }
+  
+            this.polygons.push({
+              type: 'LAYER',
+              payload: { name },
+              paths: polygonCoords,
+              options: {
+                fillColor: colors[colorIndex].fillColor,
+                fillOpacity: colors[colorIndex].fillOpacity,
+                strokeColor: colors[colorIndex].strokeColor
+              },
+              id: i
+            })
+  
+            colorIndex++
+  
+            if (colorIndex === colors.length) {
+              colorIndex = 0
+            }
           })
-
-          let name = ''
-
-          if (objeto.nome !== undefined) {
-            name = objeto.nome
+  
+          this.loading = false
+          if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+          if (mustChange) {
+            this.changeCenter('polygon')
           }
+          this.loading = false
+        })
+    } else {
+      console.log(this.redeDeAgua)
+      this.redeDeAgua.forEach((rede: any) => {
+        let newPolyLine: PolylineOptionsType = {
+          path: [],
+          geodesic: true,
+          strokeColor: colors[5].strokeColor,
+          strokeOpacity: 1.0,
+          strokeWeight: 3
+        }
 
-          if (objeto.nom_bairro !== undefined) {
-            name = objeto.nom_bairro
-          }
-
-          this.polygons.push({
-            type: 'LAYER',
-            payload: { name },
-            paths: polygonCoords,
-            options: {
-              fillColor: colors[colorIndex].fillColor,
-              fillOpacity: colors[colorIndex].fillOpacity,
-              strokeColor: colors[colorIndex].strokeColor
-            },
-            id: i
-          })
-
-          colorIndex++
-
-          if (colorIndex === colors.length) {
-            colorIndex = 0
-          }
+        rede.coordenadas.forEach((coord: any) => {
+          newPolyLine.path.push({ lat: parseFloat(coord.lat), lng: parseFloat(coord.lng) })
         })
 
-        this.loading = false
-        if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
-        if (mustChange) {
-          this.changeCenter('polygon')
-        }
-        this.loading = false
+        this.polylines.push(newPolyLine)
       })
+      this.loading = false
+      if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
+    }
+
   }
 
   initBdis (bdi: string): void {
@@ -344,7 +379,7 @@ export class MapComponent implements OnInit {
       .subscribe((response: any) => {
         response = response.baseFilter
 
-        console.log(response.roteiro)
+        console.log(response)
 
         let qtyNotasRoteiro = 0
 
@@ -375,8 +410,6 @@ export class MapComponent implements OnInit {
           }
         }
 
-        console.log(tamanhoBdi)
-
         for (let i = 0; i < response.roteiro.length; i++) {
           const item = response.roteiro[i]
 
@@ -399,24 +432,6 @@ export class MapComponent implements OnInit {
           }
           newPolyLine.path.push({ lat: parseFloat(item.lat), lng: parseFloat(item.lng) })
         }
-
-        // response.roteiro.forEach((item: any, i: number) => {
-        //   if (i % 14 === 0) {
-        //     this.polylines.push(newPolyLine)
-        //     colorIndex++
-        //     if (colorIndex === colors.length) {
-        //       colorIndex = 0
-        //     }
-        //     newPolyLine = {
-        //       path: [],
-        //       geodesic: true,
-        //       strokeColor: colors[colorIndex].strokeColor,
-        //       strokeOpacity: 1.0,
-        //       strokeWeight: 3
-        //     }
-        //   }
-        //   newPolyLine.path.push({ lat: item.lat, lng: item.lng })
-        // })
 
         if (newPolyLine.path.length > 0) {
           this.polylines.push(newPolyLine)
