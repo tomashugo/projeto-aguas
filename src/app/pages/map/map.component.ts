@@ -370,7 +370,6 @@ export class MapComponent implements OnInit {
       this.loading = false
       if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
     }
-
   }
 
   initBdis (bdi: string): void {
@@ -390,6 +389,8 @@ export class MapComponent implements OnInit {
           }
         }
 
+        console.log(qtyNotasRoteiro)
+
         let colorIndex = 0
 
         let newPolyLine: PolylineOptionsType = {
@@ -403,7 +404,6 @@ export class MapComponent implements OnInit {
         let tamanhoBdi = 0
 
         for (let i = 1; i < response.roteiro.length; i++) {
-          console.log(response.roteiro[i])
           if (response.roteiro[i].coletor !== response.roteiro[i - 1].coletor) {
             tamanhoBdi = i
             break
@@ -437,20 +437,30 @@ export class MapComponent implements OnInit {
           this.polylines.push(newPolyLine)
         }
 
+        colorIndex = 0
+        let baloonIndex = 0
+
         response.roteiro.forEach((item: any, i: any) => {
-          if (i === 0) {
-            this.bouncingMarkers.push({
-              position: {
-                lat: Number(item.lat),
-                lng: Number(item.lng)
-              },
-              options: { animation: google.maps.Animation.BOUNCE }
-            })
+          baloonIndex = i % tamanhoBdi + 1        
+
+          if (i % tamanhoBdi === 0) {
+            colorIndex++
+            if (colorIndex === colors.length) {
+              colorIndex = 0
+            }
           }
+
+          const color = colors[colorIndex].strokeColor.substring(1)
+          const icon = `d_map_pin_letter&chld=${baloonIndex}|${color}|FFFFFF`
+
           this.markers.push({
             position: {
               lat: Number(item.lat),
               lng: Number(item.lng)
+            },
+            icon: {
+              url: `https://chart.googleapis.com/chart?chst=${icon}`,
+              scaledSize: new google.maps.Size(31, 49) 
             },
             num_ligacao: item.num_ligacao,
             bairro: item.bairro,

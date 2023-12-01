@@ -10,7 +10,7 @@
         (polygonClick)="polygonClick(pol.id)($event)">
       </map-polygon>
       <map-marker #markerElem *ngFor="let marker of markers;let i = index" [position]="marker.position"
-        [options]="marker.options" [title]="marker.endereco_completo" data-modal-target="modal"
+        [options]="marker.options" [title]="marker.endereco_completo" [icon]="marker.icon" data-modal-target="modal"
         data-modal-toggle="modal" (mapClick)="openInfo(marker)">
       </map-marker>
     </map-marker-clusterer>
