@@ -468,7 +468,7 @@ export class MapComponent implements OnInit {
       path: [],
       geodesic: true,
       strokeColor: '#000',
-      strokeOpacity: 1.0,
+      strokeOpacity: 2.0,
       strokeWeight: 8
     }
 

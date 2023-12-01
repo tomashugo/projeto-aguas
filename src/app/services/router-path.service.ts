@@ -16,7 +16,7 @@ export class RouterPathService {
   }
 
   getRoutePath(coordinatesPath: string) {
-    return this.httpClient.get(`${environment.API_OSRM}/route/v1/foot/${coordinatesPath}?geometries=geojson&overview=simplified&annotations=true`).pipe(catchError(this.handleError))
+    return this.httpClient.get(`${environment.API_OSRM}/osrm/route/foot/${coordinatesPath}`).pipe(catchError(this.handleError))
   }
 
   private handleError(error: HttpErrorResponse) {
