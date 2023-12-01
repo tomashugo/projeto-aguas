@@ -8,6 +8,7 @@ import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
 import { FilterModel } from 'src/domain/filter'
 import { colors } from './colors'
 import { layers } from './layers'
+import { RouterPathService } from 'src/app/services/router-path.service'
 
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 
@@ -105,7 +106,12 @@ export class MapComponent implements OnInit {
 
   @ViewChild(GoogleMap) googleMap!: GoogleMap
 
-  constructor (private readonly http: HttpClient) { }
+  constructor (
+    private readonly http: HttpClient,
+    private readonly routerPath: RouterPathService
+  ) {
+    this.routerPath.setHttpClient(http)
+  }
 
   getCities (): void {
     this.http.get(`${environment.API_URL}/list-filter`, this.httpOptions).subscribe((response: any) => {
@@ -380,17 +386,6 @@ export class MapComponent implements OnInit {
 
         console.log(response)
 
-        let qtyNotasRoteiro = 0
-
-        for (var i=1;i<response.roteiro.length;i++) {
-          if (response.roteiro[i].coletor != response.roteiro[i-1].coletor) {
-            qtyNotasRoteiro = i 
-            break
-          }
-        }
-
-        console.log(qtyNotasRoteiro)
-
         let colorIndex = 0
 
         let newPolyLine: PolylineOptionsType = {
@@ -408,33 +403,6 @@ export class MapComponent implements OnInit {
             tamanhoBdi = i
             break
           }
-        }
-
-        for (let i = 0; i < response.roteiro.length; i++) {
-          const item = response.roteiro[i]
-
-          if (i % tamanhoBdi === 0) {
-            this.polylines.push(newPolyLine)
-            colorIndex++
-            if (colorIndex === colors.length) {
-              colorIndex = 0
-            }
-            newPolyLine = {
-              path: [],
-              geodesic: true,
-              strokeColor: colors[colorIndex].strokeColor,
-              strokeOpacity: 1.0,
-              strokeWeight: 3
-            }
-          }
-          if (isNaN(item.lat)) {
-            console.log(item)
-          }
-          newPolyLine.path.push({ lat: parseFloat(item.lat), lng: parseFloat(item.lng) })
-        }
-
-        if (newPolyLine.path.length > 0) {
-          this.polylines.push(newPolyLine)
         }
 
         colorIndex = 0
@@ -462,16 +430,64 @@ export class MapComponent implements OnInit {
               url: `https://chart.googleapis.com/chart?chst=${icon}`,
               scaledSize: new google.maps.Size(31, 49) 
             },
+            tamanhoBdi,
+            color,
             num_ligacao: item.num_ligacao,
             bairro: item.bairro,
             cidade: item.cidade,
             endereco_completo: item.endereco_completo
           })
-        })
 
+        })
+                
         if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
         this.changeCenter()
+
+        let steps: any = []
+
+        this.markers.forEach((marker, i) => {          
+          if (i % marker.tamanhoBdi === 0 && i !== 0) {
+            const coordinatesPath = steps.reduce((acc:any, currentValue: any) => acc + ';' + currentValue)
+            this.routerPath.getRoutePath(coordinatesPath).subscribe(this.drawRoutePath.bind(this))
+            steps = []
+          }
+
+          steps.push(`${marker.position.lng},${marker.position.lat}`)
+        })
+
+        const coordinatesPath = steps.reduce((acc:any, currentValue: any) => acc + ';' + currentValue)
+        this.routerPath.getRoutePath(coordinatesPath).subscribe(this.drawRoutePath.bind(this))
+
       })
+  }
+
+  drawRoutePath(response: any) {
+    const indexColor = this.polylines.length % colors.length 
+
+    let newPolyLineBorder: PolylineOptionsType = {
+      path: [],
+      geodesic: true,
+      strokeColor: '#000',
+      strokeOpacity: 1.0,
+      strokeWeight: 8
+    }
+
+    let newPolyLine: PolylineOptionsType = {
+      path: [],
+      geodesic: true,
+      strokeColor: '#0E60D7',
+      strokeOpacity: 1.0,
+      strokeWeight: 5
+    }    
+
+    response.routes[0].geometry.coordinates.forEach((coord: any) => {
+      newPolyLine.path.push({ lat: coord[1], lng: coord[0] })
+      newPolyLineBorder.path.push({ lat: coord[1], lng: coord[0] })
+    })
+
+    this.polylines.push(newPolyLineBorder)
+    this.polylines.push(newPolyLine)
+    
   }
 
   polygonMousemove (polygon: MyPolygon) {

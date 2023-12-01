@@ -22,7 +22,7 @@ import { LeftMenuComponent } from './ui/left-menu/left-menu.component'
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component'
 import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
-import { MobileComponent } from './pages/mobile/mobile.component'
+import { MobileComponent } from './pages/mobile/mobile.component';
 
 @NgModule({
   declarations: [
@@ -43,7 +43,7 @@ import { MobileComponent } from './pages/mobile/mobile.component'
     RouteDetailComponent,
     LoginComponent,
     ToggleButtonComponent,
-    MobileComponent
+    MobileComponent,
   ],
   imports: [
     ReactiveFormsModule,
