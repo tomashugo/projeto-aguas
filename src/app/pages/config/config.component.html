@@ -1,0 +1,49 @@
+<div class="px-4 py-10 sm:px-6 lg:px-8">
+    <div>
+        <nav class="hidden sm:flex" aria-label="Breadcrumb">
+            <ol role="list" class="flex items-center space-x-4">
+                <li>
+                    <div class="flex">
+                        <a href="#" class="text-sm font-medium text-gray-500 hover:text-gray-700">Configuração</a>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+    </div>
+    <div class="mt-2 md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+            <h2 class="text-2xl font-bold leading-7 text-zinc-800 sm:truncate sm:text-3xl sm:tracking-tight">
+                Configurações do roteirizador
+            </h2>
+        </div>
+    </div>
+    <div class="mt-6">
+        <div>
+            <div class="hidden sm:block">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                        <button                             
+                            [ngClass]="tabSelected == 'vehicles' ? 'border-indigo-500 text-indigo-600': ''"
+                            (click)="selectTab('vehicles')"
+                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium">
+                            Veículos
+                        </button>
+
+                        <button [ngClass]="tabSelected == 'skills' ? 'border-indigo-500 text-indigo-600': ''"
+                            (click)="selectTab('skills')"
+                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium">
+                            Skills
+                        </button>
+
+                        <button [ngClass]="tabSelected == 'setup' ? 'border-indigo-500 text-indigo-600': ''"
+                            (click)="selectTab('setup')"
+                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium"
+                            aria-current="page">
+                            Dados Base
+                        </button>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

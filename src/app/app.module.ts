@@ -23,6 +23,7 @@ import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component'
 import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
 import { MobileComponent } from './pages/mobile/mobile.component';
+import { ConfigComponent } from './pages/config/config.component';
 
 @NgModule({
   declarations: [
@@ -44,6 +45,7 @@ import { MobileComponent } from './pages/mobile/mobile.component';
     LoginComponent,
     ToggleButtonComponent,
     MobileComponent,
+    ConfigComponent,
   ],
   imports: [
     ReactiveFormsModule,
@@ -61,7 +63,8 @@ import { MobileComponent } from './pages/mobile/mobile.component';
       { path: 'create-route', component: CreateRouteComponent },
       { path: 'route-detail/:id', component: RouteDetailComponent },
       { path: 'login', component: LoginComponent },
-      { path: 'mobile', component: MobileComponent }
+      { path: 'mobile', component: MobileComponent },
+      { path: 'config', component: ConfigComponent }
     ], {
       scrollPositionRestoration: 'enabled'
     })
