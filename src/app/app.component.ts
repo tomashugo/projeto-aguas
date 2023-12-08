@@ -13,6 +13,8 @@ export class AppComponent implements OnInit {
   route: string = ''
   accountData!: any
   connected = false
+  showMenuMap = false
+  showMenuConfig = true
 
   constructor (
     private readonly router: Router,
@@ -31,6 +33,7 @@ export class AppComponent implements OnInit {
 
     if (localStorage.getItem('accessToken') !== null && localStorage.getItem('accessToken') !== undefined) {
       this.connected = true
+      console.log(localStorage.getItem('accessToken'))
 
       if (this.accountData === undefined) {
         const returnUserData = await this.loginService.getUserData()

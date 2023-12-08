@@ -9,6 +9,7 @@ import { ResponseRouteDto } from '../../../data/protocols/vroom/response-route-d
 import { colors } from './colors'
 import { ModalComponent } from '../../ui/modal/modal.component'
 import { HttpClient } from '@angular/common/http'
+import { NavigationEnd, Router } from '@angular/router'
 
 interface PolylineOptionsType {
   path: google.maps.LatLngLiteral[]
@@ -33,12 +34,20 @@ export class NewMapComponent implements OnInit {
   polylines: any = []
   selectedMarker!: any
   selectedMarkerId: number = 0
+  idRoute!: string
 
   constructor(
     private readonly multiRouterService: MultiRouterService,
-    private readonly httpClient: HttpClient
+    private readonly httpClient: HttpClient,
+    private readonly router: Router
   ) {
     this.multiRouterService.setHttpClient(this.httpClient)
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.idRoute = event.url.split('/').pop() as string
+      }
+    })
+    console.log(this.idRoute)
   }
 
   ngOnInit(): void {
@@ -49,7 +58,11 @@ export class NewMapComponent implements OnInit {
       lng: -43.2047872
     }    
 
-    this.multiRouterService.sendRouterRequest().subscribe(this.responseOfRouterRequest.bind(this))      
+    this.multiRouterService.list().subscribe((response: any )=> {
+      const selectedRoute = response.filter((item: any) => item._id === this.idRoute)[0]
+      console.log(selectedRoute)
+      this.responseOfRouterRequest(selectedRoute.body) 
+    })      
   }
 
   drawRoutePath(response: any) {
@@ -77,6 +90,7 @@ export class NewMapComponent implements OnInit {
   }
 
   responseOfRouterRequest (response: ResponseRouteDto) {
+    console.log(response)
     this.markers = []
     this.markersData = []
     response.routes.forEach((route, i) => {

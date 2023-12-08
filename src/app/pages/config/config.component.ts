@@ -1,6 +1,7 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { HttpClient } from '@angular/common/http'
+import { Component, OnInit } from '@angular/core'
+import { httpOptions } from 'config/http-options'
+import { environment } from 'src/environments/environment'
 
 @Component({
   selector: 'app-config',
@@ -15,16 +16,7 @@ export class ConfigComponent implements OnInit {
   skills!: any
   vehicles!: any
   setup!: any
-
-  httpOptions = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET',
-      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
-      Authorization: `Bearer ${this.accessToken}`
-    })
-  }
+  priorities!: any
 
   constructor (
     private readonly http: HttpClient,
@@ -36,22 +28,21 @@ export class ConfigComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.http.get(`${environment.API_URL}/load-config/skills`, this.httpOptions).subscribe((response: any) => {
-      console.log('skills')
-      console.log(response)
+    this.http.get(`${environment.API_URL}/load-config/skills`, httpOptions).subscribe((response: any) => {
       this.skills = response
     })
 
-    this.http.get(`${environment.API_URL}/load-config/vehicles`, this.httpOptions).subscribe((response: any) => {
-      console.log('vehicles')
-      console.log(response)
+    this.http.get(`${environment.API_URL}/load-config/vehicles`, httpOptions).subscribe((response: any) => {
       this.vehicles = response
     })
 
-    this.http.get(`${environment.API_URL}/load-config/setup`, this.httpOptions).subscribe((response: any) => {
-      console.log('setup')
-      console.log(response)
+    this.http.get(`${environment.API_URL}/load-config/setup`, httpOptions).subscribe((response: any) => {
       this.setup = response
+    })
+
+    this.http.get(`${environment.API_URL}/load-config/prioridades`, httpOptions).subscribe((response: any) => {
+      console.log(response)
+      this.priorities = response
     })
   }
 

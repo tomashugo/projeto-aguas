@@ -4,6 +4,7 @@ import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import { ResponseRouteDto } from '../../data/protocols/vroom/response-route-dto'
 import { environment } from '../../environments/environment'
+import { httpOptions } from '../../../config/http-options'
 
 @Injectable({
   providedIn: 'root',
@@ -15,8 +16,8 @@ export class MultiRouterService {
     this.httpClient = httpClient
   }
 
-  sendRouterRequest() {
-    return this.httpClient.get<ResponseRouteDto>(environment.API_VROOM).pipe(catchError(this.handleError))
+  list () {
+    return this.httpClient.get<any>(`${environment.API_URL}/list-multi-router`, httpOptions).pipe(catchError(this.handleError))
   }
 
   getRoutePath(coordinatesPath: string) {

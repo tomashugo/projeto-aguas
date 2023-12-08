@@ -7,6 +7,11 @@ import { Router } from '@angular/router'
 import { format } from 'date-fns'
 import ptBR from 'date-fns/locale/pt-BR'
 import { initFlowbite } from 'flowbite'
+import { MultiRouterService } from 'src/app/services/multi-router.service'
+
+import { httpOptions } from 'config/http-options'
+import { ResponseRouteDto } from 'src/data/protocols/vroom/response-route-dto'
+
 
 @Component({
   selector: 'app-route',
@@ -15,22 +20,23 @@ import { initFlowbite } from 'flowbite'
 })
 export class RouteComponent implements OnInit {
   filters!: any
+  route_service = 'multi'
+  company = 'Light'
+
+  listMultiRoute!: any
 
   constructor (
     private readonly http: HttpClient,
-    private readonly router: Router
-  ) { }
+    private readonly router: Router,
+    private readonly multiRouterService: MultiRouterService
+  ) { 
+    this.multiRouterService.setHttpClient(this.http)
+  }
 
   accessToken = localStorage.getItem('accessToken') as string
 
-  httpOptions = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET',
-      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
-      Authorization: `Bearer ${this.accessToken}`
-    })
+  getLinkDownload(item: any) {
+    return `http://localhost:5050/api/download-multi-router/${item.uploadId}/${this.accessToken}`
   }
 
   compareCreatedAt (item1: any, item2: any): number {
@@ -42,18 +48,26 @@ export class RouteComponent implements OnInit {
 
   ngOnInit (): void {
     initFlowbite()
-    this.http.get(`${environment.API_URL}/list-filter`, this.httpOptions).subscribe((response) => {
-      console.log(response)
-      this.filters = response
-
-      this.filters.sort(this.compareCreatedAt)
-
-      this.filters.forEach((filter: any) => {
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        filter.linkDownload = `${environment.API_URL}/download/${filter._id}/${this.accessToken}`
-        filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
+    if (this.route_service === 'single') {
+      this.http.get(`${environment.API_URL}/list-filter`, httpOptions).subscribe((response) => {
+        console.log(response)
+        this.filters = response
+  
+        this.filters.sort(this.compareCreatedAt)
+  
+        this.filters.forEach((filter: any) => {
+          // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+          filter.linkDownload = `${environment.API_URL}/download/${filter._id}/${this.accessToken}`
+          filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
+        })
       })
-    })
+    }
+    if (this.route_service === 'multi') {
+      this.multiRouterService.list().subscribe((response) => {
+        this.listMultiRoute = response
+        console.log(response)
+      })  
+    }
   }
 
   download (file: string) {
