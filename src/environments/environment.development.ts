@@ -2,5 +2,6 @@ export const environment = {
     production: false,
     API_URL: 'http://localhost:5050/api',
     API_OSRM: 'https://api-rotamais.mjbyte.com.br/osrm/vroom',
-    API_VROOM: 'http://localhost:3000'
+    API_VROOM: 'http://localhost:3000',
+    COMPANY: 'Light'
 };
