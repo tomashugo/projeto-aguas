@@ -24,6 +24,8 @@ import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
 import { MobileComponent } from './pages/mobile/mobile.component';
 import { ConfigComponent } from './pages/config/config.component';
+import { NewMapComponent } from './pages/new-map/new-map.component';
+import { NewModalComponent } from './ui/new-modal/new-modal.component';
 
 @NgModule({
   declarations: [
@@ -46,6 +48,8 @@ import { ConfigComponent } from './pages/config/config.component';
     ToggleButtonComponent,
     MobileComponent,
     ConfigComponent,
+    NewMapComponent,
+    NewModalComponent,
   ],
   imports: [
     ReactiveFormsModule,

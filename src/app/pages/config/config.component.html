@@ -22,26 +22,147 @@
             <div class="hidden sm:block">
                 <div class="border-b border-gray-200">
                     <nav class="-mb-px flex space-x-8" aria-label="Tabs">
-                        <button                             
-                            [ngClass]="tabSelected == 'vehicles' ? 'border-indigo-500 text-indigo-600': ''"
+                        <button
+                            [ngClass]="tabSelected == 'vehicles' ? 'border-indigo-500 text-indigo-600': 'border-transparent'"
                             (click)="selectTab('vehicles')"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium">
+                            class="text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium">
                             Veículos
                         </button>
 
-                        <button [ngClass]="tabSelected == 'skills' ? 'border-indigo-500 text-indigo-600': ''"
+                        <button
+                            [ngClass]="tabSelected == 'skills' ? 'border-indigo-500 text-indigo-600': 'border-transparent'"
                             (click)="selectTab('skills')"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium">
+                            class="text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium">
                             Skills
                         </button>
 
-                        <button [ngClass]="tabSelected == 'setup' ? 'border-indigo-500 text-indigo-600': ''"
+                        <button
+                            [ngClass]="tabSelected == 'setup' ? 'border-indigo-500 text-indigo-600': 'border-transparent'"
                             (click)="selectTab('setup')"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium"
+                            class="text-gray-500 hover:border-gray-300 hover:text-gray-700 whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium"
                             aria-current="page">
                             Dados Base
                         </button>
                     </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="tabSelected == 'skills'" class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
+        <div class="mt-8 flow-root">
+            <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead>
+                            <tr class="divide-x divide-gray-200">
+                                <th scope="col"
+                                    class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pl-0">Id
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">Area
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                    Direcionamento</th>
+                                <th scope="col"
+                                    class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
+                                    Excluir</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            <tr *ngFor="let skill of skills" class="divide-x divide-gray-200">
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm font-medium text-gray-900 sm:pl-0">
+                                    {{skill.id}}</td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">{{skill.condition[0].area}}</td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
+                                    {{skill.condition[0].direcionamento}}</td>
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                    {{ showExcluir(skill) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="tabSelected == 'setup'" class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
+        <div class="mt-8 flow-root">
+            <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead>
+                            <tr class="divide-x divide-gray-200">
+                                <th scope="col"
+                                    class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pl-0">
+                                    Empresa
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                    Processo
+                                </th>
+                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
+                                    Campos da base
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            <tr *ngFor="let item of setup" class="divide-x divide-gray-200">
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm font-medium text-gray-900 sm:pl-0">
+                                    {{item.empresa}}
+                                </td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
+                                    {{item.processo}}
+                                </td>
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                    <div *ngFor="let item of item.dados_base" class="text-gray-500">
+                                        {{item}}
+                                    </div>                                    
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="tabSelected == 'vehicles'" class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
+        <div class="mt-8 flow-root">
+            <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead>
+                            <tr class="divide-x divide-gray-200">
+                                <th scope="col"
+                                    class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pl-0">Id
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">Capacidade
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                    Coordenada Início</th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">                                        
+                                    Coordenada Fim</th>
+                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">Skills</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            <tr *ngFor="let vehicle of vehicles" class="divide-x divide-gray-200">
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm font-medium text-gray-900 sm:pl-0">
+                                    {{vehicle.id}}</td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">{{vehicle.capacity}}</td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
+                                    {{vehicle.start[1] | number:"1.4-4" }},{{vehicle.start[0] | number:"1.4-4"}}</td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
+                                    {{vehicle.end[1] | number:"1.4-4" }},{{vehicle.end[0] | number:"1.4-4"}}
+                                </td>
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                    <div *ngFor="let item of showSkills(vehicle.skills)" class="text-gray-500">
+                                        {{item}}
+                                    </div>                                    
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
