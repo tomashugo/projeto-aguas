@@ -36,7 +36,7 @@ export class RouteComponent implements OnInit {
   accessToken = localStorage.getItem('accessToken') as string
 
   getLinkDownload(item: any) {
-    return `http://localhost:5050/api/download-multi-router/${item.uploadId}/${this.accessToken}`
+    return `${environment.API_URL}/download-multi-router/${item.uploadId}/${this.accessToken}`
   }
 
   compareCreatedAt (item1: any, item2: any): number {
