@@ -57,7 +57,7 @@ import { NewModalComponent } from './ui/new-modal/new-modal.component';
     HttpClientModule,
     BrowserModule,
     RouterModule.forRoot([
-      { path: '', pathMatch: 'full', redirectTo: 'map' },
+      { path: '', pathMatch: 'full', redirectTo: 'base' },
       { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
       // { path: 'home', component: HomeComponent },
       { path: 'home', redirectTo: 'base' },
