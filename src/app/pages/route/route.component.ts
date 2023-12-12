@@ -70,13 +70,15 @@ export class RouteComponent implements OnInit {
   }
 
   async nextRoutePage() {
-    await this.router.navigate(['/route', this.skip+20])
+    await this.router.navigate(['/route', this.skip + 20])
     this.skip += 20
+    this.start()
   }
 
   async previousRoutePage() {
-    await this.router.navigate(['/route', this.skip-20])
+    await this.router.navigate(['/route', this.skip - 20])
     this.skip -= 20
+    this.start()
   }
 
   start (): void {

@@ -78,17 +78,19 @@
                 <div class="hidden sm:block">
                   <p class="text-sm text-gray-700">
                     Mostrando
-                    <span class="font-medium">1</span>
+                    <span class="font-medium">{{skip}}</span>
                     até
-                    <span class="font-medium">10</span>
-                    de
-                    <span class="font-medium">20</span>
+                    <span class="font-medium">{{skip+20}}</span>
                     resultados
                   </p>
                 </div>
                 <div class="flex flex-1 justify-between sm:justify-end">
-                  <a href="#" class="relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0">Anterior</a>
-                  <a href="#" class="relative ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0">Próxima</a>
+                  <a *ngIf="skip > 0" (click)="previousRoutePage()" class="cursor-pointer relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0">
+                    Anterior
+                  </a>
+                  <a data-target="#" (click)="nextRoutePage()" class="cursor-pointer relative ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0">
+                    Próxima
+                  </a>
                 </div>
               </nav>
             </div>

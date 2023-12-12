@@ -3,9 +3,10 @@ import ptBR from 'date-fns/locale/pt-BR'
 
 import { environment } from '../../../environments/environment'
 
-import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/common/http'
+import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
+import { ActivatedRoute, Router } from '@angular/router'
 
 import { FileUploadService } from 'src/app/services/file-upload/file-upload.service'
 import { httpOptions } from 'config/http-options'
@@ -30,6 +31,7 @@ export class BaseComponent implements OnInit {
   form: FormGroup
   uploadProgress: number = 0
   disableUploadButton = true
+  skip: number
 
   toastMessage!: ToastMessage
 
@@ -62,11 +64,15 @@ export class BaseComponent implements OnInit {
   constructor (
     private readonly http: HttpClient,
     private readonly fb: FormBuilder,
-    private readonly fileUploadService: FileUploadService
+    private readonly fileUploadService: FileUploadService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
   ) {
     this.form = this.fb.group({
       file: null
     })
+
+    this.skip = Number(this.route.snapshot.paramMap.get('skip'))
   }
 
   compareCreatedAt (item1: any, item2: any): number {
@@ -104,7 +110,15 @@ export class BaseComponent implements OnInit {
   }
 
   getFiles (): void {
-    this.http.get(`${environment.API_URL}/list-uploads`, httpOptions)
+    let skipParam
+
+    if (this.skip === undefined) {
+      skipParam = `0`
+    } else {
+      skipParam = `${this.skip}`
+    }
+
+    this.http.get(`${environment.API_URL}/list-uploads/${skipParam}`, httpOptions)
       .subscribe((response: any) => {
         this.files = response.uploads
         this.files.sort(this.compareCreatedAt)
@@ -123,6 +137,18 @@ export class BaseComponent implements OnInit {
     setTimeout(() => {
       this.showToast = false
     }, 4000)
+  }
+
+  async nextRoutePage() {
+    await this.router.navigate(['/base', this.skip + 20])
+    this.skip += 20
+    this.getFiles()
+  }
+
+  async previousRoutePage() {
+    await this.router.navigate(['/base', this.skip - 20])
+    this.skip -= 20
+    this.getFiles()
   }
 
   submit (): void {

@@ -65,6 +65,7 @@ import { NewModalComponent } from './ui/new-modal/new-modal.component';
       { path: 'new-map', component: NewMapComponent },
       { path: 'new-map/:id', component: NewMapComponent },
       { path: 'base', component: BaseComponent },
+      { path: 'base/:skip', component: BaseComponent },
       { path: 'route', component: RouteComponent },
       { path: 'route/:skip', component: RouteComponent },
       { path: 'create-route', component: CreateRouteComponent },
