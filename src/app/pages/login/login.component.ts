@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { Router } from '@angular/router'
 
 import { LoginService } from 'src/app/services/login.service'
+import { environment } from 'src/environments/environment'
 
 @Component({
   templateUrl: './login.component.html',
@@ -10,6 +11,7 @@ import { LoginService } from 'src/app/services/login.service'
 })
 export class LoginComponent implements OnInit {
   form: FormGroup
+  company!: string
 
   constructor (
     private readonly fb: FormBuilder,
@@ -20,6 +22,10 @@ export class LoginComponent implements OnInit {
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]]
     })
+  }
+
+  ngInit(): void {
+    this.company = environment.COMPANY
   }
 
   async ngOnInit (): Promise<void> {

@@ -21,7 +21,7 @@ import { ResponseRouteDto } from 'src/data/protocols/vroom/response-route-dto'
 export class RouteComponent implements OnInit {
   filters!: any
   route_service = 'multi'
-  company = 'Light'
+  company = 'Aegea'
 
   listMultiRoute!: any
 
@@ -47,6 +47,14 @@ export class RouteComponent implements OnInit {
   }
 
   ngOnInit (): void {
+    if (this.company === 'Aegea') {
+      this.route_service = 'single'
+    }
+
+    if (this.company === 'Light') {
+      this.route_service = 'multi'
+    }
+
     initFlowbite()
     if (this.route_service === 'single') {
       this.http.get(`${environment.API_URL}/list-filter`, httpOptions).subscribe((response) => {
@@ -62,6 +70,7 @@ export class RouteComponent implements OnInit {
         })
       })
     }
+
     if (this.route_service === 'multi') {
       this.multiRouterService.list().subscribe((response) => {
         this.listMultiRoute = response
