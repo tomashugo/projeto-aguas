@@ -1,8 +1,8 @@
 import { environment } from '../../../environments/environment'
 
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpParams } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
-import { Router } from '@angular/router'
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router'
 import ptBR from 'date-fns/locale/pt-BR'
 
 import { format } from 'date-fns'
@@ -11,6 +11,7 @@ import { MultiRouterService } from 'src/app/services/multi-router/multi-router.s
 
 import { httpOptions } from 'config/http-options'
 import { FrontendSetupService } from 'src/app/services/frontend-setup/frontend-setup.service'
+import { switchMap } from 'rxjs/operators'
 
 
 @Component({
@@ -27,15 +28,19 @@ export class RouteComponent implements OnInit {
   company!: string
 
   listMultiRoute!: any
+  skip!: number
 
   constructor (
     private readonly http: HttpClient,
     private readonly router: Router,
     private readonly multiRouterService: MultiRouterService,
-    private readonly frontendSetupService: FrontendSetupService
+    private readonly frontendSetupService: FrontendSetupService,
+    private readonly route: ActivatedRoute
   ) { 
     this.multiRouterService.setHttpClient(this.http)
     this.frontendSetupService.setHttpClient(this.http)
+
+    this.skip = Number(this.route.snapshot.paramMap.get('skip'))
   }
 
   accessToken = localStorage.getItem('accessToken') as string
@@ -64,6 +69,16 @@ export class RouteComponent implements OnInit {
     return date2.getTime() - date1.getTime()
   }
 
+  async nextRoutePage() {
+    await this.router.navigate(['/route', this.skip+20])
+    this.skip += 20
+  }
+
+  async previousRoutePage() {
+    await this.router.navigate(['/route', this.skip-20])
+    this.skip -= 20
+  }
+
   start (): void {
     if (this.company === 'Aegea') {
       this.route_service = 'single'
@@ -75,8 +90,16 @@ export class RouteComponent implements OnInit {
 
     initFlowbite()
 
+    let skipParam
+
+    if (this.skip === undefined) {
+      skipParam = `/0`
+    } else {
+      skipParam = `/${this.skip}`
+    }
+
     if (this.route_service === 'single') {
-      this.http.get(`${environment.API_URL}/list-filter`, httpOptions).subscribe((response) => {
+      this.http.get(`${environment.API_URL}/list-filter${skipParam}`, httpOptions).subscribe((response) => {
         console.log(response)
         this.filters = response
   
