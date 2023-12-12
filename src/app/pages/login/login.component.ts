@@ -26,6 +26,7 @@ export class LoginComponent implements OnInit {
 
   ngInit(): void {
     this.company = environment.COMPANY
+    console.log(`Company: ${this.company}`)
   }
 
   async ngOnInit (): Promise<void> {
