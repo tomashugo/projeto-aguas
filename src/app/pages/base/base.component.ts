@@ -8,6 +8,7 @@ import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 
 import { FileUploadService } from 'src/app/services/file-upload.service'
+import { httpOptions } from 'config/http-options'
 
 export interface ToastMessage {
   title: string
@@ -58,16 +59,6 @@ export class BaseComponent implements OnInit {
 
   accessToken = localStorage.getItem('accessToken') as string
 
-  httpOptions = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET',
-      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
-      Authorization: `Bearer ${this.accessToken}`
-    })
-  }
-
   constructor (
     private readonly http: HttpClient,
     private readonly fb: FormBuilder,
@@ -113,7 +104,7 @@ export class BaseComponent implements OnInit {
   }
 
   getFiles (): void {
-    this.http.get(`${environment.API_URL}/list-uploads`, this.httpOptions)
+    this.http.get(`${environment.API_URL}/list-uploads`, httpOptions)
       .subscribe((response: any) => {
         this.files = response.uploads
         this.files.sort(this.compareCreatedAt)
@@ -140,7 +131,7 @@ export class BaseComponent implements OnInit {
 
     this.disableUploadButton = true
 
-    this.fileUploadService.addFile(arquivo, `${environment.API_URL}/upload`, this.httpOptions.headers).subscribe((event: HttpEvent<HttpEventType>) => {
+    this.fileUploadService.addFile(arquivo, `${environment.API_URL}/upload`, httpOptions.headers).subscribe((event: HttpEvent<HttpEventType>) => {
       this.form.reset()
       switch (event.type) {
         case HttpEventType.UploadProgress:

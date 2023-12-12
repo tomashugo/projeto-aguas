@@ -1,16 +1,16 @@
 import { environment } from '../../../environments/environment'
 
-import { HttpClient, HttpHeaders } from '@angular/common/http'
+import { HttpClient } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { Router } from '@angular/router'
+import ptBR from 'date-fns/locale/pt-BR'
 
 import { format } from 'date-fns'
-import ptBR from 'date-fns/locale/pt-BR'
 import { initFlowbite } from 'flowbite'
 import { MultiRouterService } from 'src/app/services/multi-router.service'
 
 import { httpOptions } from 'config/http-options'
-import { ResponseRouteDto } from 'src/data/protocols/vroom/response-route-dto'
+import { FrontendSetupService } from 'src/app/services/frontend-setup.service'
 
 
 @Component({
@@ -20,17 +20,28 @@ import { ResponseRouteDto } from 'src/data/protocols/vroom/response-route-dto'
 })
 export class RouteComponent implements OnInit {
   filters!: any
-  route_service = 'multi'
-  company = 'Aegea'
+  // route_service = 'multi'
+  // company = 'Aegea'
+
+  route_service!: string
+  company!: string
 
   listMultiRoute!: any
 
   constructor (
     private readonly http: HttpClient,
     private readonly router: Router,
-    private readonly multiRouterService: MultiRouterService
+    private readonly multiRouterService: MultiRouterService,
+    private readonly frontendSetupService: FrontendSetupService
   ) { 
     this.multiRouterService.setHttpClient(this.http)
+    this.frontendSetupService.setHttpClient(this.http)
+
+    this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
+      response = response[0]
+      this.route_service = response.route_service
+      this.company = response.company
+    })  
   }
 
   accessToken = localStorage.getItem('accessToken') as string
@@ -56,6 +67,7 @@ export class RouteComponent implements OnInit {
     }
 
     initFlowbite()
+
     if (this.route_service === 'single') {
       this.http.get(`${environment.API_URL}/list-filter`, httpOptions).subscribe((response) => {
         console.log(response)
