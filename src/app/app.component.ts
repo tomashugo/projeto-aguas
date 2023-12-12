@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs/operators'
 import { LoginService } from './services/login.service'
+import { FrontendSetupService } from './services/frontend-setup.service'
+import { HttpClient } from '@angular/common/http'
 
 @Component({
   selector: 'app-root',
@@ -14,14 +16,25 @@ export class AppComponent implements OnInit {
   accountData!: any
   connected = false
   showMenuMap = false
-  showMenuConfig = true
+  showMenuConfig = false
 
   constructor (
     private readonly router: Router,
-    private readonly loginService: LoginService
-  ) { }
+    private readonly loginService: LoginService,
+    private readonly frontendSetupService: FrontendSetupService,
+    private readonly httpClient: HttpClient
+  ) { 
+    this.frontendSetupService.setHttpClient(httpClient)
+  }
 
   async ngOnInit (): Promise<void> {
+    this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
+      console.log(response)
+      response = response[0]
+      this.showMenuMap = response.show_menu_map
+      this.showMenuConfig = response.show_menu_config
+    })  
+
     await this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event) => {

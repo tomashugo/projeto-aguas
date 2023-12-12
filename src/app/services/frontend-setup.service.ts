@@ -20,7 +20,7 @@ export class FrontendSetupService {
   }
 
   getFrontendSetup() {
-    return this.httpClient.get(`${environment.API_URL}/`, httpOptions).pipe(catchError(this.handleError))
+    return this.httpClient.get(`${environment.API_URL}/load-setup`, httpOptions).pipe(catchError(this.handleError))
   }
 
   private handleError(error: HttpErrorResponse) {

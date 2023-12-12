@@ -36,15 +36,22 @@ export class RouteComponent implements OnInit {
   ) { 
     this.multiRouterService.setHttpClient(this.http)
     this.frontendSetupService.setHttpClient(this.http)
-
-    this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
-      response = response[0]
-      this.route_service = response.route_service
-      this.company = response.company
-    })  
   }
 
   accessToken = localStorage.getItem('accessToken') as string
+
+  ngOnInit() {
+    this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
+      console.log(response)
+      response = response[0]
+      this.route_service = response.route_service
+      this.company = response.empresa
+
+      console.log(`this.route_service ${this.route_service}, this.company: ${this.company}`)
+
+      this.start()
+    })  
+  }
 
   getLinkDownload(item: any) {
     return `${environment.API_URL}/download-multi-router/${item.uploadId}/${this.accessToken}`
@@ -57,7 +64,7 @@ export class RouteComponent implements OnInit {
     return date2.getTime() - date1.getTime()
   }
 
-  ngOnInit (): void {
+  start (): void {
     if (this.company === 'Aegea') {
       this.route_service = 'single'
     }
