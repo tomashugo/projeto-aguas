@@ -24,12 +24,10 @@ export class LoginComponent implements OnInit {
     })
   }
 
-  ngInit(): void {
+  async ngOnInit (): Promise<void> {
     this.company = environment.COMPANY
     console.log(`Company: ${this.company}`)
-  }
 
-  async ngOnInit (): Promise<void> {
     this.form.controls['email'].setValue(null)
     this.form.controls['password'].setValue(null)
 
