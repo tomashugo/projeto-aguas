@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core'
 import { NavigationEnd, Router } from '@angular/router'
 import { filter } from 'rxjs/operators'
-import { LoginService } from './services/login.service'
-import { FrontendSetupService } from './services/frontend-setup.service'
+import { LoginService } from './services/login/login.service'
+import { FrontendSetupService } from './services/frontend-setup/frontend-setup.service'
 import { HttpClient } from '@angular/common/http'
 
 @Component({

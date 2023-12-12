@@ -4,7 +4,7 @@ import { GoogleMapsModule } from '@angular/google-maps'
 
 import { LatLng } from '../../../domain/models/lat-lng'
 
-import { MultiRouterService } from '../../services/multi-router.service'
+import { MultiRouterService } from '../../services/multi-router/multi-router.service'
 import { ResponseRouteDto } from '../../../data/protocols/vroom/response-route-dto'
 import { colors } from './colors'
 import { ModalComponent } from '../../ui/modal/modal.component'

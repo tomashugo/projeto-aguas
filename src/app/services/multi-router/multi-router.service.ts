@@ -2,8 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http'
 import { Injectable } from '@angular/core'
 import { throwError } from 'rxjs'
 import { catchError } from 'rxjs/operators'
-import { environment } from '../../environments/environment'
-import { httpOptions } from '../../../config/http-options'
+import { environment } from '../../../environments/environment'
+import { httpOptions } from '../../../../config/http-options'
 
 @Injectable({
   providedIn: 'root',

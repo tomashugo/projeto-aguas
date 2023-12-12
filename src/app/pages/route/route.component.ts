@@ -7,10 +7,10 @@ import ptBR from 'date-fns/locale/pt-BR'
 
 import { format } from 'date-fns'
 import { initFlowbite } from 'flowbite'
-import { MultiRouterService } from 'src/app/services/multi-router.service'
+import { MultiRouterService } from 'src/app/services/multi-router/multi-router.service'
 
 import { httpOptions } from 'config/http-options'
-import { FrontendSetupService } from 'src/app/services/frontend-setup.service'
+import { FrontendSetupService } from 'src/app/services/frontend-setup/frontend-setup.service'
 
 
 @Component({

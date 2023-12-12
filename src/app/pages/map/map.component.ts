@@ -8,7 +8,7 @@ import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
 import { FilterModel } from 'src/domain/filter'
 import { colors } from './colors'
 import { layers } from './layers'
-import { RouterPathService } from 'src/app/services/router-path.service'
+import { RouterPathService } from 'src/app/services/router-path/router-path.service'
 
 // https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 

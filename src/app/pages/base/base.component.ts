@@ -7,7 +7,7 @@ import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/comm
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 
-import { FileUploadService } from 'src/app/services/file-upload.service'
+import { FileUploadService } from 'src/app/services/file-upload/file-upload.service'
 import { httpOptions } from 'config/http-options'
 
 export interface ToastMessage {
