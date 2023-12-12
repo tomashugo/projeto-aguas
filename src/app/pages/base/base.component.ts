@@ -110,6 +110,8 @@ export class BaseComponent implements OnInit {
   }
 
   getFiles (): void {
+    this.skip = Number(this.route.snapshot.paramMap.get('skip'))
+    
     let skipParam
 
     if (this.skip === undefined) {
@@ -141,13 +143,11 @@ export class BaseComponent implements OnInit {
 
   async nextRoutePage() {
     await this.router.navigate(['/base', this.skip + 20])
-    this.skip += 20
     this.getFiles()
   }
 
   async previousRoutePage() {
     await this.router.navigate(['/base', this.skip - 20])
-    this.skip -= 20
     this.getFiles()
   }
 

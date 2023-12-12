@@ -18,7 +18,7 @@
             <li>
               <!-- Current: "bg-indigo-700 text-white", Default: "text-indigo-200 hover:text-white hover:bg-indigo-700" -->
               <a data-target="#" [routerLink]="['/home']"
-                [ngClass]="route == '/home' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
+                [ngClass]="route.startsWith('/home') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
                 class="group flex transition delay-100 gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                   stroke="currentColor" aria-hidden="true">
@@ -30,7 +30,7 @@
             </li>
             <li>
               <a data-target="#" [routerLink]="['/base']"
-                [ngClass]="route == '/base' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
+                [ngClass]="route.startsWith('/base') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
                 class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" fill="none" viewBox="0 0 24 24"
                   stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -42,7 +42,7 @@
             </li>
             <li>
               <a data-target="#" [routerLink]="['/route']"
-                [ngClass]="route == '/route' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
+                [ngClass]="route.startsWith('/route') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
                 class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
                   <path
@@ -64,7 +64,7 @@
             </li>
             <li *ngIf="showMenuMap">
               <a data-target="#" [routerLink]="['/map']"
-                [ngClass]="route == '/map' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
+                [ngClass]="route.startsWith('/map') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
                 class="group flex gap-x-3 transition delay-100 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
                   <path d="M9 20L3 17V4L9 7M9 20L15 17M9 20V7M15 17L21 20V7L15 4M15 17V4M9 7L15 4" stroke="currentColor"
@@ -75,7 +75,7 @@
             </li>
             <li *ngIf="showMenuConfig">
               <a data-target="#" [routerLink]="['/config']"
-                [ngClass]="route == '/config' ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
+                [ngClass]="route.startsWith('/config') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
                 class="group flex gap-x-3 transition delay-100 rounded-md p-2 text-sm leading-6 font-semibold">
                 <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 28 28" fill="none">
                   <g id="SVGRepo_bgCarrier" stroke-width="0"></g>

@@ -71,17 +71,17 @@ export class RouteComponent implements OnInit {
 
   async nextRoutePage() {
     await this.router.navigate(['/route', this.skip + 20])
-    this.skip += 20
     this.start()
   }
 
   async previousRoutePage() {
     await this.router.navigate(['/route', this.skip - 20])
-    this.skip -= 20
     this.start()
   }
 
   start (): void {
+    this.skip = Number(this.route.snapshot.paramMap.get('skip'))
+    
     if (this.company === 'Aegea') {
       this.route_service = 'single'
     }

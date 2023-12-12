@@ -24,7 +24,7 @@ export class AppComponent implements OnInit {
     private readonly frontendSetupService: FrontendSetupService,
     private readonly httpClient: HttpClient
   ) { 
-    this.frontendSetupService.setHttpClient(httpClient)
+    this.frontendSetupService.setHttpClient(this.httpClient)
   }
 
   async ngOnInit (): Promise<void> {
@@ -41,6 +41,7 @@ export class AppComponent implements OnInit {
         if (event instanceof NavigationEnd) {
           this.route = event.urlAfterRedirects
           this.route = this.route.split('?')[0]
+          console.log(`this.route: ${this.route}`)
         }
       })
 
