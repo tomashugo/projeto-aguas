@@ -16,7 +16,6 @@
         <li>
           <ul role="list" class="-mx-2 space-y-1">
             <li>
-              <!-- Current: "bg-indigo-700 text-white", Default: "text-indigo-200 hover:text-white hover:bg-indigo-700" -->
               <a data-target="#" [routerLink]="['/home']"
                 [ngClass]="route.startsWith('/home') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
                 class="group flex transition delay-100 gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
@@ -105,8 +104,7 @@
             </span>
             <span class="sr-only">Seu perfil</span>
             <span aria-hidden="true" *ngIf="accountData">{{accountData.name}}</span>
-          </button>
-        
+          </button>        
           <!-- Dropdown menu -->
           <div id="dropdownTop" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
             <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownTopButton">

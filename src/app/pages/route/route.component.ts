@@ -47,13 +47,10 @@ export class RouteComponent implements OnInit {
 
   ngOnInit() {
     this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
-      console.log(response)
       response = response[0]
       this.route_service = response.route_service
       this.company = response.empresa
-
-      console.log(`this.route_service ${this.route_service}, this.company: ${this.company}`)
-
+      console.log(this.route_service)
       this.start()
     })  
   }
@@ -82,26 +79,26 @@ export class RouteComponent implements OnInit {
   start (): void {
     this.skip = Number(this.route.snapshot.paramMap.get('skip'))
     
-    if (this.company === 'Aegea') {
-      this.route_service = 'single'
-    }
+    // if (this.company === 'Aegea') {
+    //   this.route_service = 'single'
+    // }
 
-    if (this.company === 'Light') {
-      this.route_service = 'multi'
-    }
+    // if (this.company === 'Light') {
+    //   this.route_service = 'multi'
+    // }
 
     initFlowbite()
 
     let skipParam
 
     if (this.skip === undefined) {
-      skipParam = `/0`
+      skipParam = `0`
     } else {
-      skipParam = `/${this.skip}`
+      skipParam = `${this.skip}`
     }
 
     if (this.route_service === 'single') {
-      this.http.get(`${environment.API_URL}/list-filter${skipParam}`, httpOptions).subscribe((response) => {
+      this.http.get(`${environment.API_URL}/list-filter/${skipParam}`, httpOptions).subscribe((response) => {
         console.log(response)
         this.filters = response
   
@@ -116,9 +113,14 @@ export class RouteComponent implements OnInit {
     }
 
     if (this.route_service === 'multi') {
+      console.log('multi')
       this.multiRouterService.list().subscribe((response) => {
         this.listMultiRoute = response
         console.log(response)
+
+        this.listMultiRoute.forEach((filter:any) => {
+          filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
+        })
       })  
     }
   }
