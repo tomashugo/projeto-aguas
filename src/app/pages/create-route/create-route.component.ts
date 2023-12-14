@@ -71,7 +71,7 @@ export class CreateRouteComponent implements OnInit {
       situacao: null,
       ultimo_status: null,
       qt_coletores: [null, [Validators.required, Validators.min(1)]],
-      qt_notas: [null, [Validators.required, Validators.min(10)]],
+      qt_notas: [null, [Validators.required, Validators.min(8)]],
       dados_coletores: [null, Validators.required],
       // lig_ref: [null, [Validators.required, Validators.pattern(/[1-9][0-9]{8}/gm)]]
     },
