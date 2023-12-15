@@ -10,6 +10,7 @@ import { catchError } from 'rxjs/operators'
 import { FilterModel } from 'src/domain/filter'
 import { ToastMessage } from '../base/base.component'
 import { ColectorValidator } from 'src/form-validators/colector-validator'
+import { httpOptions } from 'config/http-options'
 
 @Component({
   selector: 'app-route-detail',
@@ -116,7 +117,7 @@ export class RouteDetailComponent {
   }
 
   loadFilter (): void {
-    this.http.get(`${environment.API_URL}/load-filter-by-id/${this.id}`, this.httpOptions).subscribe((response: any) => {
+    this.http.get(`${environment.API_URL}/load-filter-by-id/${this.id}`, httpOptions).subscribe((response: any) => {
       this.filter = response
       this.linkDownloadSobras = `${environment.API_URL}/download-sobras/${this.id}/${this.accessToken}`
 
@@ -184,7 +185,7 @@ export class RouteDetailComponent {
   }
 
   ngOnInit (): void {
-    this.http.get(`${environment.API_URL}/list-valid-uploads`, this.httpOptions).subscribe((response: any) => {
+    this.http.get(`${environment.API_URL}/list-valid-uploads`, httpOptions).subscribe((response: any) => {
       this.validUploads = response.uploads
     })
 

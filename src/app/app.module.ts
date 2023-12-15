@@ -26,6 +26,8 @@ import { MobileComponent } from './pages/mobile/mobile.component';
 import { ConfigComponent } from './pages/config/config.component';
 import { NewMapComponent } from './pages/new-map/new-map.component';
 import { NewModalComponent } from './ui/new-modal/new-modal.component';
+import { DeleteComponent } from './ui/icons/delete/delete.component';
+import { ModalDeleteComponent } from './ui/modal-delete/modal-delete.component';
 
 @NgModule({
   declarations: [
@@ -50,6 +52,8 @@ import { NewModalComponent } from './ui/new-modal/new-modal.component';
     ConfigComponent,
     NewMapComponent,
     NewModalComponent,
+    DeleteComponent,
+    ModalDeleteComponent,
   ],
   imports: [
     ReactiveFormsModule,

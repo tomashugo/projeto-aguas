@@ -1,8 +1,8 @@
 import { environment } from '../../../environments/environment'
 
-import { HttpClient, HttpParams } from '@angular/common/http'
+import { HttpClient } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router'
+import { ActivatedRoute, Router } from '@angular/router'
 import ptBR from 'date-fns/locale/pt-BR'
 
 import { format } from 'date-fns'
@@ -11,7 +11,6 @@ import { MultiRouterService } from 'src/app/services/multi-router/multi-router.s
 
 import { httpOptions } from 'config/http-options'
 import { FrontendSetupService } from 'src/app/services/frontend-setup/frontend-setup.service'
-import { switchMap } from 'rxjs/operators'
 
 
 @Component({
@@ -21,11 +20,10 @@ import { switchMap } from 'rxjs/operators'
 })
 export class RouteComponent implements OnInit {
   filters!: any
-  // route_service = 'multi'
-  // company = 'Aegea'
 
   route_service!: string
   company!: string
+  itemName!: string
 
   listMultiRoute!: any
   skip!: number
@@ -50,7 +48,6 @@ export class RouteComponent implements OnInit {
       response = response[0]
       this.route_service = response.route_service
       this.company = response.empresa
-      console.log(this.route_service)
       this.start()
     })  
   }
@@ -76,16 +73,13 @@ export class RouteComponent implements OnInit {
     this.start()
   }
 
+  openDeleteModal (itemName: string): void {
+    document.getElementById('modal')?.classList.remove('hidden')
+    this.itemName = itemName
+  }
+
   start (): void {
     this.skip = Number(this.route.snapshot.paramMap.get('skip'))
-    
-    // if (this.company === 'Aegea') {
-    //   this.route_service = 'single'
-    // }
-
-    // if (this.company === 'Light') {
-    //   this.route_service = 'multi'
-    // }
 
     initFlowbite()
 
@@ -99,7 +93,6 @@ export class RouteComponent implements OnInit {
 
     if (this.route_service === 'single') {
       this.http.get(`${environment.API_URL}/list-filter/${skipParam}`, httpOptions).subscribe((response) => {
-        console.log(response)
         this.filters = response
   
         this.filters.sort(this.compareCreatedAt)
@@ -113,10 +106,8 @@ export class RouteComponent implements OnInit {
     }
 
     if (this.route_service === 'multi') {
-      console.log('multi')
       this.multiRouterService.list().subscribe((response) => {
         this.listMultiRoute = response
-        console.log(response)
 
         this.listMultiRoute.forEach((filter:any) => {
           filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })

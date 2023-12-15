@@ -1,0 +1,36 @@
+import { AfterViewInit, Component, Input } from '@angular/core'
+import { FormBuilder, FormGroup } from '@angular/forms'
+
+@Component({
+  selector: 'modal-delete',
+  templateUrl: './modal-delete.component.html',
+  styleUrls: ['./modal-delete.component.css']
+})
+export class ModalDeleteComponent implements AfterViewInit {
+  @Input() itemName!: string
+  valid = false
+
+  form!: FormGroup
+
+  constructor (private readonly fb: FormBuilder) {
+    this.form = this.fb.group({
+      item: null
+    })
+  }
+
+  ngAfterViewInit(): void {
+    this.form.get('item')?.valueChanges.subscribe((change) => {
+      if (change === this.itemName) {
+        console.log('Nome validado')
+        this.valid = true
+      } else {
+        this.valid = false
+      }
+    })
+  }
+
+  hideModal (): void {
+    document.getElementById('modal')?.classList.add('hidden')
+    this.form.get('item')?.setValue('')
+  }
+}
