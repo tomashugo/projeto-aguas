@@ -154,7 +154,6 @@ export class CreateRouteComponent implements OnInit {
       this.toastMessage = this.validationError
       this.showToastMessage()
     } else {
-      console.log(insertObject)
       this.http
         .post<any>(`${environment.API_URL}/add-filter`, insertObject, { reportProgress: true, observe: 'events', ...this.httpOptions })
         .pipe(catchError(this.errorMgmt))

@@ -40,7 +40,6 @@ export class ConfigComponent implements OnInit {
     })
 
     this.http.get(`${environment.API_URL}/load-config/prioridades`, httpOptions).subscribe((response: any) => {
-      console.log(response)
       this.priorities = response
     })
   }

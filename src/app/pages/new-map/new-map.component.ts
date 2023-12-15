@@ -43,7 +43,6 @@ export class NewMapComponent implements OnInit {
         this.idRoute = event.url.split('/').pop() as string
       }
     })
-    console.log(this.idRoute)
   }
 
   ngOnInit(): void {
@@ -56,7 +55,6 @@ export class NewMapComponent implements OnInit {
 
     this.multiRouterService.list().subscribe((response: any )=> {
       const selectedRoute = response.filter((item: any) => item._id === this.idRoute)[0]
-      console.log(selectedRoute)
       this.responseOfRouterRequest(selectedRoute.body) 
     })      
   }
@@ -86,7 +84,6 @@ export class NewMapComponent implements OnInit {
   }
 
   responseOfRouterRequest (response: ResponseRouteDto) {
-    console.log(response)
     this.markers = []
     this.markersData = []
     response.routes.forEach((route, i) => {

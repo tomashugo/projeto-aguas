@@ -29,7 +29,6 @@ export class AppComponent implements OnInit {
 
   async ngOnInit (): Promise<void> {
     this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
-      console.log(response)
       response = response[0]
       this.showMenuMap = response.show_menu_map
       this.showMenuConfig = response.show_menu_config
@@ -41,13 +40,11 @@ export class AppComponent implements OnInit {
         if (event instanceof NavigationEnd) {
           this.route = event.urlAfterRedirects
           this.route = this.route.split('?')[0]
-          console.log(`this.route: ${this.route}`)
         }
       })
 
     if (localStorage.getItem('accessToken') !== null && localStorage.getItem('accessToken') !== undefined) {
       this.connected = true
-      console.log(localStorage.getItem('accessToken'))
 
       if (this.accountData === undefined) {
         const returnUserData = await this.loginService.getUserData()

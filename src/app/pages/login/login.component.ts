@@ -26,7 +26,6 @@ export class LoginComponent implements OnInit {
 
   async ngOnInit (): Promise<void> {
     this.company = environment.COMPANY
-    console.log(`Company: ${this.company}`)
 
     this.form.controls['email'].setValue(null)
     this.form.controls['password'].setValue(null)
@@ -51,7 +50,6 @@ export class LoginComponent implements OnInit {
             window.location.reload()
           },
           error: (error) => {
-            console.log(error)
             alert('Login e senha inválidos')
           }
         }

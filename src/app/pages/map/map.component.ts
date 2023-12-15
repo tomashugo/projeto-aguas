@@ -122,7 +122,6 @@ export class MapComponent implements OnInit {
   }
 
   ngOnInit (): void {
-    console.log(environment.API_URL)
     this.getCities()
     // this.bdiOptions = bdis.map((bdi) => `${bdi.Cidade} ${bdi.Dia}`)
     this.layersOptions = layers.map((layer) => layer.Nome)
@@ -176,7 +175,6 @@ export class MapComponent implements OnInit {
         this.markers = []
 
         this.clients.forEach((item: any) => {
-          console.log(item)
           this.markers.push({
             position: {
               // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
@@ -356,7 +354,6 @@ export class MapComponent implements OnInit {
           this.loading = false
         })
     } else {
-      console.log(this.redeDeAgua)
       this.redeDeAgua.forEach((rede: any) => {
         let newPolyLine: PolylineOptionsType = {
           path: [],
@@ -382,8 +379,6 @@ export class MapComponent implements OnInit {
     this.http.get(`${environment.API_URL}/load-base-filter/${selected._id}`, this.httpOptions)
       .subscribe((response: any) => {
         response = response.baseFilter
-
-        console.log(response)
 
         let colorIndex = 0
 
