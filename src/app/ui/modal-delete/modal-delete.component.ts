@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input } from '@angular/core'
+import { AfterViewInit, Component, EventEmitter, Input, Output } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 
 @Component({
@@ -8,6 +8,8 @@ import { FormBuilder, FormGroup } from '@angular/forms'
 })
 export class ModalDeleteComponent implements AfterViewInit {
   @Input() itemName!: string
+  @Input() itemId!: string
+  @Output() deleteItem = new EventEmitter<string>
   valid = false
 
   form!: FormGroup
@@ -21,7 +23,6 @@ export class ModalDeleteComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     this.form.get('item')?.valueChanges.subscribe((change) => {
       if (change === this.itemName) {
-        console.log('Nome validado')
         this.valid = true
       } else {
         this.valid = false

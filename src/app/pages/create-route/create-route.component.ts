@@ -9,7 +9,6 @@ import { ToastMessage } from '../base/base.component'
 import { ColectorValidator } from 'src/form-validators/colector-validator'
 
 @Component({
-  selector: 'app-create-route',
   templateUrl: './create-route.component.html',
   styleUrls: ['./create-route.component.css']
 })

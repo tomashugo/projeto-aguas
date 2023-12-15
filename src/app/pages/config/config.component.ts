@@ -4,7 +4,6 @@ import { httpOptions } from 'config/http-options'
 import { environment } from 'src/environments/environment'
 
 @Component({
-  selector: 'app-config',
   templateUrl: './config.component.html',
   styleUrls: ['./config.component.css']
 })

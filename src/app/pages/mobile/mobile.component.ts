@@ -2,7 +2,6 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { GoogleMap } from '@angular/google-maps';
 
 @Component({
-  selector: 'app-mobile',
   templateUrl: './mobile.component.html',
   styleUrls: ['./mobile.component.css']
 })
@@ -21,8 +20,5 @@ export class MobileComponent implements OnInit {
       lat: -22.95157,
       lng: -43.2047872
     }
-
-    // this.http.get(this.url_coordenadas_ajustadas, this.httpOptions)
-    //   .subscribe((response: any) => { this.coordenadasAjustadas = response })
   }
 }

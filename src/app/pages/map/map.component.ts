@@ -37,7 +37,6 @@ interface PolylineOptionsType {
 }
 
 @Component({
-  selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.css']
 })

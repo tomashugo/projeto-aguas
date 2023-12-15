@@ -1,13 +1,10 @@
 import { Component, OnInit } from '@angular/core'
-import { CommonModule } from '@angular/common'
-import { GoogleMapsModule } from '@angular/google-maps'
 
 import { LatLng } from '../../../domain/models/lat-lng'
 
 import { MultiRouterService } from '../../services/multi-router/multi-router.service'
 import { ResponseRouteDto } from '../../../data/protocols/vroom/response-route-dto'
 import { colors } from './colors'
-import { ModalComponent } from '../../ui/modal/modal.component'
 import { HttpClient } from '@angular/common/http'
 import { NavigationEnd, Router } from '@angular/router'
 
@@ -20,7 +17,6 @@ interface PolylineOptionsType {
 }
 
 @Component({
-  selector: 'new-map',
   templateUrl: './new-map.component.html',
   styleUrls: ['./new-map.component.css']
 })

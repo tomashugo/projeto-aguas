@@ -3,6 +3,7 @@ import { environment } from '../../../environments/environment'
 import { HttpClient } from '@angular/common/http'
 import { Component, OnInit } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
+
 import ptBR from 'date-fns/locale/pt-BR'
 
 import { format } from 'date-fns'
@@ -11,10 +12,10 @@ import { MultiRouterService } from 'src/app/services/multi-router/multi-router.s
 
 import { httpOptions } from 'config/http-options'
 import { FrontendSetupService } from 'src/app/services/frontend-setup/frontend-setup.service'
+import { DeleteFilterService } from 'src/app/services/filter/delete-filter.service'
 
 
 @Component({
-  selector: 'app-route',
   templateUrl: './route.component.html',
   styleUrls: ['./route.component.css']
 })
@@ -33,7 +34,8 @@ export class RouteComponent implements OnInit {
     private readonly router: Router,
     private readonly multiRouterService: MultiRouterService,
     private readonly frontendSetupService: FrontendSetupService,
-    private readonly route: ActivatedRoute
+    private readonly route: ActivatedRoute,
+    private readonly deleteFilterService: DeleteFilterService
   ) { 
     this.multiRouterService.setHttpClient(this.http)
     this.frontendSetupService.setHttpClient(this.http)

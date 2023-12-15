@@ -18,7 +18,6 @@ export interface ToastMessage {
 }
 
 @Component({
-  selector: 'app-base',
   templateUrl: './base.component.html',
   styleUrls: ['./base.component.css']
 })
