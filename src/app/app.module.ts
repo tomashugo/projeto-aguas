@@ -28,6 +28,7 @@ import { NewMapComponent } from './pages/new-map/new-map.component';
 import { NewModalComponent } from './ui/new-modal/new-modal.component';
 import { DeleteComponent } from './ui/icons/delete/delete.component';
 import { ModalDeleteComponent } from './ui/modal-delete/modal-delete.component';
+import { ModalConfirmComponent } from './ui/modal-confirm/modal-confirm.component';
 
 @NgModule({
   declarations: [
@@ -54,6 +55,7 @@ import { ModalDeleteComponent } from './ui/modal-delete/modal-delete.component';
     NewModalComponent,
     DeleteComponent,
     ModalDeleteComponent,
+    ModalConfirmComponent,
   ],
   imports: [
     ReactiveFormsModule,

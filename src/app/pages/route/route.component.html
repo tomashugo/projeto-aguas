@@ -85,7 +85,7 @@
                     </a>
                   </td>
                   <td class="whitespace-nowrap px-3 py-4 pr-4 text-sm">
-                    <svg-delete (click)="openDeleteModal(filter.nome_edicao)" class="cursor-pointer" />
+                    <svg-delete (click)="openDeleteModal(filter.nome_edicao, filter._id)" class="cursor-pointer" />
                   </td>
                   <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                     <a data-target="#" [routerLink]="['/route-detail', filter._id]"
@@ -122,7 +122,8 @@
       </div>
     </div>
   </div>  
-  <modal-delete [itemName]="itemName"></modal-delete>
+  <modal-delete [itemId]="itemId" [itemName]="itemName" (deleteItem)="deleteFilterItem($event)"></modal-delete>
+  <modal-confirm [primaryText]="'Sucesso'" [secondaryText]="'Roteiro removido com sucesso'" (confirm)="confirmDelete($event)"></modal-confirm>
 </div>
 
 <div *ngIf="company === 'Light'" class="px-4 py-10 sm:px-6 lg:px-8">

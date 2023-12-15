@@ -24,7 +24,9 @@ export class RouteComponent implements OnInit {
 
   route_service!: string
   company!: string
+
   itemName!: string
+  itemId!: string
 
   listMultiRoute!: any
   skip!: number
@@ -39,6 +41,7 @@ export class RouteComponent implements OnInit {
   ) { 
     this.multiRouterService.setHttpClient(this.http)
     this.frontendSetupService.setHttpClient(this.http)
+    this.deleteFilterService.setHttpClient(this.http)
 
     this.skip = Number(this.route.snapshot.paramMap.get('skip'))
   }
@@ -75,9 +78,10 @@ export class RouteComponent implements OnInit {
     this.start()
   }
 
-  openDeleteModal (itemName: string): void {
+  openDeleteModal (itemName: string, itemId: string): void {
     document.getElementById('modal')?.classList.remove('hidden')
     this.itemName = itemName
+    this.itemId = itemId
   }
 
   start (): void {
@@ -115,6 +119,18 @@ export class RouteComponent implements OnInit {
           filter.createdAt = format(new Date(filter.createdAt), 'dd/MM/yy HH:mm:ss', { locale: ptBR })
         })
       })  
+    }
+  }
+
+  deleteFilterItem(filterId: any) {
+    this.deleteFilterService.delete(filterId).subscribe(response => {
+      document.getElementById('modal-confirm')?.classList.remove('hidden')
+    })
+  }
+
+  confirmDelete(confirmation: boolean) {
+    if (confirmation) {
+      window.location.reload()
     }
   }
 

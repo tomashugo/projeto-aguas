@@ -9,7 +9,7 @@ import { FormBuilder, FormGroup } from '@angular/forms'
 export class ModalDeleteComponent implements AfterViewInit {
   @Input() itemName!: string
   @Input() itemId!: string
-  @Output() deleteItem = new EventEmitter<string>
+  @Output() deleteItem = new EventEmitter<string>()
   valid = false
 
   form!: FormGroup
@@ -20,14 +20,19 @@ export class ModalDeleteComponent implements AfterViewInit {
     })
   }
 
-  ngAfterViewInit(): void {
+  ngAfterViewInit(): void {    
     this.form.get('item')?.valueChanges.subscribe((change) => {
       if (change === this.itemName) {
-        this.valid = true
+        this.valid = true        
       } else {
         this.valid = false
       }
     })
+  }
+
+  confirmDelete () {
+    this.deleteItem.emit(this.itemId)
+    this.hideModal()
   }
 
   hideModal (): void {
