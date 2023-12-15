@@ -7,7 +7,6 @@ import { environment } from 'src/environments/environment'
 
 @Component({
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
 })
 export class LoginComponent implements OnInit {
   form: FormGroup

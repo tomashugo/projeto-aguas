@@ -38,7 +38,6 @@ interface PolylineOptionsType {
 
 @Component({
   templateUrl: './map.component.html',
-  styleUrls: ['./map.component.css']
 })
 export class MapComponent implements OnInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow

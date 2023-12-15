@@ -18,7 +18,6 @@ interface PolylineOptionsType {
 
 @Component({
   templateUrl: './new-map.component.html',
-  styleUrls: ['./new-map.component.css']
 })
 export class NewMapComponent implements OnInit {
   height!: number

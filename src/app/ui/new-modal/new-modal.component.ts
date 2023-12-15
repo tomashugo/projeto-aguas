@@ -3,7 +3,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 @Component({
   selector: 'new-modal',
   templateUrl: './new-modal.component.html',
-  styleUrls: ['./new-modal.component.css']
 })
 export class NewModalComponent {
   @Output() irParaCoordenada = new EventEmitter<any>()

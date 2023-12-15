@@ -10,7 +10,6 @@ import { ColectorValidator } from 'src/form-validators/colector-validator'
 
 @Component({
   templateUrl: './create-route.component.html',
-  styleUrls: ['./create-route.component.css']
 })
 export class CreateRouteComponent implements OnInit {
   validUploads!: any

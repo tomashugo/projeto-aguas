@@ -19,7 +19,6 @@ export interface ToastMessage {
 
 @Component({
   templateUrl: './base.component.html',
-  styleUrls: ['./base.component.css']
 })
 export class BaseComponent implements OnInit {
   @ViewChild('formInput') formInput!: any

@@ -13,9 +13,7 @@ import { ColectorValidator } from 'src/form-validators/colector-validator'
 import { httpOptions } from 'config/http-options'
 
 @Component({
-  selector: 'app-route-detail',
   templateUrl: './route-detail.component.html',
-  styleUrls: ['./route-detail.component.css']
 })
 export class RouteDetailComponent {
   validUploads!: any 

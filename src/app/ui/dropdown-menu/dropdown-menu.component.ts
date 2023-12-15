@@ -3,7 +3,6 @@ import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, 
 @Component({
   selector: 'dropdown-menu',
   templateUrl: './dropdown-menu.component.html',
-  styleUrls: ['./dropdown-menu.component.css']
 })
 export class DropdownMenuComponent implements OnInit, OnChanges {
   @Input() items!: string[]
