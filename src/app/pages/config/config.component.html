@@ -70,9 +70,11 @@
                                 </th>
                                 <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                                     Direcionamento</th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                    Excluir</th>
                                 <th scope="col"
                                     class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
-                                    Excluir</th>
+                                    </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
@@ -82,8 +84,12 @@
                                 <td class="whitespace-nowrap p-4 text-sm text-gray-500">{{skill.condition[0].area}}</td>
                                 <td class="whitespace-nowrap p-4 text-sm text-gray-500">
                                     {{skill.condition[0].direcionamento}}</td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
+                                    {{ showExcluir(skill) }}</td>
                                 <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
-                                    {{ showExcluir(skill) }}
+                                    <a href="#">
+                                        Editar
+                                    </a>
                                 </td>
                             </tr>
                         </tbody>
@@ -107,8 +113,11 @@
                                 <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                                     Processo
                                 </th>
-                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                                     Campos da base
+                                </th>
+                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
+                                    
                                 </th>
                             </tr>
                         </thead>
@@ -120,10 +129,15 @@
                                 <td class="whitespace-nowrap p-4 text-sm text-gray-500">
                                     {{item.processo}}
                                 </td>
-                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
                                     <div *ngFor="let item of item.dados_base" class="text-gray-500">
                                         {{item}}
-                                    </div>                                    
+                                    </div>     
+                                </td>
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                    <a href="#">
+                                        Editar
+                                    </a>                 
                                 </td>
                             </tr>
                         </tbody>
@@ -141,31 +155,49 @@
                         <thead>
                             <tr class="divide-x divide-gray-200">
                                 <th scope="col"
-                                    class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pl-0">Id
-                                </th>
-                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">Capacidade
+                                    class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pl-0">
+                                    Id
                                 </th>
                                 <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
-                                    Coordenada Início</th>
+                                    Capacidade
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
+                                    Coordenada Início
+                                </th>
                                 <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">                                        
-                                    Coordenada Fim</th>
-                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">Skills</th>
+                                    Coordenada Fim
+                                </th>
+                                <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">                                        
+                                    Skills
+                                </th>
+                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
+                                    
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
                             <tr *ngFor="let vehicle of vehicles" class="divide-x divide-gray-200">
                                 <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm font-medium text-gray-900 sm:pl-0">
-                                    {{vehicle.id}}</td>
-                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">{{vehicle.capacity}}</td>
+                                    {{vehicle.id}}
+                                </td>
                                 <td class="whitespace-nowrap p-4 text-sm text-gray-500">
-                                    {{vehicle.start[1] | number:"1.4-4" }},{{vehicle.start[0] | number:"1.4-4"}}</td>
+                                    {{vehicle.capacity}}
+                                </td>
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
+                                    {{vehicle.start[1] | number:"1.4-4" }},{{vehicle.start[0] | number:"1.4-4"}}
+                                </td>
                                 <td class="whitespace-nowrap p-4 text-sm text-gray-500">
                                     {{vehicle.end[1] | number:"1.4-4" }},{{vehicle.end[0] | number:"1.4-4"}}
                                 </td>
-                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                <td class="whitespace-nowrap p-4 text-sm text-gray-500">
                                     <div *ngFor="let item of showSkills(vehicle.skills)" class="text-gray-500">
                                         {{item}}
-                                    </div>                                    
+                                    </div>   
+                                </td>
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                    <a href="#">
+                                        Editar
+                                    </a>
                                 </td>
                             </tr>
                         </tbody>
@@ -189,6 +221,9 @@
                                 <th scope="col" class="px-4 py-3.5 text-left text-sm font-semibold text-gray-900">
                                     Prioridade
                                 </th>
+                                <th scope="col" class="py-3.5 pl-4 pr-4 text-left text-sm font-semibold text-gray-900 sm:pr-0">
+                                    
+                                </th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 bg-white">
@@ -198,7 +233,11 @@
                                 <td class="whitespace-nowrap p-4 text-sm text-gray-500">
                                     {{priority.prioridade}}
                                 </td>
-
+                                <td class="whitespace-nowrap py-4 pl-4 pr-4 text-sm text-gray-500 sm:pr-0">
+                                    <a href="#">
+                                        Editar
+                                    </a>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
