@@ -3,7 +3,7 @@ import ptBR from 'date-fns/locale/pt-BR'
 
 import { environment } from '../../../environments/environment'
 
-import { HttpClient, HttpEvent, HttpEventType } from '@angular/common/http'
+import { HttpClient, HttpEvent, HttpEventType, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { FormBuilder, FormGroup } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -73,6 +73,17 @@ export class BaseComponent implements OnInit {
     this.skip = Number(this.route.snapshot.paramMap.get('skip'))
   }
 
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`
+    })
+  }
+
+
   compareCreatedAt (item1: any, item2: any): number {
     const date1 = new Date(item1.createdAt)
     const date2 = new Date(item2.createdAt)
@@ -118,7 +129,7 @@ export class BaseComponent implements OnInit {
       skipParam = `${this.skip}`
     }
 
-    this.http.get(`${environment.API_URL}/list-uploads/${skipParam}`, httpOptions)
+    this.http.get(`${environment.API_URL}/list-uploads/${skipParam}`, this.httpOptions)
       .subscribe((response: any) => {
         this.files = response.uploads
         this.files.sort(this.compareCreatedAt)
