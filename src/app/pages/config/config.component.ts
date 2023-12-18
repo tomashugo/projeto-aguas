@@ -97,5 +97,7 @@ export class ConfigComponent implements OnInit {
 
     return skillsString
   }
-
+  openModalEditConfig() {
+    document.getElementById('modal-edit-config')?.classList.remove('hidden')
+  }
 }
