@@ -29,6 +29,8 @@ import { NewModalComponent } from './ui/new-modal/new-modal.component';
 import { DeleteComponent } from './ui/icons/delete/delete.component';
 import { ModalDeleteComponent } from './ui/modal-delete/modal-delete.component';
 import { ModalConfirmComponent } from './ui/modal-confirm/modal-confirm.component';
+import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-config.component';
+import { EditComponent } from './ui/icons/edit/edit.component';
 
 @NgModule({
   declarations: [
@@ -56,6 +58,8 @@ import { ModalConfirmComponent } from './ui/modal-confirm/modal-confirm.componen
     DeleteComponent,
     ModalDeleteComponent,
     ModalConfirmComponent,
+    ModalEditConfigComponent,
+    EditComponent,
   ],
   imports: [
     ReactiveFormsModule,
