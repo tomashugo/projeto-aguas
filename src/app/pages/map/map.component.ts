@@ -398,11 +398,16 @@ export class MapComponent implements OnInit {
           }
         }
 
+        if (tamanhoBdi === 0 && response.roteiro.length != 0) {
+          tamanhoBdi = response.roteiro.length
+        }
+
         colorIndex = 0
         let baloonIndex = 0
 
         response.roteiro.forEach((item: any, i: any) => {
           baloonIndex = i % tamanhoBdi + 1        
+          console.log(`baloonIndex: ${baloonIndex}`)
 
           if (i % tamanhoBdi === 0) {
             colorIndex++
