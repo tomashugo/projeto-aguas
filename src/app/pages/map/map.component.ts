@@ -1,3 +1,4 @@
+// https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
 import { environment } from '../../../environments/environment'
 
 import { HttpClient, HttpHeaders } from '@angular/common/http'
@@ -10,7 +11,8 @@ import { colors } from './colors'
 import { layers } from './layers'
 import { RouterPathService } from 'src/app/services/router-path/router-path.service'
 
-// https://timdeschryver.dev/blog/google-maps-as-an-angular-component#mapmarker
+import { point as turfPoint, featureCollection, convex } from '@turf/turf'
+
 
 interface PolygonPayload {
   name: string | undefined
@@ -43,9 +45,10 @@ export class MapComponent implements OnInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow
   infoContent = ''
 
-  // url_coordenadas_ajustadas = 'http://tomashugo.com.s3-website-us-east-1.amazonaws.com/poligonos/coordenadas_ajustadas.json'
+  selectedEvent!: any 
 
   clients!: any[]
+  hashCrewLatLngs: any = {}
 
   filters!: FilterModel[]
   id!: number
@@ -61,6 +64,7 @@ export class MapComponent implements OnInit {
   loading = false
   coordenadasAjustadas: any[] = []
   coordenadaSugerida: any
+  changeColorStrategy = 'bdi'
 
   tooltipInfoWindow = new google.maps.InfoWindow()
 
@@ -182,7 +186,8 @@ export class MapComponent implements OnInit {
               lng: Number(item.COD_LONGITUDE) ? Number(item.COD_LONGITUDE) : Number(item.lng)
             },
             // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
-            label: item.num_ligacao ? item.num_ligacao : item.NUM_LIGACAO
+            label: item.num_ligacao ? item.num_ligacao : item.NUM_LIGACAO,
+            crew: item.equipe ? item.equipe : item.EQUIPE,
           })
         })
 
@@ -252,17 +257,21 @@ export class MapComponent implements OnInit {
       })
   }
 
-  initMap (event: ButtonClickEvent): void {
+  initMap (event: ButtonClickEvent): void {    
     if (event.label === 'Roteiros') {
+      this.selectedEvent = event.selected
       this.initBdis(event.selected)
+      this.layersOptions.push('Colorir Líderes')
     }
 
     if (event.label === 'Polígonos') {
       this.initCities(event.selected)
+      this.layersOptions = this.layersOptions.filter(option => option !== 'Colorir Líderes')
     }
 
     if (event.label === 'Camadas') {
       this.initLayers(event.selected)
+      this.layersOptions = this.layersOptions.filter(option => option !== 'Colorir Líderes')
     }
   }
 
@@ -304,6 +313,13 @@ export class MapComponent implements OnInit {
     this.loading = true
     
     if (layer !== 'Rede de água') {
+      if (layer === 'Colorir Líderes') {
+        this.resetMapElements()
+        this.changeColorStrategy = 'crew'
+        this.initBdis(this.selectedEvent)
+        return
+      }
+
       const selected = layers.filter((item) => item.Nome === layer)
       this.http.get(selected[0].url, this.httpOptions2)
         .subscribe((response: any) => {
@@ -377,7 +393,15 @@ export class MapComponent implements OnInit {
     const selected = this.filters.filter((item) => item.nome_edicao === bdi)[0]
     this.http.get(`${environment.API_URL}/load-base-filter/${selected._id}`, this.httpOptions)
       .subscribe((response: any) => {
+        let markerSet = {}
+
         response = response.baseFilter
+
+        // this.layersOptions.push('Colorir Líderes')
+
+        // console.log(response.roteiro)
+
+        this.drawConvexHull(response.roteiro)
 
         let colorIndex = 0
 
@@ -407,14 +431,25 @@ export class MapComponent implements OnInit {
 
         response.roteiro.forEach((item: any, i: any) => {
           baloonIndex = i % tamanhoBdi + 1        
-          console.log(`baloonIndex: ${baloonIndex}`)
 
-          if (i % tamanhoBdi === 0) {
-            colorIndex++
-            if (colorIndex === colors.length) {
-              colorIndex = 0
+          if (this.changeColorStrategy === 'bdi') {
+            if (i % tamanhoBdi === 0) {
+              colorIndex++
+              if (colorIndex === colors.length) {
+                colorIndex = 0
+              }
             }
           }
+
+          if (this.changeColorStrategy === 'crew') {
+            if (i !== 0 && response.roteiro[i-1].equipe != response.roteiro[i].equipe) {
+              colorIndex++
+              if (colorIndex === colors.length) {
+                colorIndex = 0
+              }
+            }
+          }
+
 
           const color = colors[colorIndex].strokeColor.substring(1)
           const icon = `d_map_pin_letter&chld=${baloonIndex}|${color}|FFFFFF`
@@ -433,9 +468,10 @@ export class MapComponent implements OnInit {
             num_ligacao: item.num_ligacao,
             bairro: item.bairro,
             cidade: item.cidade,
-            endereco_completo: item.endereco_completo
+            endereco_completo: item.endereco_completo,
+            crew: item.equipe,
+            colector: item.coletor
           })
-
         })
                 
         if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
@@ -455,8 +491,62 @@ export class MapComponent implements OnInit {
 
         const coordinatesPath = steps.reduce((acc:any, currentValue: any) => acc + ';' + currentValue)
         this.routerPath.getRoutePath(coordinatesPath).subscribe(this.drawRoutePath.bind(this))
-
       })
+  }
+
+  drawPolygons(hulls: any) {
+    let colorIndex = 0
+
+    hulls.forEach((hull: any, i: number) => {
+      const polygonCoords: google.maps.LatLngLiteral[] = []
+  
+      console.log(hull)
+
+      hull.geometry.coordinates[0].forEach((item: any) => {
+        polygonCoords.push({lat: item[0], lng: item[1]})
+      })
+
+      this.polygons.push({
+        type: 'LAYER',
+        payload: { name: 'LIDER' },
+        paths: polygonCoords,
+        options: {
+          fillColor: colors[colorIndex].fillColor,
+          fillOpacity: colors[colorIndex].fillOpacity,
+          strokeColor: colors[colorIndex].strokeColor
+        },
+        id: i
+      })
+  
+      colorIndex++
+  
+      if (colorIndex === colors.length) {
+        colorIndex = 0
+      }
+    })
+  }
+
+  drawConvexHull(roteiro: any) {
+    this.hashCrewLatLngs = {}
+
+    roteiro.forEach((item: any) => {
+      if (!Object.getOwnPropertyNames(this.hashCrewLatLngs).includes(item.equipe)) {
+        this.hashCrewLatLngs[item.equipe] = []
+      }
+
+      this.hashCrewLatLngs[item.equipe].push([item.lat, item.lng])
+    })
+
+    const hulls: any = []
+
+    Object.getOwnPropertyNames(this.hashCrewLatLngs).forEach((crew) => {
+      const points = featureCollection(this.hashCrewLatLngs[crew].map((coords: any) => turfPoint(coords)))
+      const hull = convex(points)
+
+      hulls.push(hull)
+    })
+
+    // this.drawPolygons(hulls)
   }
 
   drawRoutePath(response: any) {

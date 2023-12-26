@@ -22,7 +22,13 @@
             </svg>
           </div>
           <div *ngIf="marker" class="mt-3 text-center sm:mt-5">
-            <div class="group group-hover:block flex items-center justify-center">
+            <h3 class="text-base font-semibold leading-8 text-gray-900" id="modal-crew">
+              {{marker.crew}}
+            </h3>
+            <h3 class="text-base font-bold leading-8 text-gray-900" id="modal-colector">
+              {{marker.colector}}
+            </h3>
+            <div class="group group-hover:block flex items-center justify-center">              
               <h3 class="text-base font-semibold leading-7 text-gray-900" id="modal-title">
                 {{marker.label}}
               </h3>

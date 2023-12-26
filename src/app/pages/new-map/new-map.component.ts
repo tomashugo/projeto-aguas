@@ -85,8 +85,10 @@ export class NewMapComponent implements OnInit {
   responseOfRouterRequest (response: ResponseRouteDto) {
     this.markers = []
     this.markersData = []
+
     response.routes.forEach((route, i) => {
       const steps: string[] = []
+      
       route.steps.forEach((step, j) => {
         if (step.type !== 'break') { 
           const lat = step.location[1]
