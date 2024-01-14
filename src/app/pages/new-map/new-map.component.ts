@@ -99,16 +99,17 @@ export class NewMapComponent implements OnInit {
           let color
           let icon
 
-          if (j==0 && !homeIcon) {
-            color = 'CCC'
-            icon = 'd_map_pin_icon&chld=home|CCC'
-            icon = `/assets/icons/number_0.png`
-            homeIcon = true
-          } else if (j != 0) {
+          // if (j==0 && !homeIcon) {
+          //   color = 'CCC'
+          //   icon = 'd_map_pin_icon&chld=home|CCC'
+          //   icon = `/assets/icons/number_0.png`
+          //   homeIcon = true
+          // } else 
+          if (j != 0) {
             i = i % colors.length 
             color = colors[i].strokeColor.substring(1)
             icon = `d_map_pin_letter&chld=${j}|${color}|FFFFFF`
-            icon = `/assets/icons/number_${j+1}.png`
+            icon = `/assets/icons/number_${j}.png`
           }
 
 
