@@ -1,11 +1,26 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
 
 @Component({
   selector: 'modal-edit-config',
   templateUrl: './modal-edit-config.component.html',
 })
 export class ModalEditConfigComponent {
+  @Input() objectUnderEdition!: any
+  @Input() skills!: any
+  
   close () {
     document.getElementById('modal-edit-config')?.classList.add('hidden')
   }
+  
+  filterSkillSet() {
+    let skillSet: any = []
+
+    this.objectUnderEdition?.skills.forEach((skill: any) => {
+      const newSkill = this.skills?.filter((item: any) => item.id === skill)
+      skillSet.push(newSkill[0])
+    })
+
+    return skillSet
+  }
 }
+

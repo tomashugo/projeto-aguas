@@ -29,7 +29,7 @@
               <svg-edit />
             </div>
             <div class="mt-3 text-center sm:mt-5">
-              <h3 class="text-base font-semibold leading-6 text-gray-900" id="modal-title">Editar configuração [id: 5]</h3>
+              <h3 class="text-base font-semibold leading-6 text-gray-900" id="modal-title">Editar configuração [id: {{this.objectUnderEdition?.id}}]</h3>
               <div class="mt-5">
                 <form class="bg-white shadow-sm ring-1 ring-gray-900/5 sm:rounded-lg md:col-span-2">
                     <div class="grid grid-cols-6 gap-4 py-2">
@@ -40,7 +40,7 @@
                         </div>
                         <div class="col col-start-3 col-end-7 pr-2">
                             <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="12">
+                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="objectUnderEdition?.capacity">
                             </div>
                         </div>
                     </div>
@@ -53,13 +53,13 @@
                         <div class="col col-start-3 col-end-5">
                             <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
                                 <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Lat</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="-22.7407">
+                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="objectUnderEdition?.start[0]">
                             </div>
                         </div>
                         <div class="col col-start-5 col-end-7 pr-2">
                             <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
                                 <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Lng</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="-43.4654">
+                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="objectUnderEdition?.start[1]">
                             </div>
                         </div>
                     </div>
@@ -72,13 +72,13 @@
                         <div class="col col-start-3 col-end-5">
                             <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
                                 <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Lat</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="-22.7407">
+                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="objectUnderEdition?.end[0]">
                             </div>
                         </div>
                         <div class="col col-start-5 col-end-7 pr-2">
                             <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
                                 <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Lng</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="-43.4654">
+                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="objectUnderEdition?.end[1]">
                             </div>
                         </div>
                     </div>
@@ -99,114 +99,47 @@
                             <span class="bg-white px-2 text-sm text-gray-500"></span>
                         </div>
                     </div>
-
-                    <!-- <button data-tooltip-target="tooltip-left" data-tooltip-placement="left" type="button" class="ms-3 mb-2 md:mb-0 text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Tooltip left</button> -->
-
-
-                    <div class="grid grid-cols-6 gap-4 py-0.5">
-                        <div class="col col-start-1 col-end-7 flex justify-end">
-                            <p data-tooltip-target="tooltip-left-2" data-tooltip-placement="left" class="col-span-1 text-right pl-3 text-sm font-medium text-zinc-500">
-                                <svg fill="currentColor" class="h-6 w-6 cursor-pointer" width="64px" height="64px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg">
-                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                    <g id="SVGRepo_iconCarrier"> <title>remove</title> 
-                                        <path d="M11.188 4.781c6.188 0 11.219 5.031 11.219 11.219s-5.031 11.188-11.219 11.188-11.188-5-11.188-11.188 5-11.219 11.188-11.219zM11.25 17.625l3.563 3.594c0.438 0.438 1.156 0.438 1.594 0 0.406-0.406 0.406-1.125 0-1.563l-3.563-3.594 3.563-3.594c0.406-0.438 0.406-1.156 0-1.563-0.438-0.438-1.156-0.438-1.594 0l-3.563 3.594-3.563-3.594c-0.438-0.438-1.156-0.438-1.594 0-0.406 0.406-0.406 1.125 0 1.563l3.563 3.594-3.563 3.594c-0.406 0.438-0.406 1.156 0 1.563 0.438 0.438 1.156 0.438 1.594 0z"></path> 
-                                    </g>
-                                </svg>
-                            </p>        
-                            <div id="tooltip-left-2" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                                Remover skill 2
-                            </div>              
-                        </div>                                                
-                    </div>
-                      
-                    <div class="grid grid-cols-6 gap-4 py-2">
-                        <div class="col col-start-1 col-end-2 flex items-center">
-                            <p class="col-span-1 text-center pl-3 text-sm font-medium">
-                                2
-                            </p>                            
+                    <span *ngIf="objectUnderEdition">
+                      <span *ngFor="let item of filterSkillSet()">
+                        <div class="grid grid-cols-6 gap-4 py-0.5">
+                            <div class="col col-start-1 col-end-7 flex justify-end">
+                                <p  class="col-span-1 text-right pl-3 text-sm font-medium text-zinc-500">
+                                    <svg fill="currentColor" class="h-6 w-6 cursor-pointer" width="64px" height="64px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg">
+                                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                                        <g id="SVGRepo_iconCarrier"> <title>remove</title> 
+                                            <path d="M11.188 4.781c6.188 0 11.219 5.031 11.219 11.219s-5.031 11.188-11.219 11.188-11.188-5-11.188-11.188 5-11.219 11.188-11.219zM11.25 17.625l3.563 3.594c0.438 0.438 1.156 0.438 1.594 0 0.406-0.406 0.406-1.125 0-1.563l-3.563-3.594 3.563-3.594c0.406-0.438 0.406-1.156 0-1.563-0.438-0.438-1.156-0.438-1.594 0l-3.563 3.594-3.563-3.594c-0.438-0.438-1.156-0.438-1.594 0-0.406 0.406-0.406 1.125 0 1.563l3.563 3.594-3.563 3.594c-0.406 0.438-0.406 1.156 0 1.563 0.438 0.438 1.156 0.438 1.594 0z"></path> 
+                                        </g>
+                                    </svg>
+                                </p>              
+                            </div>                                                
                         </div>
-                        <div class="col col-start-2 col-end-7 pr-2">
-                            <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                                <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Area</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="Carmari">
+                        <div *ngFor="let condition of item.condition;let i=index" class="grid grid-cols-6 gap-4 py-2">
+                            <div class="col col-start-1 col-end-2 flex items-center">
+                                <p *ngIf="i === 0" class="col-span-1 text-center pl-3 text-sm font-medium">
+                                    {{item.id}}
+                                </p>                            
                             </div>
-                        </div>                                                                    
-                    </div>
-                    <div class="grid grid-cols-6 gap-4 py-2">
-                        <div class="col col-start-1 col-end-2 flex items-center">
-                            <p class="col-span-2 text-center pl-3 text-sm font-medium">
-                            </p>
-                        </div>
-                        <div class="col col-start-2 col-end-7 pr-2">
+                            <div *ngIf="condition.area" class="col col-start-2 col-end-7 pr-2">
+                                <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
+                                    <span *ngIf="condition.area" class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Area</span>
+                                    <input *ngIf="condition.area" type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="condition.area">                                    
+                                </div>
+                            </div>         
+                            <div *ngIf="condition.direcionamento" class="col col-start-2 col-end-7 pr-2">
+                              <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
+                                  <span *ngIf="condition.direcionamento" class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Direcionamento</span>
+                                  <input *ngIf="condition.direcionamento" type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="condition.direcionamento">
+                              </div>
+                          </div>      
+                          <div *ngIf="condition.excluir" class="col col-start-2 col-end-7 pr-2">
                             <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                                <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Direcionamento</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="Notas CMB">
+                                <span *ngIf="condition.excluir" class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Excluir</span>
+                                <input *ngIf="condition.excluir" type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6 overflow-hidden" [value]="condition.excluir[0].direcionamento">
                             </div>
-                        </div>                       
-                    </div>
-                    <div class="grid grid-cols-6 gap-4 py-2">
-                        <div class="col col-start-1 col-end-2 flex items-center">
-                            <p class="col-span-2 text-center pl-3 text-sm font-medium">
-                            </p>
+                          </div>                                                                 
                         </div>
-                        <div class="col col-start-2 col-end-7 pr-2">
-                            <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                                <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Excluir Direcionamento</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="Primárias">
-                            </div>
-                        </div>                       
-                    </div>     
-                    
-                    <div class="relative">
-                        <div class="absolute inset-0 flex items-center" aria-hidden="true">
-                            <div class="w-full border-t border-gray-300"></div>
-                        </div>
-                        <div class="relative flex justify-center">
-                            <span class="bg-white px-2 text-sm text-gray-500"></span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-6 gap-4 py-0.5">
-                        <div class="col col-start-1 col-end-7 flex justify-end">
-                            <p data-tooltip-target="tooltip-left-4" data-tooltip-placement="left" class="col-span-1 text-right pl-3 text-sm font-medium text-zinc-500">
-                                <svg fill="currentColor" class="h-6 w-6 cursor-pointer" width="64px" height="64px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg">
-                                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                    <g id="SVGRepo_iconCarrier"> <title>remove</title> 
-                                        <path d="M11.188 4.781c6.188 0 11.219 5.031 11.219 11.219s-5.031 11.188-11.219 11.188-11.188-5-11.188-11.188 5-11.219 11.188-11.219zM11.25 17.625l3.563 3.594c0.438 0.438 1.156 0.438 1.594 0 0.406-0.406 0.406-1.125 0-1.563l-3.563-3.594 3.563-3.594c0.406-0.438 0.406-1.156 0-1.563-0.438-0.438-1.156-0.438-1.594 0l-3.563 3.594-3.563-3.594c-0.438-0.438-1.156-0.438-1.594 0-0.406 0.406-0.406 1.125 0 1.563l3.563 3.594-3.563 3.594c-0.406 0.438-0.406 1.156 0 1.563 0.438 0.438 1.156 0.438 1.594 0z"></path> 
-                                    </g>
-                                </svg>
-                            </p>         
-                            <div id="tooltip-left-4" role="tooltip" class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                                Remover skill 4
-                            </div>                 
-                        </div>                                                
-                    </div>
-
-                    <div class="grid grid-cols-6 gap-4 py-2">
-                        <div class="col col-start-1 col-end-2 flex items-center">
-                            <p class="col-span-1 text-center pl-3 text-sm font-medium">
-                                4
-                            </p>                            
-                        </div>
-                        <div class="col col-start-2 col-end-7 pr-2">
-                            <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                                <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Area</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="Carmari">
-                            </div>
-                        </div>                                                                    
-                    </div>
-                    <div class="grid grid-cols-6 gap-4 py-2">
-                        <div class="col col-start-1 col-end-2 flex items-center">
-                            <p class="col-span-2 text-center pl-3 text-sm font-medium">
-                            </p>
-                        </div>
-                        <div class="col col-start-2 col-end-7 pr-2">
-                            <div class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                                <span class="flex select-none items-center pl-3 text-gray-500 sm:text-sm">Direcionamento</span>
-                                <input type="text" name="capacity" id="capacity" class="block flex-1 border-0 bg-transparent py-1.5 pl-2 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6" value="Primárias">
-                            </div>
-                        </div>                       
-                    </div>                    
+                      </span>
+                    </span>
                 </form>
               </div>
             </div>

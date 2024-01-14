@@ -86,6 +86,8 @@ export class NewMapComponent implements OnInit {
     this.markers = []
     this.markersData = []
 
+    let homeIcon = false
+
     response.routes.forEach((route, i) => {
       const steps: string[] = []
       
@@ -97,13 +99,16 @@ export class NewMapComponent implements OnInit {
           let color
           let icon
 
-          if (j==0) {
+          if (j==0 && !homeIcon) {
             color = 'CCC'
             icon = 'd_map_pin_icon&chld=home|CCC'
-          } else {
+            icon = `/assets/icons/number_0.png`
+            homeIcon = true
+          } else if (j != 0) {
             i = i % colors.length 
             color = colors[i].strokeColor.substring(1)
             icon = `d_map_pin_letter&chld=${j}|${color}|FFFFFF`
+            icon = `/assets/icons/number_${j+1}.png`
           }
 
 
@@ -130,8 +135,9 @@ export class NewMapComponent implements OnInit {
                 lng
               },
               icon: {
-                url: `https://chart.googleapis.com/chart?chst=${icon}`,
-                scaledSize: new google.maps.Size(31, 49) 
+                // url: `https://chart.googleapis.com/chart?chst=${icon}`,
+                url: icon,
+                scaledSize: new google.maps.Size(32, 37) 
               }
             })
           }

@@ -15,6 +15,7 @@ export class ConfigComponent implements OnInit {
   vehicles!: any
   setup!: any
   priorities!: any
+  objectUnderEdition!: any
 
   constructor (
     private readonly http: HttpClient,
@@ -97,7 +98,11 @@ export class ConfigComponent implements OnInit {
 
     return skillsString
   }
-  openModalEditConfig() {
+
+  openModalEditConfig(obj: any) {
+    console.log(obj)
+    console.log(this.skills)
+    this.objectUnderEdition = obj
     document.getElementById('modal-edit-config')?.classList.remove('hidden')
   }
 }
