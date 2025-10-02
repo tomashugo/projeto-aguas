@@ -5,5 +5,5 @@ export const environment = {
     API_URL: 'http://localhost:5050/api',
     API_OSRM: 'http://localhost:5000',
     API_VROOM: 'http://localhost:3000',
-    COMPANY: 'Light'
+    COMPANY: 'Aegea'
 };

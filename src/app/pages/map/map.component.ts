@@ -177,7 +177,9 @@ export class MapComponent implements OnInit {
 
         this.markers = []
 
+
         this.clients.forEach((item: any) => {
+          console.log(item)
           this.markers.push({
             position: {
               // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
@@ -550,6 +552,11 @@ export class MapComponent implements OnInit {
   }
 
   drawRoutePath(response: any) {
+    console.log(response);
+    if (response.code !== 'Ok') {
+      console.error('Erro ao obter a rota:', response.message);
+      return;
+    }
     const indexColor = this.polylines.length % colors.length 
 
     let newPolyLineBorder: PolylineOptionsType = {
@@ -568,9 +575,9 @@ export class MapComponent implements OnInit {
       strokeWeight: 5
     }    
 
-    response.routes[0].geometry.coordinates.forEach((coord: any) => {
-      newPolyLine.path.push({ lat: coord[1], lng: coord[0] })
-      newPolyLineBorder.path.push({ lat: coord[1], lng: coord[0] })
+    response.waypoints.forEach((waypoint: any) => {
+      newPolyLine.path.push({ lat: waypoint.location[1], lng: waypoint.location[0] })
+      newPolyLineBorder.path.push({ lat: waypoint.location[1], lng: waypoint.location[0] })
     })
 
     this.polylines.push(newPolyLineBorder)
