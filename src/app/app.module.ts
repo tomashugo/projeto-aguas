@@ -1,4 +1,4 @@
-import { HttpClientModule } from '@angular/common/http'
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { NgModule } from '@angular/core'
 import { ReactiveFormsModule } from '@angular/forms'
 import { GoogleMapsModule } from '@angular/google-maps'
@@ -32,62 +32,55 @@ import { ModalConfirmComponent } from './ui/modal-confirm/modal-confirm.componen
 import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-config.component';
 import { EditComponent } from './ui/icons/edit/edit.component';
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    LeftMenuComponent,
-    HomeComponent,
-    MapComponent,
-    MapTopbarComponent,
-    DropdownMenuComponent,
-    ModalComponent,
-    BaseComponent,
-    ValidComponent,
-    NotValidComponent,
-    InfoComponent,
-    DownloadComponent,
-    RouteComponent,
-    CreateRouteComponent,
-    RouteDetailComponent,
-    LoginComponent,
-    ToggleButtonComponent,
-    MobileComponent,
-    ConfigComponent,
-    NewMapComponent,
-    NewModalComponent,
-    DeleteComponent,
-    ModalDeleteComponent,
-    ModalConfirmComponent,
-    ModalEditConfigComponent,
-    EditComponent,
-  ],
-  imports: [
-    ReactiveFormsModule,
-    GoogleMapsModule,
-    HttpClientModule,
-    BrowserModule,
-    RouterModule.forRoot([
-      { path: '', pathMatch: 'full', redirectTo: 'base' },
-      { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
-      // { path: 'home', component: HomeComponent },
-      { path: 'home', redirectTo: 'base' },
-      { path: 'map', component: MapComponent },
-      { path: 'new-map', component: NewMapComponent },
-      { path: 'new-map/:id', component: NewMapComponent },
-      { path: 'base', component: BaseComponent },
-      { path: 'base/:skip', component: BaseComponent },
-      { path: 'route', component: RouteComponent },
-      { path: 'route/:skip', component: RouteComponent },
-      { path: 'create-route', component: CreateRouteComponent },
-      { path: 'route-detail/:id', component: RouteDetailComponent },
-      { path: 'login', component: LoginComponent },
-      { path: 'mobile', component: MobileComponent },
-      { path: 'config', component: ConfigComponent }
-    ], {
-      scrollPositionRestoration: 'enabled'
-    })
-  ],
-  providers: [],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        LeftMenuComponent,
+        HomeComponent,
+        MapComponent,
+        MapTopbarComponent,
+        DropdownMenuComponent,
+        ModalComponent,
+        BaseComponent,
+        ValidComponent,
+        NotValidComponent,
+        InfoComponent,
+        DownloadComponent,
+        RouteComponent,
+        CreateRouteComponent,
+        RouteDetailComponent,
+        LoginComponent,
+        ToggleButtonComponent,
+        MobileComponent,
+        ConfigComponent,
+        NewMapComponent,
+        NewModalComponent,
+        DeleteComponent,
+        ModalDeleteComponent,
+        ModalConfirmComponent,
+        ModalEditConfigComponent,
+        EditComponent,
+    ],
+    bootstrap: [AppComponent], imports: [ReactiveFormsModule,
+        GoogleMapsModule,
+        BrowserModule,
+        RouterModule.forRoot([
+            { path: '', pathMatch: 'full', redirectTo: 'base' },
+            { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
+            // { path: 'home', component: HomeComponent },
+            { path: 'home', redirectTo: 'base' },
+            { path: 'map', component: MapComponent },
+            { path: 'new-map', component: NewMapComponent },
+            { path: 'new-map/:id', component: NewMapComponent },
+            { path: 'base', component: BaseComponent },
+            { path: 'base/:skip', component: BaseComponent },
+            { path: 'route', component: RouteComponent },
+            { path: 'route/:skip', component: RouteComponent },
+            { path: 'create-route', component: CreateRouteComponent },
+            { path: 'route-detail/:id', component: RouteDetailComponent },
+            { path: 'login', component: LoginComponent },
+            { path: 'mobile', component: MobileComponent },
+            { path: 'config', component: ConfigComponent }
+        ], {
+            scrollPositionRestoration: 'enabled'
+        })], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule { }
