@@ -20,7 +20,7 @@ export class MultiRouterService {
   }
 
   getRoutePath(coordinatesPath: string) {
-    return this.httpClient.get(`${environment.API_OSRM}/${coordinatesPath}`).pipe(catchError(this.handleError))
+    return this.httpClient.get(`${environment.API_OSRM}/${coordinatesPath}?overview=full&geometries=geojson`).pipe(catchError(this.handleError))
   }
 
   private handleError(error: HttpErrorResponse) {

@@ -2,7 +2,8 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { GoogleMap } from '@angular/google-maps';
 
 @Component({
-  templateUrl: './mobile.component.html',
+    templateUrl: './mobile.component.html',
+    standalone: false
 })
 export class MobileComponent implements OnInit {
   @ViewChild(GoogleMap) googleMap!: GoogleMap

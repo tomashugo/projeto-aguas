@@ -1,8 +1,9 @@
 import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core'
 
 @Component({
-  selector: 'dropdown-menu',
-  templateUrl: './dropdown-menu.component.html',
+    selector: 'dropdown-menu',
+    templateUrl: './dropdown-menu.component.html',
+    standalone: false
 })
 export class DropdownMenuComponent implements OnInit, OnChanges {
   @Input() items!: string[]

@@ -2,7 +2,6 @@
   <app-map-topbar [cities]="cityOptions" [bdis]="bdiOptions" [layers]="layersOptions" (buttonClick)="initMap($event)"
     (clearClick)="clearMap($event)" />
   <google-map #googleMap width="100%" [height]="height" [zoom]="zoom" [center]="center">
-    <map-marker-clusterer [maxZoom]="14" (clusteringend)="loaded()" *ngIf="markerClusterer">
       <map-polyline *ngFor="let polyline of polylines" [path]="polyline.path" [options]="polyline">
       </map-polyline>
       <map-polygon *ngFor="let pol of polygons" [paths]="pol.paths" [options]="pol.options"
@@ -13,7 +12,6 @@
         [options]="marker.options" [title]="marker.endereco_completo" [icon]="marker.icon" data-modal-target="modal"
         data-modal-toggle="modal" (mapClick)="openInfo(marker)">
       </map-marker>
-    </map-marker-clusterer>
     <map-marker #markerElem *ngFor="let marker of bouncingMarkers;let i = index" [position]="marker.position"
       [options]="marker.options" [title]="marker.endereco_completo" data-modal-target="modal" data-modal-toggle="modal"
       (mapClick)="resetBouncingMarkers()">

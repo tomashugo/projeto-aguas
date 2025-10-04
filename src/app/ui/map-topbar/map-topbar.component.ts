@@ -7,8 +7,9 @@ export interface ButtonClickEvent {
 }
 
 @Component({
-  selector: 'app-map-topbar',
-  templateUrl: './map-topbar.component.html',
+    selector: 'app-map-topbar',
+    templateUrl: './map-topbar.component.html',
+    standalone: false
 })
 export class MapTopbarComponent implements OnInit {
   @Output() buttonClick = new EventEmitter<ButtonClickEvent>()

@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core'
 
 @Component({
-  selector: 'modal-confirm',
-  templateUrl: './modal-confirm.component.html',
+    selector: 'modal-confirm',
+    templateUrl: './modal-confirm.component.html',
+    standalone: false
 })
 export class ModalConfirmComponent {
   @Input() primaryText!: string

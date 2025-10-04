@@ -17,7 +17,8 @@ interface PolylineOptionsType {
 }
 
 @Component({
-  templateUrl: './new-map.component.html',
+    templateUrl: './new-map.component.html',
+    standalone: false
 })
 export class NewMapComponent implements OnInit {
   height!: number
@@ -69,11 +70,14 @@ export class NewMapComponent implements OnInit {
       strokeWeight: 4
     }
 
+    console.log(response)
+
     response.routes[0].geometry.coordinates.forEach((coord: any) => {
       newPolyLine.path.push({ lat: coord[1], lng: coord[0] })
     })
 
     this.polylines.push(newPolyLine)
+
   }
 
   openModal (marker: any): void {

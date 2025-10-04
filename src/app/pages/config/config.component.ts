@@ -4,7 +4,8 @@ import { httpOptions } from 'config/http-options'
 import { environment } from 'src/environments/environment'
 
 @Component({
-  templateUrl: './config.component.html',
+    templateUrl: './config.component.html',
+    standalone: false
 })
 export class ConfigComponent implements OnInit {
   tabSelected = 'vehicles'

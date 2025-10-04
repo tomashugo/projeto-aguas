@@ -1,8 +1,9 @@
 import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'modal-edit-config',
-  templateUrl: './modal-edit-config.component.html',
+    selector: 'modal-edit-config',
+    templateUrl: './modal-edit-config.component.html',
+    standalone: false
 })
 export class ModalEditConfigComponent {
   @Input() objectUnderEdition!: any

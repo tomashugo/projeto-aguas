@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core'
 
 @Component({
-  selector: 'toggle-button',
-  templateUrl: './toggle-button.component.html',
+    selector: 'toggle-button',
+    templateUrl: './toggle-button.component.html',
+    standalone: false
 })
 export class ToggleButtonComponent implements OnInit {
   @Input() defaultValue: boolean = false

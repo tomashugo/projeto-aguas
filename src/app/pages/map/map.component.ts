@@ -4,7 +4,6 @@ import { environment } from '../../../environments/environment'
 import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { Component, OnInit, ViewChild } from '@angular/core'
 import { GoogleMap, MapInfoWindow } from '@angular/google-maps'
-import { MarkerClusterer } from '@googlemaps/markerclusterer'
 import { ButtonClickEvent } from 'src/app/ui/map-topbar/map-topbar.component'
 import { FilterModel } from 'src/domain/filter'
 import { colors } from './colors'
@@ -39,7 +38,8 @@ interface PolylineOptionsType {
 }
 
 @Component({
-  templateUrl: './map.component.html',
+    templateUrl: './map.component.html',
+    standalone: false
 })
 export class MapComponent implements OnInit {
   @ViewChild(MapInfoWindow, { static: false }) infoWindow!: MapInfoWindow
@@ -80,8 +80,6 @@ export class MapComponent implements OnInit {
   clickedPolygon = -1
 
   polylines: PolylineOptionsType[] = []
-
-  markerClusterer!: MarkerClusterer
 
   accessToken = localStorage.getItem('accessToken') as string
 
@@ -179,7 +177,6 @@ export class MapComponent implements OnInit {
 
 
         this.clients.forEach((item: any) => {
-          console.log(item)
           this.markers.push({
             position: {
               // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions
@@ -254,7 +251,6 @@ export class MapComponent implements OnInit {
         })
 
         this.loading = false
-        if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
         this.changeCenter('polygon')
       })
   }
@@ -364,7 +360,6 @@ export class MapComponent implements OnInit {
           })
   
           this.loading = false
-          if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
           if (mustChange) {
             this.changeCenter('polygon')
           }
@@ -387,7 +382,6 @@ export class MapComponent implements OnInit {
         this.polylines.push(newPolyLine)
       })
       this.loading = false
-      if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
     }
   }
 
@@ -454,7 +448,6 @@ export class MapComponent implements OnInit {
 
 
           const color = colors[colorIndex].strokeColor.substring(1)
-          const icon = `d_map_pin_letter&chld=${baloonIndex}|${color}|FFFFFF`
 
           this.markers.push({
             position: {
@@ -462,8 +455,12 @@ export class MapComponent implements OnInit {
               lng: Number(item.lng)
             },
             icon: {
-              url: `https://chart.googleapis.com/chart?chst=${icon}`,
-              scaledSize: new google.maps.Size(31, 49) 
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 12,
+              fillColor: `#${color}`,   // sua cor
+              fillOpacity: 1,
+              strokeWeight: 1,
+              strokeColor: '#fff'
             },
             tamanhoBdi,
             color,
@@ -476,7 +473,6 @@ export class MapComponent implements OnInit {
           })
         })
                 
-        if (this.markerClusterer?.getMap() !== null) this.markerClusterer = new MarkerClusterer({ map: this.googleMap.googleMap })
         this.changeCenter()
 
         let steps: any = []
@@ -501,8 +497,6 @@ export class MapComponent implements OnInit {
 
     hulls.forEach((hull: any, i: number) => {
       const polygonCoords: google.maps.LatLngLiteral[] = []
-  
-      console.log(hull)
 
       hull.geometry.coordinates[0].forEach((item: any) => {
         polygonCoords.push({lat: item[0], lng: item[1]})
@@ -552,7 +546,6 @@ export class MapComponent implements OnInit {
   }
 
   drawRoutePath(response: any) {
-    console.log(response);
     if (response.code !== 'Ok') {
       console.error('Erro ao obter a rota:', response.message);
       return;
@@ -575,9 +568,9 @@ export class MapComponent implements OnInit {
       strokeWeight: 5
     }    
 
-    response.waypoints.forEach((waypoint: any) => {
-      newPolyLine.path.push({ lat: waypoint.location[1], lng: waypoint.location[0] })
-      newPolyLineBorder.path.push({ lat: waypoint.location[1], lng: waypoint.location[0] })
+    response.routes[0].geometry.coordinates.forEach((coord: any) => {
+      newPolyLine.path.push({ lat: coord[1], lng: coord[0] })
+      newPolyLineBorder.path.push({ lat: coord[1], lng: coord[0] })
     })
 
     this.polylines.push(newPolyLineBorder)

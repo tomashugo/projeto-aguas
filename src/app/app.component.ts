@@ -6,8 +6,9 @@ import { FrontendSetupService } from './services/frontend-setup/frontend-setup.s
 import { HttpClient } from '@angular/common/http'
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    standalone: false
 })
 export class AppComponent implements OnInit {
   title = 'myApp'

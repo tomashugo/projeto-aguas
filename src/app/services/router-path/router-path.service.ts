@@ -16,8 +16,7 @@ export class RouterPathService {
   }
 
   getRoutePath(coordinatesPath: string) {
-    console.log('URL', `${environment.API_OSRM}/osrm/route/car/${coordinatesPath}`);
-    return this.httpClient.get(`${environment.API_OSRM}/route/v1/driving/${coordinatesPath}`).pipe(catchError(this.handleError))
+    return this.httpClient.get(`${environment.API_OSRM}/${coordinatesPath}?overview=full&geometries=geojson`).pipe(catchError(this.handleError))
   }
 
   private handleError(error: HttpErrorResponse) {

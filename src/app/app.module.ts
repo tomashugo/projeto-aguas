@@ -33,10 +33,10 @@ import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-conf
 import { EditComponent } from './ui/icons/edit/edit.component';
 
 @NgModule({ declarations: [
+        MapComponent,
         AppComponent,
         LeftMenuComponent,
         HomeComponent,
-        MapComponent,
         MapTopbarComponent,
         DropdownMenuComponent,
         ModalComponent,

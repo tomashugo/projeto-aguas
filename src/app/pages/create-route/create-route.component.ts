@@ -9,7 +9,8 @@ import { ToastMessage } from '../base/base.component'
 import { ColectorValidator } from 'src/form-validators/colector-validator'
 
 @Component({
-  templateUrl: './create-route.component.html',
+    templateUrl: './create-route.component.html',
+    standalone: false
 })
 export class CreateRouteComponent implements OnInit {
   validUploads!: any

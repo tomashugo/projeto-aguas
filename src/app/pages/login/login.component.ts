@@ -6,7 +6,8 @@ import { LoginService } from 'src/app/services/login/login.service'
 import { environment } from 'src/environments/environment'
 
 @Component({
-  templateUrl: './login.component.html',
+    templateUrl: './login.component.html',
+    standalone: false
 })
 export class LoginComponent implements OnInit {
   form: FormGroup

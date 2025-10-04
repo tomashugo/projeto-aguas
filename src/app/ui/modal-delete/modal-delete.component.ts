@@ -2,8 +2,9 @@ import { AfterViewInit, Component, EventEmitter, Input, Output } from '@angular/
 import { FormBuilder, FormGroup } from '@angular/forms'
 
 @Component({
-  selector: 'modal-delete',
-  templateUrl: './modal-delete.component.html',
+    selector: 'modal-delete',
+    templateUrl: './modal-delete.component.html',
+    standalone: false
 })
 export class ModalDeleteComponent implements AfterViewInit {
   @Input() itemName!: string

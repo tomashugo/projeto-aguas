@@ -2,8 +2,9 @@ import { Component, Input, OnInit } from '@angular/core'
 import { initFlowbite } from 'flowbite'
 
 @Component({
-  selector: 'app-left-menu',
-  templateUrl: './left-menu.component.html',
+    selector: 'app-left-menu',
+    templateUrl: './left-menu.component.html',
+    standalone: false
 })
 export class LeftMenuComponent implements OnInit {
   @Input() route!: string

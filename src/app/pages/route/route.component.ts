@@ -16,7 +16,8 @@ import { DeleteFilterService } from 'src/app/services/filter/delete-filter.servi
 
 
 @Component({
-  templateUrl: './route.component.html',
+    templateUrl: './route.component.html',
+    standalone: false
 })
 export class RouteComponent implements OnInit {
   filters!: any
