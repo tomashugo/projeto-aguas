@@ -1,8 +1,8 @@
 import { environment } from '../../../environments/environment'
 
-import { DOCUMENT } from '@angular/common'
+
 import { HttpClient, HttpErrorResponse, HttpEventType, HttpHeaders } from '@angular/common/http'
-import { Component, Inject } from '@angular/core'
+import { Component, Inject, DOCUMENT } from '@angular/core'
 import { AbstractControlOptions, FormBuilder, FormGroup, Validators } from '@angular/forms'
 import { NavigationEnd, Router } from '@angular/router'
 import { throwError } from 'rxjs'

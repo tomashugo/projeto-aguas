@@ -10,9 +10,6 @@ import { colors } from './colors'
 import { layers } from './layers'
 import { RouterPathService } from 'src/app/services/router-path/router-path.service'
 
-import { point as turfPoint, featureCollection, convex } from '@turf/turf'
-
-
 interface PolygonPayload {
   name: string | undefined
 }
@@ -266,11 +263,6 @@ export class MapComponent implements OnInit {
       this.initCities(event.selected)
       this.layersOptions = this.layersOptions.filter(option => option !== 'Colorir Líderes')
     }
-
-    if (event.label === 'Camadas') {
-      this.initLayers(event.selected)
-      this.layersOptions = this.layersOptions.filter(option => option !== 'Colorir Líderes')
-    }
   }
 
   accum (accumulator: number, currentValue: number): number {
@@ -301,90 +293,6 @@ export class MapComponent implements OnInit {
     }
   }
 
-  initLayers (layer: string): void {
-    let mustChange = false
-
-    if (this.polygons.length === 0 && this.markers.length === 0) {
-      mustChange = true
-    }
-
-    this.loading = true
-    
-    if (layer !== 'Rede de água') {
-      if (layer === 'Colorir Líderes') {
-        this.resetMapElements()
-        this.changeColorStrategy = 'crew'
-        this.initBdis(this.selectedEvent)
-        return
-      }
-
-      const selected = layers.filter((item) => item.Nome === layer)
-      this.http.get(selected[0].url, this.httpOptions2)
-        .subscribe((response: any) => {
-          let colorIndex = 0
-          response.forEach((objeto: { nome: string, coordenadas: any, nom_bairro: string }, i: number) => {
-            const coords = objeto.coordenadas
-            const polygonCoords: google.maps.LatLngLiteral[] = []
-  
-            coords.forEach((item: any, i: number) => {
-              polygonCoords.push(item)
-            })
-  
-            let name = ''
-  
-            if (objeto.nome !== undefined) {
-              name = objeto.nome
-            }
-  
-            if (objeto.nom_bairro !== undefined) {
-              name = objeto.nom_bairro
-            }
-  
-            this.polygons.push({
-              type: 'LAYER',
-              payload: { name },
-              paths: polygonCoords,
-              options: {
-                fillColor: colors[colorIndex].fillColor,
-                fillOpacity: colors[colorIndex].fillOpacity,
-                strokeColor: colors[colorIndex].strokeColor
-              },
-              id: i
-            })
-  
-            colorIndex++
-  
-            if (colorIndex === colors.length) {
-              colorIndex = 0
-            }
-          })
-  
-          this.loading = false
-          if (mustChange) {
-            this.changeCenter('polygon')
-          }
-          this.loading = false
-        })
-    } else {
-      this.redeDeAgua.forEach((rede: any) => {
-        let newPolyLine: PolylineOptionsType = {
-          path: [],
-          geodesic: true,
-          strokeColor: colors[5].strokeColor,
-          strokeOpacity: 1.0,
-          strokeWeight: 3
-        }
-
-        rede.coordenadas.forEach((coord: any) => {
-          newPolyLine.path.push({ lat: parseFloat(coord.lat), lng: parseFloat(coord.lng) })
-        })
-
-        this.polylines.push(newPolyLine)
-      })
-      this.loading = false
-    }
-  }
-
   initBdis (bdi: string): void {
     const selected = this.filters.filter((item) => item.nome_edicao === bdi)[0]
     this.http.get(`${environment.API_URL}/load-base-filter/${selected._id}`, this.httpOptions)
@@ -392,12 +300,6 @@ export class MapComponent implements OnInit {
         let markerSet = {}
 
         response = response.baseFilter
-
-        // this.layersOptions.push('Colorir Líderes')
-
-        // console.log(response.roteiro)
-
-        this.drawConvexHull(response.roteiro)
 
         let colorIndex = 0
 
@@ -492,65 +394,13 @@ export class MapComponent implements OnInit {
       })
   }
 
-  drawPolygons(hulls: any) {
-    let colorIndex = 0
-
-    hulls.forEach((hull: any, i: number) => {
-      const polygonCoords: google.maps.LatLngLiteral[] = []
-
-      hull.geometry.coordinates[0].forEach((item: any) => {
-        polygonCoords.push({lat: item[0], lng: item[1]})
-      })
-
-      this.polygons.push({
-        type: 'LAYER',
-        payload: { name: 'LIDER' },
-        paths: polygonCoords,
-        options: {
-          fillColor: colors[colorIndex].fillColor,
-          fillOpacity: colors[colorIndex].fillOpacity,
-          strokeColor: colors[colorIndex].strokeColor
-        },
-        id: i
-      })
-  
-      colorIndex++
-  
-      if (colorIndex === colors.length) {
-        colorIndex = 0
-      }
-    })
-  }
-
-  drawConvexHull(roteiro: any) {
-    this.hashCrewLatLngs = {}
-
-    roteiro.forEach((item: any) => {
-      if (!Object.getOwnPropertyNames(this.hashCrewLatLngs).includes(item.equipe)) {
-        this.hashCrewLatLngs[item.equipe] = []
-      }
-
-      this.hashCrewLatLngs[item.equipe].push([item.lat, item.lng])
-    })
-
-    const hulls: any = []
-
-    Object.getOwnPropertyNames(this.hashCrewLatLngs).forEach((crew) => {
-      const points = featureCollection(this.hashCrewLatLngs[crew].map((coords: any) => turfPoint(coords)))
-      const hull = convex(points)
-
-      hulls.push(hull)
-    })
-
-    // this.drawPolygons(hulls)
-  }
-
   drawRoutePath(response: any) {
     if (response.code !== 'Ok') {
       console.error('Erro ao obter a rota:', response.message);
       return;
     }
-    const indexColor = this.polylines.length % colors.length 
+    
+    // const indexColor = this.polylines.length % colors.length 
 
     let newPolyLineBorder: PolylineOptionsType = {
       path: [],
@@ -575,27 +425,8 @@ export class MapComponent implements OnInit {
 
     this.polylines.push(newPolyLineBorder)
     this.polylines.push(newPolyLine)
-    
   }
 
-  polygonMousemove (polygon: MyPolygon) {
-    return (event: google.maps.PolyMouseEvent) => {
-      if (polygon.payload.name !== null && event.latLng !== undefined) {
-        this.tooltipInfoWindow.setOptions({
-          pixelOffset: new google.maps.Size(0, -15)
-        })
-
-        this.tooltipInfoWindow.setPosition(event.latLng)
-
-        this.tooltipInfoWindow.setContent(polygon.payload.name)
-        this.tooltipInfoWindow.open(this.googleMap.data.getMap())
-      }
-    }
-  }
-
-  polygonMouseout (event: google.maps.PolyMouseEvent): void {
-    this.tooltipInfoWindow.close()
-  }
 
   loaded (): void {
     setTimeout(() => {

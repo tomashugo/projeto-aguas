@@ -1,13 +1,9 @@
 <div id="map-div" class="relative">
-  <app-map-topbar [cities]="cityOptions" [bdis]="bdiOptions" [layers]="layersOptions" (buttonClick)="initMap($event)"
+  <app-map-topbar [bdis]="bdiOptions" (buttonClick)="initMap($event)"
     (clearClick)="clearMap($event)" />
   <google-map #googleMap width="100%" [height]="height" [zoom]="zoom" [center]="center">
       <map-polyline *ngFor="let polyline of polylines" [path]="polyline.path" [options]="polyline">
       </map-polyline>
-      <map-polygon *ngFor="let pol of polygons" [paths]="pol.paths" [options]="pol.options"
-        (polygonMousemove)="polygonMousemove(pol)($event)" (polygonMouseout)="polygonMouseout($event)"
-        (polygonClick)="polygonClick(pol.id)($event)">
-      </map-polygon>
       <map-marker #markerElem *ngFor="let marker of markers;let i = index" [position]="marker.position"
         [options]="marker.options" [title]="marker.endereco_completo" [icon]="marker.icon" data-modal-target="modal"
         data-modal-toggle="modal" (mapClick)="openInfo(marker)">
