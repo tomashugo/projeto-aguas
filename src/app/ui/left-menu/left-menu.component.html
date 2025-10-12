@@ -2,12 +2,18 @@
   <!-- Sidebar component, swap this element with another sidebar if you like -->
   <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-600 px-6">
     <div class="flex h-16 shrink-0 items-center">
-      <h2 style="font-family: 'Quicksand', sans-serif;"
-        class="text-zinc-200 text-5xl mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300">
+      <h2
+        style="font-family: 'Quicksand', sans-serif"
+        class="text-zinc-200 text-5xl mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300"
+      >
         aria
         <span class="animate-pulse absolute top-0">
-          <span class="absolute inline-flex rounded-full bg-sky-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"></span>
+          <span
+            class="absolute inline-flex rounded-full bg-sky-400 opacity-75"
+          ></span>
+          <span
+            class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"
+          ></span>
         </span>
       </h2>
     </div>
@@ -16,109 +22,193 @@
         <li>
           <ul role="list" class="-mx-2 space-y-1">
             <li>
-              <a data-target="#" [routerLink]="['/home']"
-                [ngClass]="route.startsWith('/home') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="group flex transition delay-100 gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
-                <svg class="h-6 w-6 shrink-0 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                </svg>
+              <a
+                data-target="#"
+                [routerLink]="['/home']"
+                [ngClass]="
+                  route.startsWith('/home')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="house"
+                    [size]="28"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
                 Início
               </a>
             </li>
             <li>
-              <a data-target="#" [routerLink]="['/base']"
-                [ngClass]="route.startsWith('/base') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
-                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" fill="none" viewBox="0 0 24 24"
-                  stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
-                </svg>
+              <a
+                data-target="#"
+                [routerLink]="['/base']"
+                [ngClass]="
+                  route.startsWith('/base')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="database"
+                    [size]="27"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
                 Base
               </a>
             </li>
             <li>
-              <a data-target="#" [routerLink]="['/route']"
-                [ngClass]="route.startsWith('/route') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
-                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M2 5.25732C2 3.45835 3.567 2 5.5 2C7.433 2 9 3.45835 9 5.25732C9 7.04219 7.88292 9.12496 6.14003 9.86978C5.73374 10.0434 5.26626 10.0434 4.85997 9.86978C3.11708 9.12496 2 7.04219 2 5.25732Z"
-                    stroke="currentColor" stroke-width="1.5" />
-                  <path
-                    d="M15 17.2573C15 15.4584 16.567 14 18.5 14C20.433 14 22 15.4584 22 17.2573C22 19.0422 20.8829 21.125 19.14 21.8698C18.7337 22.0434 18.2663 22.0434 17.86 21.8698C16.1171 21.125 15 19.0422 15 17.2573Z"
-                    stroke="currentColor" stroke-width="1.5" />
-                  <path d="M18.5 17.5H18.509" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                    stroke-linejoin="round" />
-                  <path d="M5.49072 5.5H5.49972" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                    stroke-linejoin="round" />
-                  <path
-                    d="M12.0002 4.25C11.586 4.25 11.2502 4.58579 11.2502 5C11.2502 5.41421 11.586 5.75 12.0002 5.75V4.25ZM12.0002 19L12.5305 19.5303C12.8234 19.2374 12.8234 18.7626 12.5305 18.4697L12.0002 19ZM17.2059 8.68732L17.6085 9.32007L17.2059 8.68732ZM6.79459 15.3127L7.19725 15.9454H7.19725L6.79459 15.3127ZM11.0305 16.9697C10.7377 16.6768 10.2628 16.6768 9.96989 16.9697C9.67699 17.2626 9.67699 17.7374 9.96989 18.0303L11.0305 16.9697ZM9.96989 19.9697C9.67699 20.2626 9.67699 20.7374 9.96989 21.0303C10.2628 21.3232 10.7377 21.3232 11.0305 21.0303L9.96989 19.9697ZM16.1321 4.25H12.0002V5.75H16.1321V4.25ZM12.0002 18.25H7.86833V19.75H12.0002V18.25ZM16.8032 8.05458L6.39193 14.6799L7.19725 15.9454L17.6085 9.32007L16.8032 8.05458ZM12.5305 18.4697L11.0305 16.9697L9.96989 18.0303L11.4699 19.5303L12.5305 18.4697ZM11.4699 18.4697L9.96989 19.9697L11.0305 21.0303L12.5305 19.5303L11.4699 18.4697ZM7.86833 18.25C6.61778 18.25 6.14219 16.6168 7.19725 15.9454L6.39193 14.6799C4.07083 16.157 5.11709 19.75 7.86833 19.75V18.25ZM16.1321 5.75C17.3827 5.75 17.8582 7.38318 16.8032 8.05458L17.6085 9.32007C19.9296 7.843 18.8833 4.25 16.1321 4.25V5.75Z"
-                    fill="currentColor" />
-                </svg>
+              <a
+                data-target="#"
+                [routerLink]="['/route']"
+                [ngClass]="
+                  route.startsWith('/route')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="route"
+                    [size]="27"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
                 Roteirizar
               </a>
             </li>
-            <li *ngIf="showMenuMap">
-              <a data-target="#" [routerLink]="['/map']"
-                [ngClass]="route.startsWith('/map') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="group flex gap-x-3 transition delay-100 rounded-md p-2 text-sm leading-6 font-semibold">
-                <svg class="h-6 w-6 shrink-0 text-indigo-200 group-hover:text-white" viewBox="0 0 24 24" fill="none">
-                  <path d="M9 20L3 17V4L9 7M9 20L15 17M9 20V7M15 17L21 20V7L15 4M15 17V4M9 7L15 4" stroke="currentColor"
-                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+            <li>
+              <a
+                data-target="#"
+                [routerLink]="['/map']"
+                [ngClass]="
+                  route.startsWith('/map')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="group flex gap-x-3 transition delay-100 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="map"
+                    [size]="27"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
                 Mapa
               </a>
             </li>
-            <li *ngIf="showMenuConfig">
-              <a data-target="#" [routerLink]="['/config']"
-                [ngClass]="route.startsWith('/config') ? 'bg-indigo-700 text-white' : 'text-indigo-200 hover:text-white hover:bg-indigo-700'"
-                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold">
-                <svg class="h-6 w-6 shrink-0 text-[#CDDBFE] group-hover:text-white" viewBox="0 0 28 28" fill="none">
-                  <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                  <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                  <g id="SVGRepo_iconCarrier">
-                      <path clip-rule="evenodd"
-                          d="M14 20C17.3137 20 20 17.3137 20 14C20 10.6863 17.3137 8 14 8C10.6863 8 8 10.6863 8 14C8 17.3137 10.6863 20 14 20ZM18 14C18 16.2091 16.2091 18 14 18C11.7909 18 10 16.2091 10 14C10 11.7909 11.7909 10 14 10C16.2091 10 18 11.7909 18 14Z"
-                          fill="currentColor" fill-rule="evenodd"></path>
-                      <path clip-rule="evenodd"
-                          d="M0 12.9996V14.9996C0 16.5478 1.17261 17.822 2.67809 17.9826C2.80588 18.3459 2.95062 18.7011 3.11133 19.0473C2.12484 20.226 2.18536 21.984 3.29291 23.0916L4.70712 24.5058C5.78946 25.5881 7.49305 25.6706 8.67003 24.7531C9.1044 24.9688 9.55383 25.159 10.0163 25.3218C10.1769 26.8273 11.4511 28 12.9993 28H14.9993C16.5471 28 17.8211 26.8279 17.9821 25.3228C18.4024 25.175 18.8119 25.0046 19.2091 24.8129C20.3823 25.6664 22.0344 25.564 23.0926 24.5058L24.5068 23.0916C25.565 22.0334 25.6674 20.3813 24.814 19.2081C25.0054 18.8113 25.1757 18.4023 25.3234 17.9824C26.8282 17.8211 28 16.5472 28 14.9996V12.9996C28 11.452 26.8282 10.1782 25.3234 10.0169C25.1605 9.55375 24.9701 9.10374 24.7541 8.66883C25.6708 7.49189 25.5882 5.78888 24.5061 4.70681L23.0919 3.29259C21.9846 2.18531 20.2271 2.12455 19.0485 3.1103C18.7017 2.94935 18.3459 2.80441 17.982 2.67647C17.8207 1.17177 16.5468 0 14.9993 0H12.9993C11.4514 0 10.1773 1.17231 10.0164 2.6775C9.60779 2.8213 9.20936 2.98653 8.82251 3.17181C7.64444 2.12251 5.83764 2.16276 4.70782 3.29259L3.2936 4.7068C2.16377 5.83664 2.12352 7.64345 3.17285 8.82152C2.98737 9.20877 2.82199 9.60763 2.67809 10.0167C1.17261 10.1773 0 11.4515 0 12.9996ZM15.9993 3C15.9993 2.44772 15.5516 2 14.9993 2H12.9993C12.447 2 11.9993 2.44772 11.9993 3V3.38269C11.9993 3.85823 11.6626 4.26276 11.2059 4.39542C10.4966 4.60148 9.81974 4.88401 9.18495 5.23348C8.76836 5.46282 8.24425 5.41481 7.90799 5.07855L7.53624 4.70681C7.14572 4.31628 6.51256 4.31628 6.12203 4.7068L4.70782 6.12102C4.31729 6.51154 4.31729 7.14471 4.70782 7.53523L5.07958 7.90699C5.41584 8.24325 5.46385 8.76736 5.23451 9.18395C4.88485 9.8191 4.6022 10.4963 4.39611 11.2061C4.2635 11.6629 3.85894 11.9996 3.38334 11.9996H3C2.44772 11.9996 2 12.4474 2 12.9996V14.9996C2 15.5519 2.44772 15.9996 3 15.9996H3.38334C3.85894 15.9996 4.26349 16.3364 4.39611 16.7931C4.58954 17.4594 4.85042 18.0969 5.17085 18.6979C5.39202 19.1127 5.34095 19.6293 5.00855 19.9617L4.70712 20.2632C4.3166 20.6537 4.3166 21.2868 4.70712 21.6774L6.12134 23.0916C6.51186 23.4821 7.14503 23.4821 7.53555 23.0916L7.77887 22.8483C8.11899 22.5081 8.65055 22.4633 9.06879 22.7008C9.73695 23.0804 10.4531 23.3852 11.2059 23.6039C11.6626 23.7365 11.9993 24.1411 11.9993 24.6166V25C11.9993 25.5523 12.447 26 12.9993 26H14.9993C15.5516 26 15.9993 25.5523 15.9993 25V24.6174C15.9993 24.1418 16.3361 23.7372 16.7929 23.6046C17.5032 23.3985 18.1809 23.1157 18.8164 22.7658C19.233 22.5365 19.7571 22.5845 20.0934 22.9208L20.2642 23.0916C20.6547 23.4821 21.2879 23.4821 21.6784 23.0916L23.0926 21.6774C23.4831 21.2868 23.4831 20.6537 23.0926 20.2632L22.9218 20.0924C22.5855 19.7561 22.5375 19.232 22.7669 18.8154C23.1166 18.1802 23.3992 17.503 23.6053 16.7931C23.7379 16.3364 24.1425 15.9996 24.6181 15.9996H25C25.5523 15.9996 26 15.5519 26 14.9996V12.9996C26 12.4474 25.5523 11.9996 25 11.9996H24.6181C24.1425 11.9996 23.7379 11.6629 23.6053 11.2061C23.3866 10.4529 23.0817 9.73627 22.7019 9.06773C22.4643 8.64949 22.5092 8.11793 22.8493 7.77781L23.0919 7.53523C23.4824 7.14471 23.4824 6.51154 23.0919 6.12102L21.6777 4.7068C21.2872 4.31628 20.654 4.31628 20.2635 4.7068L19.9628 5.00748C19.6304 5.33988 19.1137 5.39096 18.6989 5.16979C18.0976 4.84915 17.4596 4.58815 16.7929 4.39467C16.3361 4.2621 15.9993 3.85752 15.9993 3.38187V3Z"
-                          fill="currentColor" fill-rule="evenodd"></path>
-                  </g>
-                </svg>                
+            <li>
+              <a
+                data-target="#"
+                [routerLink]="['/config']"
+                [ngClass]="
+                  route.startsWith('/config')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="settings"
+                    [size]="27"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
                 Configurações
               </a>
             </li>
+            <li>
+              <a
+                data-target="#"
+                [routerLink]="['/adm']"
+                [ngClass]="
+                  route.startsWith('/adm')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="settings2"
+                    [size]="27"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
+                Administração
+              </a>
+            </li>
           </ul>
-        </li>               
-        <span class="-mx-6 mt-auto">                 
-          <button  id="dropdownTopButton" data-dropdown-toggle="dropdownTop" data-dropdown-placement="top"
-            class="flex w-full items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700" type="button">
-            <span class="inline-block h-8 w-8 overflow-hidden rounded-full bg-gray-100">
-              <svg class="h-full w-full text-gray-300" fill="currentColor" viewBox="0 0 24 24">
+        </li>
+        <span class="-mx-6 mt-auto">
+          <button
+            id="dropdownTopButton"
+            data-dropdown-toggle="dropdownTop"
+            data-dropdown-placement="top"
+            class="flex w-full items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700"
+            type="button"
+          >
+            <span
+              class="inline-block h-8 w-8 overflow-hidden rounded-full bg-gray-100"
+            >
+              <svg
+                class="h-full w-full text-gray-300"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
-                  d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z" />
+                  d="M24 20.993V24H0v-2.996A14.977 14.977 0 0112.004 15c4.904 0 9.26 2.354 11.996 5.993zM16.002 8.999a4 4 0 11-8 0 4 4 0 018 0z"
+                />
               </svg>
             </span>
             <span class="sr-only">Seu perfil</span>
-            <span aria-hidden="true" *ngIf="accountData">{{accountData.name}}</span>
-          </button>        
+            <span aria-hidden="true" *ngIf="accountData">{{
+              accountData.name
+            }}</span>
+          </button>
           <!-- Dropdown menu -->
-          <div id="dropdownTop" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700">
-            <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownTopButton">
+          <div
+            id="dropdownTop"
+            class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
+          >
+            <ul
+              class="py-2 text-sm text-gray-700 dark:text-gray-200"
+              aria-labelledby="dropdownTopButton"
+            >
               <!-- <li>
                 <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Dashboard</a>
               </li>
               <li>
                 <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Settings</a>
-              </li>
-              <li>
-                <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Earnings</a>
               </li> -->
               <li>
-                <a (click)="logout()" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Sair</a>
+                <a
+                  href="#"
+                  class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer"
+                  >Admin</a
+                >
+              </li>
+              <li>
+                <a
+                  (click)="logout()"
+                  class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer"
+                  >Sair</a
+                >
               </li>
             </ul>
           </div>

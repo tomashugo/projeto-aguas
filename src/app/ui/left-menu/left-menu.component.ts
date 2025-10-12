@@ -1,23 +1,23 @@
-import { Component, Input, OnInit } from '@angular/core'
-import { initFlowbite } from 'flowbite'
+import { Component, Input, OnInit } from '@angular/core';
+import { initFlowbite } from 'flowbite';
 
 @Component({
-    selector: 'app-left-menu',
-    templateUrl: './left-menu.component.html',
-    standalone: false
+  selector: 'app-left-menu',
+  templateUrl: './left-menu.component.html',
+  standalone: false,
 })
 export class LeftMenuComponent implements OnInit {
-  @Input() route!: string
-  @Input() accountData!: any
-  @Input() showMenuMap?: boolean
-  @Input() showMenuConfig?: boolean
+  @Input() route!: string;
+  @Input() accountData!: any;
+  @Input() showMenuMap?: boolean;
+  @Input() showMenuConfig?: boolean;
 
   ngOnInit(): void {
-    initFlowbite()
+    initFlowbite();
   }
 
   logout(): void {
-    localStorage.removeItem('accessToken')
-    window.location.reload()
+    localStorage.removeItem('accessToken');
+    window.location.reload();
   }
 }

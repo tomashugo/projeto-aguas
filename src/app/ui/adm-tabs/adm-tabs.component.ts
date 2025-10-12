@@ -1,0 +1,17 @@
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'app-adm-tabs',
+  templateUrl: './adm-tabs.component.html',
+  styleUrl: './adm-tabs.component.css',
+  standalone: false,
+})
+export class AdmTabsComponent {
+  @Input() selecionado: string = 'Minha Conta';
+  options = [
+    { name: 'Minha Conta', route: '/adm', icon: 'user' },
+    { name: 'Contratos', route: '/contracts', icon: 'building' },
+    { name: 'Contatos', route: '/contacts', icon: 'users' },
+    { name: 'Planos', route: '/plans', icon: 'credit-card' },
+  ];
+}

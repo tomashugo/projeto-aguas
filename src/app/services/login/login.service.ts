@@ -31,8 +31,7 @@ export class LoginService {
   }
 
   async getUserData (): Promise<Observable<any>> {
-    const accessToken = await localStorage.getItem('accessToken') as string
-    return this.http.post(`${environment.API_URL}/load-account-by-access-token`, { accessToken }, this.httpOptions)
+    return this.http.get(`${environment.API_URL}/load-account`, this.httpOptions)
       .pipe(catchError(this.errorMgmt))
   }
 
