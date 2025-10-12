@@ -28,4 +28,11 @@ export class ContractService {
       this.httpOptions
     );
   }
+
+  list() {
+    return this.http.get(
+      `${environment.API_URL}/list-contract`,
+      this.httpOptions
+    );
+  }
 }

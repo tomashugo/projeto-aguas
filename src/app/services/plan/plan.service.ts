@@ -28,4 +28,8 @@ export class PlanService {
       this.httpOptions
     );
   }
+
+  list(): Observable<any> {
+    return this.http.get(`${environment.API_URL}/list-plan`, this.httpOptions);
+  }
 }

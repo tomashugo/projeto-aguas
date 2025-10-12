@@ -10,6 +10,8 @@ import { PlanService } from 'src/app/services/plan/plan.service';
   standalone: false,
 })
 export class CreatePlanComponent {
+  history = window.history;
+
   model = { name: '' };
   showToast = false;
   redirect = '';

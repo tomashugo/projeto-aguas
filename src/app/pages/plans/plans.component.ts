@@ -1,5 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { PlanModel } from 'src/app/interfaces/plan-model';
+import { PlanService } from 'src/app/services/plan/plan.service';
+
+export function formatDateBR(isoString: string): string {
+  if (!isoString) return '';
+
+  const date = new Date(isoString);
+
+  // Ajusta para horário local
+  const dia = String(date.getDate()).padStart(2, '0');
+  const mes = String(date.getMonth() + 1).padStart(2, '0');
+  const ano = date.getFullYear();
+
+  const horas = String(date.getHours()).padStart(2, '0');
+  const minutos = String(date.getMinutes()).padStart(2, '0');
+
+  return `${dia}/${mes}/${ano} às ${horas}:${minutos}`;
+}
 
 @Component({
   selector: 'app-plans',
@@ -7,6 +25,20 @@ import { Router } from '@angular/router';
   styleUrl: './plans.component.css',
   standalone: false,
 })
-export class PlansComponent {
-  constructor(public router: Router) {}
+export class PlansComponent implements OnInit {
+  planData: PlanModel[] = [];
+
+  constructor(public router: Router, private planService: PlanService) {}
+
+  ngOnInit(): void {
+    this.planService.list().subscribe({
+      next: (res) => {
+        res.plans.forEach((item: PlanModel) => {
+          item.createdAt = formatDateBR(item.createdAt);
+          item.updatedAt = formatDateBR(item.updatedAt);
+          this.planData.push(item);
+        });
+      },
+    });
+  }
 }

@@ -27,6 +27,7 @@ import {
   Cross,
   Plus,
   Save,
+  CircleChevronLeft,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -130,6 +131,7 @@ import { CreateContractComponent } from './pages/create-contract/create-contract
       Cross,
       Plus,
       Save,
+      CircleChevronLeft,
     }),
     RouterModule.forRoot(
       [

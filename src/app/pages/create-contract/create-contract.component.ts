@@ -22,6 +22,8 @@ export function toISODate(dateStr: string): string {
   standalone: false,
 })
 export class CreateContractComponent {
+  history = window.history;
+
   model = {
     contractor: '',
     cnpj: '',

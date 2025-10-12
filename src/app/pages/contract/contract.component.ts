@@ -1,18 +1,22 @@
-import { Component } from '@angular/core';
-import { ToastMessage } from 'src/app/interfaces/toast-message';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ContractService } from 'src/app/services/contract/contract.service';
 
-export function toISODate(dateStr: string): string {
-  if (!dateStr) return '';
+export function formatDateBR(isoString: string): string {
+  if (!isoString) return '';
 
-  const [year, month, day] = dateStr.split('-').map(Number);
+  const date = new Date(isoString);
 
-  if (!day || !month || !year) {
-    throw new Error(`Data inválida: "${dateStr}"`);
-  }
+  // Ajusta para horário local
+  const dia = String(date.getDate()).padStart(2, '0');
+  const mes = String(date.getMonth() + 1).padStart(2, '0');
+  const ano = date.getFullYear();
 
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.toISOString();
+  const horas = String(date.getHours()).padStart(2, '0');
+  const minutos = String(date.getMinutes()).padStart(2, '0');
+
+  return `${dia}/${mes}/${ano} às ${horas}:${minutos}`;
 }
 
 @Component({
@@ -21,79 +25,25 @@ export function toISODate(dateStr: string): string {
   styleUrl: './contract.component.css',
   standalone: false,
 })
-export class ContractComponent {
-  model = {
-    contractor: '',
-    cnpj: '',
-    cpf: '',
-    alias: '',
-    startValidity: '',
-    endValidity: '',
-    statusText: 'Ativo',
-    planId: '',
-  };
+export class ContractComponent implements OnInit {
+  contractData: ContractModel[] = [];
 
-  showToast = false;
-  redirect = '';
+  constructor(
+    private contractService: ContractService,
+    public router: Router
+  ) {}
 
-  toastMessage!: ToastMessage;
-
-  successMessage: ToastMessage = {
-    title: 'Sucesso',
-    color: 'bg-emerald-500',
-    message: 'Contrato Criado',
-  };
-
-  errorMessage: ToastMessage = {
-    title: 'Erro',
-    color: 'bg-rose-500',
-    message: 'Erro ao criar o contrato',
-  };
-
-  constructor(private contractService: ContractService) {}
-
-  showToastMessage() {
-    this.showToast = true;
-    setTimeout(() => {
-      this.showToast = false;
-    }, 2000);
-  }
-
-  onSubmit(contractForm: any) {
-    const contractor = this.model.contractor;
-    const cnpj = this.model.cnpj;
-    const cpf = this.model.cpf;
-    const alias = this.model.alias;
-    const startValidity = toISODate(this.model.startValidity);
-    const endValidity = toISODate(this.model.endValidity);
-    const statusText = this.model.statusText;
-    const planId = this.model.planId;
-
-    const contractData = {
-      contractor,
-      cnpj,
-      cpf,
-      alias,
-      startValidity,
-      endValidity,
-      statusText,
-      planId,
-    };
-
-    if (contractForm.valid) {
-      this.contractService.create(contractData).subscribe({
-        next: (res) => {
-          this.toastMessage = this.successMessage;
-          this.showToastMessage();
-        },
-        error: (err) => {
-          this.toastMessage = this.errorMessage;
-          this.errorMessage.message = err.error.error;
-          this.showToastMessage();
-        },
-      });
-    } else {
-      alert('Form is invalid');
-    }
+  ngOnInit(): void {
+    this.contractService.list().subscribe({
+      next: (res: any) => {
+        res.contracts.forEach((item: ContractModel) => {
+          item.startValidity = formatDateBR(item.startValidity);
+          item.endValidity = formatDateBR(item.endValidity);
+          item.createdAt = formatDateBR(item.createdAt);
+          item.updatedAt = formatDateBR(item.updatedAt);
+          this.contractData.push(item);
+        });
+      },
+    });
   }
 }
