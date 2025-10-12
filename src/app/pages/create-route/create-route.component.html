@@ -1,11 +1,15 @@
-<div class="px-4 py-10 sm:px-6 lg:px-8">
+<div class="px-4 py-10 sm:px-6 lg:px-8 bg-slate-100 min-h-screen">
   <div>
     <div>
       <nav class="hidden sm:flex" aria-label="Breadcrumb">
         <ol role="list" class="flex items-center space-x-4">
           <li>
             <div class="flex">
-              <a href="#" class="text-sm font-medium text-gray-500 hover:text-gray-700">Roteirizar</a>
+              <a
+                href="#"
+                class="text-sm font-medium text-gray-500 hover:text-gray-700"
+                >Roteirizar</a
+              >
             </div>
           </li>
         </ol>
@@ -13,7 +17,9 @@
     </div>
     <div class="mt-2 md:flex md:items-center md:justify-between">
       <div class="min-w-0 flex-1">
-        <h2 class="text-2xl font-bold leading-7 text-zinc-800 sm:truncate sm:text-3xl sm:tracking-tight">
+        <h2
+          class="text-2xl font-bold leading-7 text-zinc-800 sm:truncate sm:text-3xl sm:tracking-tight"
+        >
           Crie uma nova roteirização
         </h2>
       </div>
@@ -22,97 +28,191 @@
 
   <form [formGroup]="form">
     <div class="space-y-12 mt-8">
-      <div class="grid grid-cols-1 gap-x-8 gap-y-10 border-b border-gray-900/10 pb-12 md:grid-cols-3">
+      <div
+        class="grid grid-cols-1 gap-x-8 gap-y-10 border-b border-gray-900/10 pb-12 md:grid-cols-3"
+      >
         <div>
           <h2 class="text-base font-semibold leading-7 text-gray-900">Base</h2>
-          <p class="mt-1 text-sm leading-6 text-gray-600">Escolha a base que você quer trabalhar e faça os filtros
-            necessários.</p>
+          <p class="mt-1 text-sm leading-6 text-gray-600">
+            Escolha a base que você quer trabalhar e faça os filtros
+            necessários.
+          </p>
         </div>
 
-        <div class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 md:col-span-2">
+        <div
+          class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 md:col-span-2"
+        >
           <div class="sm:col-span-4">
-            <label for="nome_edicao" class="block text-sm font-medium leading-6 text-gray-900">Nome</label>
+            <label
+              for="nome_edicao"
+              class="block text-sm font-medium leading-6 text-gray-900"
+              >Nome</label
+            >
             <div class="mt-2">
               <div
-                class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md">
-                <input type="text" name="nome_edicao" id="nome_edicao" formControlName="nome_edicao"
+                class="flex rounded-md shadow-sm ring-1 ring-inset ring-gray-300 focus-within:ring-2 focus-within:ring-inset focus-within:ring-indigo-600 sm:max-w-md"
+              >
+                <input
+                  type="text"
+                  name="nome_edicao"
+                  id="nome_edicao"
+                  formControlName="nome_edicao"
                   class="pl-3 block flex-1 border-0 bg-transparent py-1.5 text-gray-900 placeholder:text-gray-400 focus:ring-0 sm:text-sm sm:leading-6"
-                  placeholder="Nome">
+                  placeholder="Nome"
+                />
               </div>
-              <p class="mt-3 text-sm leading-6 text-gray-600">Crie um nome único para identificar esta edição.</p>
-              <p *ngIf="showErrorMessages && form.controls['nome_edicao'].errors !== null && form.controls['nome_edicao'].errors['required']"
-                class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p>
+              <p class="mt-3 text-sm leading-6 text-gray-600">
+                Crie um nome único para identificar esta edição.
+              </p>
+              <p
+                *ngIf="
+                  showErrorMessages &&
+                  form.controls['nome_edicao'].errors !== null &&
+                  form.controls['nome_edicao'].errors['required']
+                "
+                class="mt-3 text-sm leading-6 text-rose-600"
+              >
+                Campo obrigatório.
+              </p>
             </div>
           </div>
 
           <div class="sm:col-span-4">
-            <label for="base" class="block text-sm font-medium leading-6 text-gray-900">Base</label>
+            <label
+              for="base"
+              class="block text-sm font-medium leading-6 text-gray-900"
+              >Base</label
+            >
             <div class="mt-2">
-              <select id="base" (change)="changeSelect($event)" formControlName="base" name="base"
+              <select
+                id="base"
+                (change)="changeSelect($event)"
+                formControlName="base"
+                name="base"
                 autocomplete="base-name"
-                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6">
+                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
+              >
                 <option value="none">Escolha uma base</option>
-                <option *ngFor="let up of validUploads" [value]="up.id">{{up.originalname}}</option>
+                <option *ngFor="let up of validUploads" [value]="up.id">
+                  {{ up.originalname }}
+                </option>
               </select>
-              <p *ngIf="qtClients" class="mt-3 text-sm leading-6 text-gray-600">{{qtClients}} clientes selecionados</p>
-              <p *ngIf="showErrorMessages && form.controls['base'].errors !== null && form.controls['base'].errors['required']"
-                class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p>
+              <p *ngIf="qtClients" class="mt-3 text-sm leading-6 text-gray-600">
+                {{ qtClients }} clientes selecionados
+              </p>
+              <p
+                *ngIf="
+                  showErrorMessages &&
+                  form.controls['base'].errors !== null &&
+                  form.controls['base'].errors['required']
+                "
+                class="mt-3 text-sm leading-6 text-rose-600"
+              >
+                Campo obrigatório.
+              </p>
             </div>
           </div>
 
           <div class="sm:col-span-8 border-b pb-8 border-gray-900/10">
             <fieldset>
               <div class="flex h-6 items-center gap-x-2">
-                <input id="fonte_coordenada" name="fonte_coordenada" type="checkbox" formControlName="fonte_coordenada"
+                <input
+                  id="fonte_coordenada"
+                  name="fonte_coordenada"
+                  type="checkbox"
+                  formControlName="fonte_coordenada"
                   (change)="changeGroup($event)"
-                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
-                <label for="fonte_coordenada" class="text-sm font-semibold leading-6 text-gray-900">Fonte de
-                  coordenada</label>
+                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                />
+                <label
+                  for="fonte_coordenada"
+                  class="text-sm font-semibold leading-6 text-gray-900"
+                  >Fonte de coordenada</label
+                >
               </div>
               <div class="mt-6 space-y-6">
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="analytics" name="analytics" formControlName="analytics" type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="analytics"
+                      name="analytics"
+                      formControlName="analytics"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="analytics" class="font-normal text-gray-900">Analytics</label>
+                    <label for="analytics" class="font-normal text-gray-900"
+                      >Analytics</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="gss" name="gss" formControlName="gss" type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="gss"
+                      name="gss"
+                      formControlName="gss"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="gss" class="font-normal text-gray-900">GSS</label>
+                    <label for="gss" class="font-normal text-gray-900"
+                      >GSS</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="leitura" name="leitura" formControlName="leitura" type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="leitura"
+                      name="leitura"
+                      formControlName="leitura"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="leitura" class="font-normal text-gray-900">Leitura</label>
+                    <label for="leitura" class="font-normal text-gray-900"
+                      >Leitura</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="reambulacao_adrcv" name="reambulacao_adrcv" formControlName="reambulacao_adrcv"
-                      type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="reambulacao_adrcv"
+                      name="reambulacao_adrcv"
+                      formControlName="reambulacao_adrcv"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="reambulacao_adrcv" class="font-normal text-gray-900">Reambulação ADRCV</label>
+                    <label
+                      for="reambulacao_adrcv"
+                      class="font-normal text-gray-900"
+                      >Reambulação ADRCV</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="reambulacao_vcg" name="reambulacao_vcg" formControlName="reambulacao_vcg" type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="reambulacao_vcg"
+                      name="reambulacao_vcg"
+                      formControlName="reambulacao_vcg"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="reambulacao_vcg" class="font-normal text-gray-900">Reambulação VCG</label>
+                    <label
+                      for="reambulacao_vcg"
+                      class="font-normal text-gray-900"
+                      >Reambulação VCG</label
+                    >
                   </div>
                 </div>
               </div>
@@ -122,28 +222,51 @@
           <div class="sm:col-span-8 border-b pb-8 border-gray-900/10">
             <fieldset>
               <div class="flex h-6 items-center gap-x-2">
-                <input id="tipo_ligacao" name="tipo_ligacao" type="checkbox" formControlName="tipo_ligacao"
+                <input
+                  id="tipo_ligacao"
+                  name="tipo_ligacao"
+                  type="checkbox"
+                  formControlName="tipo_ligacao"
                   (change)="changeGroup($event)"
-                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
-                <label for="tipo_ligacao" class="text-sm font-semibold leading-6 text-gray-900">Tipo de ligação</label>
+                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                />
+                <label
+                  for="tipo_ligacao"
+                  class="text-sm font-semibold leading-6 text-gray-900"
+                  >Tipo de ligação</label
+                >
               </div>
               <div class="mt-6 space-y-6">
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="hidrometrado" name="hidrometrado" formControlName="hidrometrado" type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="hidrometrado"
+                      name="hidrometrado"
+                      formControlName="hidrometrado"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="hidrometrado" class="font-normal text-gray-900">Hidrometrado</label>
+                    <label for="hidrometrado" class="font-normal text-gray-900"
+                      >Hidrometrado</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="consumo_fixo" name="consumo_fixo" formControlName="consumo_fixo" type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="consumo_fixo"
+                      name="consumo_fixo"
+                      formControlName="consumo_fixo"
+                      type="checkbox"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="consumo_fixo" class="font-normal text-gray-900">Consumo Fixo</label>
+                    <label for="consumo_fixo" class="font-normal text-gray-900"
+                      >Consumo Fixo</label
+                    >
                   </div>
                 </div>
               </div>
@@ -153,28 +276,51 @@
           <div class="sm:col-span-8 border-b pb-8 border-gray-900/10">
             <fieldset>
               <div class="flex h-6 items-center gap-x-2">
-                <input id="situacao" name="situacao" type="checkbox" formControlName="situacao"
+                <input
+                  id="situacao"
+                  name="situacao"
+                  type="checkbox"
+                  formControlName="situacao"
                   (change)="changeGroup($event)"
-                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
-                <label for="situacao" class="text-sm font-semibold leading-6 text-gray-900">Situação</label>
+                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                />
+                <label
+                  for="situacao"
+                  class="text-sm font-semibold leading-6 text-gray-900"
+                  >Situação</label
+                >
               </div>
               <div class="mt-6 space-y-6">
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="ativa" name="ativa" type="checkbox" formControlName="ativa"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="ativa"
+                      name="ativa"
+                      type="checkbox"
+                      formControlName="ativa"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="ativa" class="font-normal text-gray-900">Ativa</label>
+                    <label for="ativa" class="font-normal text-gray-900"
+                      >Ativa</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="cortada" name="cortada" type="checkbox" formControlName="cortada"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="cortada"
+                      name="cortada"
+                      type="checkbox"
+                      formControlName="cortada"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="cortada" class="font-normal text-gray-900">Cortada</label>
+                    <label for="cortada" class="font-normal text-gray-900"
+                      >Cortada</label
+                    >
                   </div>
                 </div>
               </div>
@@ -184,37 +330,67 @@
           <div class="sm:col-span-8">
             <fieldset>
               <div class="flex h-6 items-center gap-x-2">
-                <input id="ultimo_status" name="ultimo_status" type="checkbox" formControlName="ultimo_status"
+                <input
+                  id="ultimo_status"
+                  name="ultimo_status"
+                  type="checkbox"
+                  formControlName="ultimo_status"
                   (change)="changeGroup($event)"
-                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
-                <label for="ultimo_status" class="text-sm font-semibold leading-6 text-gray-900">Último status</label>
+                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                />
+                <label
+                  for="ultimo_status"
+                  class="text-sm font-semibold leading-6 text-gray-900"
+                  >Último status</label
+                >
               </div>
               <div class="mt-6 space-y-6">
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="pendente" name="pendente" type="checkbox" formControlName="pendente"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="pendente"
+                      name="pendente"
+                      type="checkbox"
+                      formControlName="pendente"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="pendente" class="font-normal text-gray-900">Pendente</label>
+                    <label for="pendente" class="font-normal text-gray-900"
+                      >Pendente</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="retorno" name="retorno" type="checkbox" formControlName="retorno"
-                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="retorno"
+                      name="retorno"
+                      type="checkbox"
+                      formControlName="retorno"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="retorno" class="font-normal text-gray-900">Retorno</label>
+                    <label for="retorno" class="font-normal text-gray-900"
+                      >Retorno</label
+                    >
                   </div>
                 </div>
                 <div class="relative flex gap-x-3">
                   <div class="flex h-6 items-center">
-                    <input id="nao_enviado" name="nao_enviado" type="checkbox" formControlName="nao_enviado"
-                      class=" h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600">
+                    <input
+                      id="nao_enviado"
+                      name="nao_enviado"
+                      type="checkbox"
+                      formControlName="nao_enviado"
+                      class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
+                    />
                   </div>
                   <div class="text-sm leading-6">
-                    <label for="nao_enviado" class="font-normal text-gray-900">Não enviado</label>
+                    <label for="nao_enviado" class="font-normal text-gray-900"
+                      >Não enviado</label
+                    >
                   </div>
                 </div>
               </div>
@@ -223,100 +399,217 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-x-8 gap-y-10 border-b border-gray-900/10 pb-12 md:grid-cols-3">
+      <div
+        class="grid grid-cols-1 gap-x-8 gap-y-10 border-b border-gray-900/10 pb-12 md:grid-cols-3"
+      >
         <div>
-          <h2 class="text-base font-semibold leading-7 text-gray-900">Dados das Equipes</h2>
-          <p class="mt-1 text-sm leading-6 text-gray-600">Defina a força de trabalho que irá trabalhar nos dados
-            filtrados.</p>
+          <h2 class="text-base font-semibold leading-7 text-gray-900">
+            Dados das Equipes
+          </h2>
+          <p class="mt-1 text-sm leading-6 text-gray-600">
+            Defina a força de trabalho que irá trabalhar nos dados filtrados.
+          </p>
         </div>
 
-        <div class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 md:col-span-2">
+        <div
+          class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6 md:col-span-2"
+        >
           <div class="sm:col-span-2">
-            <label for="qt_coletores" class="block text-sm font-medium leading-6 text-gray-900">Quantidade de
-              Coletores</label>
+            <label
+              for="qt_coletores"
+              class="block text-sm font-medium leading-6 text-gray-900"
+              >Quantidade de Coletores</label
+            >
             <div class="mt-2">
-              <input type="text" name="qt_coletores" id="qt_coletores" formControlName="qt_coletores"
+              <input
+                type="text"
+                name="qt_coletores"
+                id="qt_coletores"
+                formControlName="qt_coletores"
                 autocomplete="given-name"
-                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+              />
             </div>
-            <p *ngIf="showErrorMessages && form.controls['qt_coletores'].errors !== null && form.controls['qt_coletores'].errors['required']"
-              class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p>
-            <p *ngIf="showErrorMessages && form.controls['qt_coletores'].errors !== null && form.controls['qt_coletores'].errors['min']"
-              class="mt-3 text-sm leading-6 text-rose-600">Valor mínimo:
-              {{form.controls['qt_coletores'].errors['min'].min}}.</p>
-            <p *ngIf="showErrorMessages && form.controls['qt_coletores'].errors !== null && form.controls['qt_coletores'].errors['pattern']"
-              class="mt-3 text-sm leading-6 text-rose-600">Somente números são aceitos.</p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['qt_coletores'].errors !== null &&
+                form.controls['qt_coletores'].errors['required']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Campo obrigatório.
+            </p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['qt_coletores'].errors !== null &&
+                form.controls['qt_coletores'].errors['min']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Valor mínimo:
+              {{ form.controls["qt_coletores"].errors["min"].min }}.
+            </p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['qt_coletores'].errors !== null &&
+                form.controls['qt_coletores'].errors['pattern']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Somente números são aceitos.
+            </p>
           </div>
 
           <div class="sm:col-span-2">
-            <label for="qt_notas" class="block text-sm font-medium leading-6 text-gray-900">Quantidade de notas por
-              coletor</label>
+            <label
+              for="qt_notas"
+              class="block text-sm font-medium leading-6 text-gray-900"
+              >Quantidade de notas por coletor</label
+            >
             <div class="mt-2">
-              <input type="text" name="qt_notas" id="qt_notas" formControlName="qt_notas" autocomplete="family-name"
-                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6">
+              <input
+                type="text"
+                name="qt_notas"
+                id="qt_notas"
+                formControlName="qt_notas"
+                autocomplete="family-name"
+                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+              />
             </div>
-            <p *ngIf="showErrorMessages && form.controls['qt_notas'].errors !== null && form.controls['qt_notas'].errors['required']"
-              class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p>
-            <p *ngIf="showErrorMessages && form.controls['qt_notas'].errors !== null && form.controls['qt_notas'].errors['min']"
-              class="mt-3 text-sm leading-6 text-rose-600">Valor mínimo:
-              {{form.controls['qt_notas'].errors['min'].min}}.</p>
-            <p *ngIf="showErrorMessages && form.controls['qt_notas'].errors !== null && form.controls['qt_notas'].errors['pattern']"
-              class="mt-3 text-sm leading-6 text-rose-600">Somente números são aceitos.</p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['qt_notas'].errors !== null &&
+                form.controls['qt_notas'].errors['required']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Campo obrigatório.
+            </p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['qt_notas'].errors !== null &&
+                form.controls['qt_notas'].errors['min']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Valor mínimo: {{ form.controls["qt_notas"].errors["min"].min }}.
+            </p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['qt_notas'].errors !== null &&
+                form.controls['qt_notas'].errors['pattern']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Somente números são aceitos.
+            </p>
           </div>
 
           <div class="col-span-full">
-            <label for="dados_coletores" class="block text-sm font-medium leading-6 text-gray-900">Dados de
-              coletores</label>
+            <label
+              for="dados_coletores"
+              class="block text-sm font-medium leading-6 text-gray-900"
+              >Dados de coletores</label
+            >
             <div class="mt-2">
-              <textarea id="dados_coletores" name="dados_coletores" formControlName="dados_coletores" rows="20"
-                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"></textarea>
+              <textarea
+                id="dados_coletores"
+                name="dados_coletores"
+                formControlName="dados_coletores"
+                rows="20"
+                class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
+              ></textarea>
             </div>
-            <p class="mt-3 text-sm leading-6 text-gray-600">Cole aqui os coletores no formato NOME DO LIDER,NOME DO
-              COLETOR.</p>
-            <p *ngIf="showErrorMessages && form.errors?.['collectorValidatorError'].errors !== null && form.errors?.['collectorValidatorError']"
-              class="mt-3 text-sm leading-6 text-rose-600">
-              Quantidade de Coletores {{form.errors?.['collectorValidatorError'].qt_coletores}} porém 
-              {{form.errors?.['collectorValidatorError'].qt_dados_coletores}} informados no campo 'Dados de coletores'
+            <p class="mt-3 text-sm leading-6 text-gray-600">
+              Cole aqui os coletores no formato NOME DO LIDER,NOME DO COLETOR.
             </p>
-            <p *ngIf="showErrorMessages && form.controls['dados_coletores'].errors !== null && form.controls['dados_coletores'].errors['required']"
-              class="mt-3 text-sm leading-6 text-rose-600">Campo obrigatório.</p>
+            <p
+              *ngIf="showErrorMessages && form.errors?.['collectorValidatorError'].errors !== null && form.errors?.['collectorValidatorError']"
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Quantidade de Coletores
+              {{form.errors?.['collectorValidatorError'].qt_coletores}} porém
+              {{form.errors?.['collectorValidatorError'].qt_dados_coletores}}
+              informados no campo 'Dados de coletores'
+            </p>
+            <p
+              *ngIf="
+                showErrorMessages &&
+                form.controls['dados_coletores'].errors !== null &&
+                form.controls['dados_coletores'].errors['required']
+              "
+              class="mt-3 text-sm leading-6 text-rose-600"
+            >
+              Campo obrigatório.
+            </p>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-x-8 gap-y-10 border-b border-gray-900/10 pb-12 md:grid-cols-3">
+      <div
+        class="grid grid-cols-1 gap-x-8 gap-y-10 border-b border-gray-900/10 pb-12 md:grid-cols-3"
+      >
         <div>
-          <h2 class="text-base font-semibold leading-7 text-gray-900">Camadas</h2>
-          <p class="mt-1 text-sm leading-6 text-gray-600">Adicione ou retire clientes do seu filtro de acordo com as
-            camadas disponíveis.</p>
+          <h2 class="text-base font-semibold leading-7 text-gray-900">
+            Camadas
+          </h2>
+          <p class="mt-1 text-sm leading-6 text-gray-600">
+            Adicione ou retire clientes do seu filtro de acordo com as camadas
+            disponíveis.
+          </p>
         </div>
 
         <div class="max-w-2xl space-y-10 md:col-span-2">
           <fieldset>
-            <legend class="text-sm font-semibold leading-6 text-gray-900">Comunidades</legend>
+            <legend class="text-sm font-semibold leading-6 text-gray-900">
+              Comunidades
+            </legend>
             <div class="mt-6 space-y-6">
               <div class="relative flex gap-x-3">
                 <div class="flex h-6 items-center">
-                  <toggle-button [defaultValue]="includeComunidades" (value)="changeIncludeComunidades($event)" />
+                  <toggle-button
+                    [defaultValue]="includeComunidades"
+                    (value)="changeIncludeComunidades($event)"
+                  />
                 </div>
                 <div class="text-sm leading-6">
-                  <label for="comments" class="font-medium text-gray-900">Comunidades</label>
-                  <p class="text-gray-500">Marque para incluir e desmarque para excluir clientes que estão dentro das
-                    áreas de comunidades.</p>
+                  <label for="comments" class="font-medium text-gray-900"
+                    >Comunidades</label
+                  >
+                  <p class="text-gray-500">
+                    Marque para incluir e desmarque para excluir clientes que
+                    estão dentro das áreas de comunidades.
+                  </p>
                 </div>
               </div>
             </div>
           </fieldset>
           <fieldset>
-            <legend class="text-sm font-semibold leading-6 text-gray-900">Rede de abastecimento de água</legend>
+            <legend class="text-sm font-semibold leading-6 text-gray-900">
+              Rede de abastecimento de água
+            </legend>
             <div class="mt-6 space-y-6">
               <div class="relative flex gap-x-3">
                 <div class="flex h-6 items-center">
-                  <toggle-button [defaultValue]="includeOnlyRede" (value)="changeIncludeOnlyRede($event)" />
+                  <toggle-button
+                    [defaultValue]="includeOnlyRede"
+                    (value)="changeIncludeOnlyRede($event)"
+                  />
                 </div>
                 <div class="text-sm leading-6">
-                  <label for="comments" class="font-medium text-gray-900">Rede de água</label>
-                  <p class="text-gray-500">Marque para incluir somente clientes próximos a rede de água.</p>
+                  <label for="comments" class="font-medium text-gray-900"
+                    >Rede de água</label
+                  >
+                  <p class="text-gray-500">
+                    Marque para incluir somente clientes próximos a rede de
+                    água.
+                  </p>
                 </div>
               </div>
             </div>
@@ -326,35 +619,65 @@
     </div>
 
     <div class="mt-6 flex items-center justify-end gap-x-6">
-      <button type="submit" (click)="checkValidation()"
-        class="rounded-md inline-flex items-center bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-        <svg class="h-5 w-5 mr-1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <button
+        type="submit"
+        (click)="checkValidation()"
+        class="rounded-md inline-flex items-center bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+      >
+        <svg
+          class="h-5 w-5 mr-1.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-          <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+          <g
+            id="SVGRepo_tracerCarrier"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></g>
           <g id="SVGRepo_iconCarrier">
             <path
               d="M8 20H6C4.89543 20 4 19.1046 4 18V6C4 4.89543 4.89543 4 6 4H9M8 20V14C8 13.4477 8.44772 13 9 13H15C15.5523 13 16 13.4477 16 14V20M8 20H16M16 20H18C19.1046 20 20 19.1046 20 18V8.82843C20 8.29799 19.7893 7.78929 19.4142 7.41421L16.5858 4.58579C16.2107 4.21071 15.702 4 15.1716 4H15M15 4V7C15 7.55228 14.5523 8 14 8H10C9.44772 8 9 7.55228 9 7V4M15 4H9"
-              stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              stroke="#ffffff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
           </g>
         </svg>
         Salvar
       </button>
     </div>
   </form>
-  <div *ngIf="showToast"
-    class="pointer-events drop-shadow-lg fixed inset-x-0 top-3 sm:flex sm:justify-center sm:px-6 sm:pb-5 lg:px-8">
-    <div [class]="toastMessage.color"
-      class="pointer-events-auto flex items-center justify-between gap-x-6 px-6 py-2.5 sm:rounded-xl sm:py-3 sm:pl-4 sm:pr-3.5">
+  <div
+    *ngIf="showToast"
+    class="pointer-events drop-shadow-lg fixed inset-x-0 top-3 sm:flex sm:justify-center sm:px-6 sm:pb-5 lg:px-8"
+  >
+    <div
+      [class]="toastMessage.color"
+      class="pointer-events-auto flex items-center justify-between gap-x-6 px-6 py-2.5 sm:rounded-xl sm:py-3 sm:pl-4 sm:pr-3.5"
+    >
       <p class="text-sm leading-6 text-white font-semibold">
-        <strong class="font-bold">{{toastMessage.title}}</strong>
-        {{toastMessage.message}}
+        <strong class="font-bold">{{ toastMessage.title }}</strong>
+        {{ toastMessage.message }}
         <span aria-hidden="true"></span>
       </p>
-      <button type="button" (click)="closeToast()" class="-m-1.5 flex-none p-1.5">
+      <button
+        type="button"
+        (click)="closeToast()"
+        class="-m-1.5 flex-none p-1.5"
+      >
         <span class="sr-only">Dismiss</span>
-        <svg class="h-5 w-5 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg
+          class="h-5 w-5 text-white"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path
-            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+            d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"
+          />
         </svg>
       </button>
     </div>

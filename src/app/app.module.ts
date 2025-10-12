@@ -3,7 +3,7 @@ import {
   withInterceptorsFromDi,
 } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -24,6 +24,9 @@ import {
   User,
   CreditCard,
   Building,
+  Cross,
+  Plus,
+  Save,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -58,6 +61,9 @@ import { ContractComponent } from './pages/contract/contract.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PlansComponent } from './pages/plans/plans.component';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
+import { CreatePlanComponent } from './pages/create-plan/create-plan.component';
+import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
+import { CreateContractComponent } from './pages/create-contract/create-contract.component';
 
 @NgModule({
   declarations: [
@@ -94,9 +100,14 @@ import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
     ContactComponent,
     PlansComponent,
     AdmHeaderComponent,
+    CreatePlanComponent,
+    ToastMessageComponent,
+    ContractComponent,
+    CreateContractComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
+    FormsModule,
     ReactiveFormsModule,
     GoogleMapsModule,
     BrowserModule,
@@ -116,12 +127,14 @@ import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
       User,
       CreditCard,
       Building,
+      Cross,
+      Plus,
+      Save,
     }),
     RouterModule.forRoot(
       [
-        { path: '', pathMatch: 'full', redirectTo: 'base' },
+        { path: '', pathMatch: 'full', redirectTo: 'home' },
         { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
-        // { path: 'home', component: HomeComponent },
         { path: 'home', component: HomeComponent },
         { path: 'map', component: MapComponent },
         { path: 'new-map', component: NewMapComponent },
@@ -137,8 +150,10 @@ import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
         { path: 'config', component: ConfigComponent },
         { path: 'adm', component: AdmComponent },
         { path: 'contracts', component: ContractComponent },
+        { path: 'contracts/create', component: CreateContractComponent },
         { path: 'contacts', component: ContactComponent },
         { path: 'plans', component: PlansComponent },
+        { path: 'plans/create', component: CreatePlanComponent },
       ],
       {
         scrollPositionRestoration: 'enabled',

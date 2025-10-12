@@ -1,0 +1,194 @@
+<div class="bg-slate-100 min-h-screen">
+  <adm-header>
+    <app-adm-tabs selecionado="Contratos"></app-adm-tabs>
+  </adm-header>
+  <div class="divide-y divide-gray-900/10 dark:divide-white/10 px-8">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 py-10 md:grid-cols-3">
+      <div class="px-4 sm:px-0">
+        <h2 class="text-base/7 font-semibold text-gray-900 dark:text-white">
+          Informações do contratante
+        </h2>
+        <p class="mt-1 text-sm/6 text-gray-600 dark:text-gray-400">
+          Preencha as informações do contratante.
+        </p>
+      </div>
+
+      <form
+        #contractForm="ngForm"
+        (ngSubmit)="onSubmit(contractForm)"
+        class="bg-white shadow-sm outline outline-1 outline-gray-900/5 sm:rounded-xl md:col-span-2 dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+      >
+        <div class="px-4 py-6 sm:p-8">
+          <div
+            class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6"
+          >
+            <div class="col-span-full">
+              <label
+                for="contractor-name"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Nome do Contratante</label
+              >
+              <div class="mt-2">
+                <input
+                  id="contractor-name"
+                  type="text"
+                  name="contractor-name"
+                  autocomplete="contractor-name"
+                  [(ngModel)]="model.contractor"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 sm:col-start-1">
+              <label
+                for="cnpj"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >CNPJ</label
+              >
+              <div class="mt-2">
+                <input
+                  id="cnpj"
+                  type="text"
+                  name="cnpj"
+                  autocomplete="cnpj"
+                  [(ngModel)]="model.cnpj"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="cpf"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >CPF</label
+              >
+              <div class="mt-2">
+                <input
+                  id="cpf"
+                  type="text"
+                  name="cpf"
+                  autocomplete="cpf"
+                  [(ngModel)]="model.cpf"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="alias"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Alias</label
+              >
+              <div class="mt-2">
+                <input
+                  id="alias"
+                  type="text"
+                  name="alias"
+                  autocomplete="alias"
+                  [(ngModel)]="model.alias"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+            <div class="sm:col-span-2 sm:col-start-1">
+              <label
+                for="valid-from"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Válido desde</label
+              >
+              <div class="mt-2">
+                <input
+                  id="valid-from"
+                  type="date"
+                  name="validFrom"
+                  [(ngModel)]="model.startValidity"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="valid-to"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Válido Até</label
+              >
+              <div class="mt-2">
+                <input
+                  id="valid-to"
+                  type="date"
+                  name="validTo"
+                  [(ngModel)]="model.endValidity"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="col-span-4">
+              <label
+                for="contract-status"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Status</label
+              >
+              <div class="mt-2">
+                <select
+                  id="contract-status"
+                  name="contractStatus"
+                  autocomplete="contract-status"
+                  [(ngModel)]="model.statusText"
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                >
+                  <option value="Ativo">Ativo</option>
+                  <option value="Pausado">Pausado</option>
+                  <option value="Cancelado">Cancelado</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-span-3">
+              <label
+                for="plan-id"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Plano</label
+              >
+              <div class="mt-2">
+                <input
+                  id="plan-id"
+                  type="text"
+                  name="plan-id"
+                  autocomplete="plan-id"
+                  [(ngModel)]="model.planId"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8 dark:border-white/10"
+        >
+          <button
+            type="submit"
+            class="rounded-md items-center inline-flex gap-1 bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500"
+          >
+            <i-lucide
+              name="save"
+              [size]="16"
+              color="#CDDBFE"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <toast-message
+    [showToast]="showToast"
+    [toastMessage]="toastMessage"
+    [redirect]="redirect"
+  ></toast-message>
+</div>

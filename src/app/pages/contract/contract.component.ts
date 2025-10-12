@@ -1,4 +1,19 @@
 import { Component } from '@angular/core';
+import { ToastMessage } from 'src/app/interfaces/toast-message';
+import { ContractService } from 'src/app/services/contract/contract.service';
+
+export function toISODate(dateStr: string): string {
+  if (!dateStr) return '';
+
+  const [year, month, day] = dateStr.split('-').map(Number);
+
+  if (!day || !month || !year) {
+    throw new Error(`Data inválida: "${dateStr}"`);
+  }
+
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.toISOString();
+}
 
 @Component({
   selector: 'app-contract',
@@ -6,4 +21,79 @@ import { Component } from '@angular/core';
   styleUrl: './contract.component.css',
   standalone: false,
 })
-export class ContractComponent {}
+export class ContractComponent {
+  model = {
+    contractor: '',
+    cnpj: '',
+    cpf: '',
+    alias: '',
+    startValidity: '',
+    endValidity: '',
+    statusText: 'Ativo',
+    planId: '',
+  };
+
+  showToast = false;
+  redirect = '';
+
+  toastMessage!: ToastMessage;
+
+  successMessage: ToastMessage = {
+    title: 'Sucesso',
+    color: 'bg-emerald-500',
+    message: 'Contrato Criado',
+  };
+
+  errorMessage: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Erro ao criar o contrato',
+  };
+
+  constructor(private contractService: ContractService) {}
+
+  showToastMessage() {
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+    }, 2000);
+  }
+
+  onSubmit(contractForm: any) {
+    const contractor = this.model.contractor;
+    const cnpj = this.model.cnpj;
+    const cpf = this.model.cpf;
+    const alias = this.model.alias;
+    const startValidity = toISODate(this.model.startValidity);
+    const endValidity = toISODate(this.model.endValidity);
+    const statusText = this.model.statusText;
+    const planId = this.model.planId;
+
+    const contractData = {
+      contractor,
+      cnpj,
+      cpf,
+      alias,
+      startValidity,
+      endValidity,
+      statusText,
+      planId,
+    };
+
+    if (contractForm.valid) {
+      this.contractService.create(contractData).subscribe({
+        next: (res) => {
+          this.toastMessage = this.successMessage;
+          this.showToastMessage();
+        },
+        error: (err) => {
+          this.toastMessage = this.errorMessage;
+          this.errorMessage.message = err.error.error;
+          this.showToastMessage();
+        },
+      });
+    } else {
+      alert('Form is invalid');
+    }
+  }
+}
