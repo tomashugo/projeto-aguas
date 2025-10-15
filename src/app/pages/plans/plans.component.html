@@ -85,11 +85,13 @@
                   <td
                     class="whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6"
                   >
-                    <a
-                      href="#"
+                    <button
+                      type="button"
+                      (click)="editPlan(item.id)"
                       class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                      >Edit<span class="sr-only"> {{ item.name }}</span></a
                     >
+                      Edit<span class="sr-only"> {{ item.name }}</span>
+                    </button>
                   </td>
                 </tr>
                 }

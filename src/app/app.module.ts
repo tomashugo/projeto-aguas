@@ -28,6 +28,7 @@ import {
   Plus,
   Save,
   CircleChevronLeft,
+  Handshake,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -68,6 +69,10 @@ import { CreateContractComponent } from './pages/create-contract/create-contract
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
 import { EditContractComponent } from './pages/edit-contract/edit-contract.component';
 import { EditContactComponent } from './pages/edit-contact/edit-contact.component';
+import { EditPlanComponent } from './pages/edit-plan/edit-plan.component';
+import { BusinessPartnerComponent } from './pages/business-partner/business-partner.component';
+import { CreateBusinessPartnerComponent } from './pages/create-business-partner/create-business-partner.component';
+import { EditBusinessPartnerComponent } from './pages/edit-business-partner/edit-business-partner.component';
 
 @NgModule({
   declarations: [
@@ -111,6 +116,10 @@ import { EditContactComponent } from './pages/edit-contact/edit-contact.componen
     CreateContactComponent,
     EditContractComponent,
     EditContactComponent,
+    EditPlanComponent,
+    BusinessPartnerComponent,
+    CreateBusinessPartnerComponent,
+    EditBusinessPartnerComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -138,6 +147,7 @@ import { EditContactComponent } from './pages/edit-contact/edit-contact.componen
       Plus,
       Save,
       CircleChevronLeft,
+      Handshake,
     }),
     RouterModule.forRoot(
       [
@@ -164,6 +174,16 @@ import { EditContactComponent } from './pages/edit-contact/edit-contact.componen
         { path: 'contacts/edit/:id', component: EditContactComponent },
         { path: 'plans', component: PlansComponent },
         { path: 'plans/create', component: CreatePlanComponent },
+        { path: 'plans/edit/:id', component: EditPlanComponent },
+        { path: 'business-partners', component: BusinessPartnerComponent },
+        {
+          path: 'business-partners/create',
+          component: CreateBusinessPartnerComponent,
+        },
+        {
+          path: 'business-partners/edit/:id',
+          component: EditBusinessPartnerComponent,
+        },
         { path: 'contacts/create', component: CreateContactComponent },
         { path: 'contacts', component: ContactComponent },
       ],

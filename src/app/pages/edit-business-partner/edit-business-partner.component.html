@@ -1,0 +1,231 @@
+<div class="bg-slate-100 min-h-screen">
+  <adm-header>
+    <app-adm-tabs selecionado="Parceiro de Negócio"></app-adm-tabs>
+  </adm-header>
+  <div class="divide-y divide-gray-900/10 dark:divide-white/10 px-8">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 py-10 md:grid-cols-3">
+      <div class="px-4 sm:px-0">
+        <h2 class="text-base/7 font-semibold text-gray-900 dark:text-white">
+          Editar informações do parceiro de negócio
+        </h2>
+        <p class="mt-1 text-sm/6 text-gray-600 dark:text-gray-400">
+          Edite as informações deste parceiro de negócio.
+        </p>
+      </div>
+
+      <form
+        #businessPartnerForm="ngForm"
+        (ngSubmit)="onSubmit(businessPartnerForm)"
+        class="bg-white shadow-sm outline outline-1 outline-gray-900/5 sm:rounded-xl md:col-span-2 dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+      >
+        <div class="px-4 py-6 sm:p-8">
+          <div
+            class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6"
+          >
+            <div class="col-span-full">
+              <label
+                for="name"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Nome Completo</label
+              >
+              <div class="mt-2">
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  autocomplete="name"
+                  [(ngModel)]="model.name"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 sm:col-start-1">
+              <label
+                for="cpf"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >CPF</label
+              >
+              <div class="mt-2">
+                <input
+                  id="cpf"
+                  type="text"
+                  name="cpf"
+                  autocomplete="cpf"
+                  [(ngModel)]="model.cpf"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="cnpj"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >CNPJ</label
+              >
+              <div class="mt-2">
+                <input
+                  id="cnpj"
+                  type="text"
+                  name="cnpj"
+                  autocomplete="cnpj"
+                  [(ngModel)]="model.cnpj"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="birthDate"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Data de Nascimento</label
+              >
+              <div class="mt-2">
+                <input
+                  id="birthDate"
+                  type="date"
+                  name="birthDate"
+                  [(ngModel)]="model.birthDate"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="col-span-full">
+              <label
+                for="address"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Endereço</label
+              >
+              <div class="mt-2">
+                <input
+                  id="address"
+                  type="text"
+                  name="address"
+                  autocomplete="address"
+                  [(ngModel)]="model.address"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 sm:col-start-1">
+              <label
+                for="cep"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >CEP</label
+              >
+              <div class="mt-2">
+                <input
+                  id="cep"
+                  type="text"
+                  name="cep"
+                  autocomplete="postal-code"
+                  [(ngModel)]="model.cep"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="email"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Email</label
+              >
+              <div class="mt-2">
+                <input
+                  id="email"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  [(ngModel)]="model.email"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label
+                for="phone"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Telefone</label
+              >
+              <div class="mt-2">
+                <input
+                  id="phone"
+                  type="tel"
+                  name="phone"
+                  autocomplete="tel"
+                  [(ngModel)]="model.phone"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="col-span-4">
+              <label
+                for="contractId"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Contrato</label
+              >
+              <div class="mt-2">
+                <select
+                  id="contractId"
+                  name="contractId"
+                  autocomplete="contractId"
+                  [(ngModel)]="model.contractId"
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                >
+                  <option>Escolher contrato</option>
+                  @for (item of contractData;track item.id) {
+                  <option value="{{ item.id }}">
+                    {{ item.number }} - {{ item.contractor }}
+                  </option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8 dark:border-white/10"
+        >
+          <button
+            type="button"
+            (click)="history.back()"
+            class="rounded-md items-center inline-flex gap-1 bg-slate-200 px-3 py-2 text-sm font-semibold text-black shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500"
+          >
+            <i-lucide
+              name="circle-chevron-left"
+              [size]="16"
+              color="black"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Voltar
+          </button>
+
+          <button
+            type="submit"
+            class="rounded-md items-center inline-flex gap-1 bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500"
+          >
+            <i-lucide
+              name="save"
+              [size]="16"
+              color="#CDDBFE"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Atualizar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <toast-message
+    [showToast]="showToast"
+    [toastMessage]="toastMessage"
+    [redirect]="redirect"
+  ></toast-message>
+</div>

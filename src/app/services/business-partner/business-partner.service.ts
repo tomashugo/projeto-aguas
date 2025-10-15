@@ -1,0 +1,53 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { BusinessPartnerData } from 'src/app/interfaces/business-partner-data';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class BusinessPartnerService {
+  accessToken = localStorage.getItem('accessToken') as string;
+
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`,
+    }),
+  };
+
+  constructor(private http: HttpClient) {}
+
+  create(businessPartnerData: BusinessPartnerData) {
+    return this.http.post(
+      `${environment.API_URL}/create-business-partner`,
+      businessPartnerData,
+      this.httpOptions
+    );
+  }
+
+  list() {
+    return this.http.get(
+      `${environment.API_URL}/list-business-partner`,
+      this.httpOptions
+    );
+  }
+
+  getById(id: string) {
+    return this.http.get(
+      `${environment.API_URL}/load-business-partner/${id}`,
+      this.httpOptions
+    );
+  }
+
+  update(id: string, businessPartnerData: BusinessPartnerData) {
+    return this.http.put(
+      `${environment.API_URL}/edit-business-partner`,
+      { id, ...businessPartnerData },
+      this.httpOptions
+    );
+  }
+}

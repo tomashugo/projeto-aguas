@@ -51,7 +51,7 @@ export class LoginComponent implements OnInit {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         next: async (response: any) => {
           localStorage.setItem('accessToken', response.accessToken);
-          await this.router.navigate(['/base']);
+          await this.router.navigate(['/home']);
           window.location.reload();
         },
         error: (error) => {

@@ -13,5 +13,10 @@ export class AdmTabsComponent {
     { name: 'Contratos', route: '/contracts', icon: 'building' },
     { name: 'Contatos', route: '/contacts', icon: 'users' },
     { name: 'Planos', route: '/plans', icon: 'credit-card' },
+    {
+      name: 'Parceiro de Negócio',
+      route: '/business-partners',
+      icon: 'handshake',
+    },
   ];
 }

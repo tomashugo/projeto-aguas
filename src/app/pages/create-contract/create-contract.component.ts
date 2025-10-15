@@ -35,7 +35,7 @@ export class CreateContractComponent implements OnInit {
     alias: '',
     startValidity: '',
     endValidity: '',
-    statusText: 'Ativo',
+    statusText: '',
     planId: '',
   };
 

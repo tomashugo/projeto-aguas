@@ -32,4 +32,19 @@ export class PlanService {
   list(): Observable<any> {
     return this.http.get(`${environment.API_URL}/list-plan`, this.httpOptions);
   }
+
+  getById(id: string): Observable<any> {
+    return this.http.get(
+      `${environment.API_URL}/load-plan/${id}`,
+      this.httpOptions
+    );
+  }
+
+  update(id: string, planData: { name: string }): Observable<any> {
+    return this.http.put(
+      `${environment.API_URL}/edit-plan`,
+      { id, ...planData },
+      this.httpOptions
+    );
+  }
 }

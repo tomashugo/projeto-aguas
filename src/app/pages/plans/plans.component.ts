@@ -41,4 +41,8 @@ export class PlansComponent implements OnInit {
       },
     });
   }
+
+  editPlan(planId: string): void {
+    this.router.navigate(['/plans/edit', planId]);
+  }
 }
