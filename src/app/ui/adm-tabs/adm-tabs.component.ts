@@ -18,5 +18,7 @@ export class AdmTabsComponent {
       route: '/business-partners',
       icon: 'handshake',
     },
+    { name: 'Skill', route: '/skills', icon: 'settings' },
+    { name: 'Team', route: '/teams', icon: 'users' },
   ];
 }

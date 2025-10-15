@@ -1,0 +1,121 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ContractModel } from 'src/app/interfaces/contract-model';
+import { SkillModel } from 'src/app/interfaces/skill-model';
+import { ToastMessage } from 'src/app/interfaces/toast-message';
+import { ContractService } from 'src/app/services/contract/contract.service';
+import { SkillService } from 'src/app/services/skill/skill.service';
+import { TeamService } from 'src/app/services/team/team.service';
+
+@Component({
+  selector: 'app-edit-team',
+  templateUrl: './edit-team.component.html',
+  styleUrl: './edit-team.component.css',
+  standalone: false,
+})
+export class EditTeamComponent implements OnInit {
+  history = window.history;
+  contractData: ContractModel[] = [];
+  skillData: SkillModel[] = [];
+  teamId: string = '';
+
+  model = {
+    identifier: '',
+    carPlate: '',
+    skillId: '',
+    contractId: '',
+  };
+
+  showToast = false;
+  redirect = '';
+
+  toastMessage!: ToastMessage;
+
+  successMessage: ToastMessage = {
+    title: 'Sucesso',
+    color: 'bg-emerald-500',
+    message: 'Team Atualizado',
+  };
+
+  errorMessage: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Erro ao atualizar team',
+  };
+
+  constructor(
+    private contractService: ContractService,
+    private skillService: SkillService,
+    private teamService: TeamService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
+
+  async ngOnInit(): Promise<void> {
+    this.teamId = this.route.snapshot.paramMap.get('id') || '';
+
+    await this.contractService.list().subscribe({
+      next: (res: any) => {
+        res.contracts.forEach((item: ContractModel) => {
+          this.contractData.push(item);
+        });
+      },
+    });
+
+    await this.skillService.list().subscribe({
+      next: (res: any) => {
+        res.skills.forEach((item: SkillModel) => {
+          this.skillData.push(item);
+        });
+      },
+    });
+
+    this.teamService.getById(this.teamId).subscribe({
+      next: (res: any) => {
+        const team = res.team;
+        this.model.identifier = team.identifier;
+        this.model.carPlate = team.carPlate || '';
+        this.model.skillId = team.skillId || '';
+        this.model.contractId = team.contractId;
+      },
+      error: (err) => {
+        console.error('Error loading team:', err);
+        this.router.navigate(['/teams']);
+      },
+    });
+  }
+
+  showToastMessage() {
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+    }, 2000);
+  }
+
+  onSubmit(form: any) {
+    if (form.valid) {
+      const { identifier, carPlate, skillId, contractId } = this.model;
+      this.teamService
+        .update(this.teamId, {
+          identifier,
+          carPlate: carPlate || null,
+          skillId: skillId || null,
+          contractId,
+        })
+        .subscribe({
+          next: () => {
+            this.toastMessage = this.successMessage;
+            this.showToastMessage();
+            setTimeout(() => {
+              this.router.navigate(['/teams']);
+            }, 2000);
+          },
+          error: (err) => {
+            this.toastMessage = this.errorMessage;
+            this.errorMessage.message = err.error.error;
+            this.showToastMessage();
+          },
+        });
+    }
+  }
+}

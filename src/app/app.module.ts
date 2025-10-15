@@ -73,6 +73,12 @@ import { EditPlanComponent } from './pages/edit-plan/edit-plan.component';
 import { BusinessPartnerComponent } from './pages/business-partner/business-partner.component';
 import { CreateBusinessPartnerComponent } from './pages/create-business-partner/create-business-partner.component';
 import { EditBusinessPartnerComponent } from './pages/edit-business-partner/edit-business-partner.component';
+import { SkillsComponent } from './pages/skills/skills.component';
+import { CreateSkillComponent } from './pages/create-skill/create-skill.component';
+import { EditSkillComponent } from './pages/edit-skill/edit-skill.component';
+import { TeamsComponent } from './pages/teams/teams.component';
+import { CreateTeamComponent } from './pages/create-team/create-team.component';
+import { EditTeamComponent } from './pages/edit-team/edit-team.component';
 
 @NgModule({
   declarations: [
@@ -120,6 +126,12 @@ import { EditBusinessPartnerComponent } from './pages/edit-business-partner/edit
     BusinessPartnerComponent,
     CreateBusinessPartnerComponent,
     EditBusinessPartnerComponent,
+    SkillsComponent,
+    CreateSkillComponent,
+    EditSkillComponent,
+    TeamsComponent,
+    CreateTeamComponent,
+    EditTeamComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -186,6 +198,12 @@ import { EditBusinessPartnerComponent } from './pages/edit-business-partner/edit
         },
         { path: 'contacts/create', component: CreateContactComponent },
         { path: 'contacts', component: ContactComponent },
+        { path: 'skills', component: SkillsComponent },
+        { path: 'skills/create', component: CreateSkillComponent },
+        { path: 'skills/edit/:id', component: EditSkillComponent },
+        { path: 'teams', component: TeamsComponent },
+        { path: 'teams/create', component: CreateTeamComponent },
+        { path: 'teams/edit/:id', component: EditTeamComponent },
       ],
       {
         scrollPositionRestoration: 'enabled',
