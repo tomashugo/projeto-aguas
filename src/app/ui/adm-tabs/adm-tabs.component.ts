@@ -9,7 +9,7 @@ import { Component, Input } from '@angular/core';
 export class AdmTabsComponent {
   @Input() selecionado: string = 'Minha Conta';
   options = [
-    { name: 'Minha Conta', route: '/adm', icon: 'user' },
+    // { name: 'Minha Conta', route: '/adm', icon: 'user' },
     { name: 'Contratos', route: '/contracts', icon: 'building' },
     { name: 'Contatos', route: '/contacts', icon: 'users' },
     { name: 'Planos', route: '/plans', icon: 'credit-card' },
@@ -23,5 +23,6 @@ export class AdmTabsComponent {
     { name: 'Unidade Consumidora', route: '/consumer-units', icon: 'house' },
     { name: 'Tipo de Serviço', route: '/service-types', icon: 'settings' },
     { name: 'Status de Serviço', route: '/statuses', icon: 'settings' },
+    { name: 'Ordem de Serviço', route: '/orders', icon: 'file-text' },
   ];
 }

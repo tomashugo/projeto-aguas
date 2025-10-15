@@ -89,6 +89,9 @@ import { EditServiceTypeComponent } from './pages/edit-service-type/edit-service
 import { StatusesComponent } from './pages/statuses/statuses.component';
 import { CreateStatusComponent } from './pages/create-status/create-status.component';
 import { EditStatusComponent } from './pages/edit-status/edit-status.component';
+import { OrdersComponent } from './pages/orders/orders.component';
+import { CreateOrderComponent } from './pages/create-order/create-order.component';
+import { EditOrderComponent } from './pages/edit-order/edit-order.component';
 
 @NgModule({
   declarations: [
@@ -151,6 +154,9 @@ import { EditStatusComponent } from './pages/edit-status/edit-status.component';
     StatusesComponent,
     CreateStatusComponent,
     EditStatusComponent,
+    OrdersComponent,
+    CreateOrderComponent,
+    EditOrderComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -250,6 +256,15 @@ import { EditStatusComponent } from './pages/edit-status/edit-status.component';
         {
           path: 'statuses/edit/:id',
           component: EditStatusComponent,
+        },
+        { path: 'orders', component: OrdersComponent },
+        {
+          path: 'orders/create',
+          component: CreateOrderComponent,
+        },
+        {
+          path: 'orders/edit/:id',
+          component: EditOrderComponent,
         },
       ],
       {
