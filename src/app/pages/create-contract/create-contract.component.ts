@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { PlanModel } from 'src/app/interfaces/plan-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContractService } from 'src/app/services/contract/contract.service';
+import { PlanService } from 'src/app/services/plan/plan.service';
 
 export function toISODate(dateStr: string): string {
   if (!dateStr) return '';
@@ -21,8 +23,10 @@ export function toISODate(dateStr: string): string {
   styleUrl: './create-contract.component.css',
   standalone: false,
 })
-export class CreateContractComponent {
+export class CreateContractComponent implements OnInit {
   history = window.history;
+
+  planData: PlanModel[] = [];
 
   model = {
     contractor: '',
@@ -52,7 +56,20 @@ export class CreateContractComponent {
     message: 'Erro ao criar o contrato',
   };
 
-  constructor(private contractService: ContractService) {}
+  constructor(
+    private contractService: ContractService,
+    private planService: PlanService
+  ) {}
+
+  async ngOnInit(): Promise<void> {
+    await this.planService.list().subscribe({
+      next: (res: any) => {
+        res.plans.forEach((item: PlanModel) => {
+          this.planData.push(item);
+        });
+      },
+    });
+  }
 
   showToastMessage() {
     this.showToast = true;

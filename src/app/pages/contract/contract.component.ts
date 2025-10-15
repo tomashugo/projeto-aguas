@@ -8,7 +8,6 @@ export function formatDateBR(isoString: string): string {
 
   const date = new Date(isoString);
 
-  // Ajusta para horário local
   const dia = String(date.getDate()).padStart(2, '0');
   const mes = String(date.getMonth() + 1).padStart(2, '0');
   const ano = date.getFullYear();
@@ -43,7 +42,12 @@ export class ContractComponent implements OnInit {
           item.updatedAt = formatDateBR(item.updatedAt);
           this.contractData.push(item);
         });
+        console.log(this.contractData);
       },
     });
+  }
+
+  editContract(contractId: string): void {
+    this.router.navigate(['/contracts/edit', contractId]);
   }
 }

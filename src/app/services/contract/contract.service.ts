@@ -35,4 +35,19 @@ export class ContractService {
       this.httpOptions
     );
   }
+
+  getById(id: string) {
+    return this.http.get(
+      `${environment.API_URL}/load-contract/${id}`,
+      this.httpOptions
+    );
+  }
+
+  update(id: string, contractData: ContractData) {
+    return this.http.put(
+      `${environment.API_URL}/edit-contract`,
+      contractData,
+      this.httpOptions
+    );
+  }
 }

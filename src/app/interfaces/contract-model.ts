@@ -1,3 +1,5 @@
+import { PlanModel } from './plan-model';
+
 export interface ContractModel {
   id: string;
   number: string;
@@ -9,6 +11,7 @@ export interface ContractModel {
   endValidity: string;
   statusText: string;
   planId: string;
+  plan: PlanModel;
   createdAt: string;
   updatedAt: string;
 }

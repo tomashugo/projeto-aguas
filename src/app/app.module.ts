@@ -65,6 +65,9 @@ import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { CreatePlanComponent } from './pages/create-plan/create-plan.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContractComponent } from './pages/create-contract/create-contract.component';
+import { CreateContactComponent } from './pages/create-contact/create-contact.component';
+import { EditContractComponent } from './pages/edit-contract/edit-contract.component';
+import { EditContactComponent } from './pages/edit-contact/edit-contact.component';
 
 @NgModule({
   declarations: [
@@ -105,6 +108,9 @@ import { CreateContractComponent } from './pages/create-contract/create-contract
     ToastMessageComponent,
     ContractComponent,
     CreateContractComponent,
+    CreateContactComponent,
+    EditContractComponent,
+    EditContactComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -153,9 +159,13 @@ import { CreateContractComponent } from './pages/create-contract/create-contract
         { path: 'adm', component: AdmComponent },
         { path: 'contracts', component: ContractComponent },
         { path: 'contracts/create', component: CreateContractComponent },
+        { path: 'contracts/edit/:id', component: EditContractComponent },
         { path: 'contacts', component: ContactComponent },
+        { path: 'contacts/edit/:id', component: EditContactComponent },
         { path: 'plans', component: PlansComponent },
         { path: 'plans/create', component: CreatePlanComponent },
+        { path: 'contacts/create', component: CreateContactComponent },
+        { path: 'contacts', component: ContactComponent },
       ],
       {
         scrollPositionRestoration: 'enabled',

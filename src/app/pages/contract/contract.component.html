@@ -85,7 +85,7 @@
                     scope="col"
                     class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
                   >
-                    Criado Em
+                    Plano
                   </th>
                   <th
                     scope="col"
@@ -141,7 +141,7 @@
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
-                    {{ item.createdAt }}
+                    {{ item.plan.name }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
@@ -151,11 +151,13 @@
                   <td
                     class="whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6"
                   >
-                    <a
-                      href="#"
+                    <button
+                      type="button"
+                      (click)="editContract(item.id)"
                       class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
-                      >Edit<span class="sr-only"> {{ item.number }}</span></a
                     >
+                      Edit<span class="sr-only"> {{ item.number }}</span>
+                    </button>
                   </td>
                 </tr>
                 }
