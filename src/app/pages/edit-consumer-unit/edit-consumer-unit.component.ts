@@ -1,0 +1,149 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ConsumerUnitService } from '../../services/consumer-unit/consumer-unit.service';
+import { ContractService } from '../../services/contract/contract.service';
+import { BusinessPartnerService } from '../../services/business-partner/business-partner.service';
+import { ContractModel } from '../../interfaces/contract-model';
+import { BusinessPartnerModel } from '../../interfaces/business-partner-model';
+import { ToastMessage } from '../../interfaces/toast-message';
+
+@Component({
+  selector: 'app-edit-consumer-unit',
+  templateUrl: './edit-consumer-unit.component.html',
+  styleUrl: './edit-consumer-unit.component.css',
+  standalone: false,
+})
+export class EditConsumerUnitComponent implements OnInit {
+  history = window.history;
+  contractData: ContractModel[] = [];
+  businessPartnerData: BusinessPartnerModel[] = [];
+  consumerUnitId: string = '';
+
+  model = {
+    installation: '',
+    address: '',
+    cep: '',
+    latitude: null as number | null,
+    longitude: null as number | null,
+    meter: '',
+    contractId: '',
+    partnerId: '',
+  };
+
+  showToast = false;
+  redirect = '';
+
+  toastMessage!: ToastMessage;
+
+  successMessage: ToastMessage = {
+    title: 'Sucesso',
+    color: 'bg-emerald-500',
+    message: 'Unidade Consumidora Atualizada',
+  };
+
+  errorMessage: ToastMessage = {
+    title: 'Erro',
+    color: 'bg-rose-500',
+    message: 'Erro ao atualizar unidade consumidora',
+  };
+
+  constructor(
+    private consumerUnitService: ConsumerUnitService,
+    private contractService: ContractService,
+    private businessPartnerService: BusinessPartnerService,
+    private route: ActivatedRoute,
+    public router: Router
+  ) {}
+
+  async ngOnInit(): Promise<void> {
+    // Get consumer unit ID from route params
+    this.consumerUnitId = this.route.snapshot.paramMap.get('id') || '';
+
+    // Load contracts
+    await this.contractService.list().subscribe({
+      next: (res: any) => {
+        res.contracts.forEach((item: ContractModel) => {
+          this.contractData.push(item);
+        });
+      },
+    });
+
+    // Load business partners
+    await this.businessPartnerService.list().subscribe({
+      next: (res: any) => {
+        res.businessPartners.forEach((item: BusinessPartnerModel) => {
+          this.businessPartnerData.push(item);
+        });
+      },
+    });
+
+    // Load consumer unit data
+    this.consumerUnitService.getById(this.consumerUnitId).subscribe({
+      next: (res: any) => {
+        const consumerUnit = res.consumerUnit;
+        this.model.installation = consumerUnit.installation;
+        this.model.address = consumerUnit.address || '';
+        this.model.cep = consumerUnit.cep || '';
+        this.model.latitude = consumerUnit.latitude;
+        this.model.longitude = consumerUnit.longitude;
+        this.model.meter = consumerUnit.meter || '';
+        this.model.contractId = consumerUnit.contractId;
+        this.model.partnerId = consumerUnit.partnerId || '';
+      },
+      error: (err) => {
+        console.error('Error loading consumer unit:', err);
+        this.router.navigate(['/consumer-units']);
+      },
+    });
+  }
+
+  showToastMessage() {
+    this.showToast = true;
+    setTimeout(() => {
+      this.showToast = false;
+    }, 2000);
+  }
+
+  onSubmit(consumerUnitForm: any) {
+    const installation = this.model.installation;
+    const address = this.model.address || null;
+    const cep = this.model.cep || null;
+    const latitude = this.model.latitude;
+    const longitude = this.model.longitude;
+    const meter = this.model.meter || null;
+    const contractId = this.model.contractId;
+    const partnerId = this.model.partnerId || null;
+
+    const consumerUnitData = {
+      installation,
+      address,
+      cep,
+      latitude,
+      longitude,
+      meter,
+      contractId,
+      partnerId,
+    };
+
+    if (consumerUnitForm.valid) {
+      this.consumerUnitService
+        .update(this.consumerUnitId, consumerUnitData)
+        .subscribe({
+          next: (res) => {
+            this.toastMessage = this.successMessage;
+            this.showToastMessage();
+            setTimeout(() => {
+              this.router.navigate(['/consumer-units']);
+            }, 2000);
+          },
+          error: (err) => {
+            this.toastMessage = this.errorMessage;
+            this.errorMessage.message = err.error.error;
+            this.showToastMessage();
+          },
+        });
+    } else {
+      alert('Form is invalid');
+    }
+  }
+}

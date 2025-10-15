@@ -1,6 +1,6 @@
 <div class="bg-slate-100 min-h-screen">
   <adm-header>
-    <app-adm-tabs selecionado="Team"></app-adm-tabs>
+    <app-adm-tabs selecionado="Equipe"></app-adm-tabs>
   </adm-header>
   <div class="divide-y divide-gray-900/10 dark:divide-white/10 px-8">
     <div class="grid grid-cols-1 gap-x-8 gap-y-8 py-10 md:grid-cols-3">
@@ -69,7 +69,9 @@
                 >
                   <option value="">Escolher skill (opcional)</option>
                   @for (item of skillData;track item.id) {
-                  <option value="{{ item.id }}">{{ item.name }}</option>
+                  <option value="{{ item.id }}">
+                    {{ item.contract.number }} - {{ item.name }}
+                  </option>
                   }
                 </select>
               </div>

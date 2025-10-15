@@ -12,6 +12,7 @@ import {
   House,
   FileText,
   MapPin,
+  Home,
   Users,
   ArrowUp,
   ArrowDown,
@@ -79,6 +80,9 @@ import { EditSkillComponent } from './pages/edit-skill/edit-skill.component';
 import { TeamsComponent } from './pages/teams/teams.component';
 import { CreateTeamComponent } from './pages/create-team/create-team.component';
 import { EditTeamComponent } from './pages/edit-team/edit-team.component';
+import { ConsumerUnitsComponent } from './pages/consumer-units/consumer-units.component';
+import { CreateConsumerUnitComponent } from './pages/create-consumer-unit/create-consumer-unit.component';
+import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
 
 @NgModule({
   declarations: [
@@ -132,6 +136,9 @@ import { EditTeamComponent } from './pages/edit-team/edit-team.component';
     TeamsComponent,
     CreateTeamComponent,
     EditTeamComponent,
+    ConsumerUnitsComponent,
+    CreateConsumerUnitComponent,
+    EditConsumerUnitComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -146,6 +153,7 @@ import { EditTeamComponent } from './pages/edit-team/edit-team.component';
       ArrowUp,
       ArrowDown,
       House,
+      Home,
       Files,
       Database,
       Route,
@@ -204,6 +212,15 @@ import { EditTeamComponent } from './pages/edit-team/edit-team.component';
         { path: 'teams', component: TeamsComponent },
         { path: 'teams/create', component: CreateTeamComponent },
         { path: 'teams/edit/:id', component: EditTeamComponent },
+        { path: 'consumer-units', component: ConsumerUnitsComponent },
+        {
+          path: 'consumer-units/create',
+          component: CreateConsumerUnitComponent,
+        },
+        {
+          path: 'consumer-units/edit/:id',
+          component: EditConsumerUnitComponent,
+        },
       ],
       {
         scrollPositionRestoration: 'enabled',

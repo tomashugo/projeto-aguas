@@ -19,6 +19,7 @@ export class AdmTabsComponent {
       icon: 'handshake',
     },
     { name: 'Skill', route: '/skills', icon: 'settings' },
-    { name: 'Team', route: '/teams', icon: 'users' },
+    { name: 'Equipe', route: '/teams', icon: 'users' },
+    { name: 'Unidade Consumidora', route: '/consumer-units', icon: 'house' },
   ];
 }
