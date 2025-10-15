@@ -83,6 +83,12 @@ import { EditTeamComponent } from './pages/edit-team/edit-team.component';
 import { ConsumerUnitsComponent } from './pages/consumer-units/consumer-units.component';
 import { CreateConsumerUnitComponent } from './pages/create-consumer-unit/create-consumer-unit.component';
 import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
+import { ServiceTypesComponent } from './pages/service-types/service-types.component';
+import { CreateServiceTypeComponent } from './pages/create-service-type/create-service-type.component';
+import { EditServiceTypeComponent } from './pages/edit-service-type/edit-service-type.component';
+import { StatusesComponent } from './pages/statuses/statuses.component';
+import { CreateStatusComponent } from './pages/create-status/create-status.component';
+import { EditStatusComponent } from './pages/edit-status/edit-status.component';
 
 @NgModule({
   declarations: [
@@ -139,6 +145,12 @@ import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consu
     ConsumerUnitsComponent,
     CreateConsumerUnitComponent,
     EditConsumerUnitComponent,
+    ServiceTypesComponent,
+    CreateServiceTypeComponent,
+    EditServiceTypeComponent,
+    StatusesComponent,
+    CreateStatusComponent,
+    EditStatusComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -220,6 +232,24 @@ import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consu
         {
           path: 'consumer-units/edit/:id',
           component: EditConsumerUnitComponent,
+        },
+        { path: 'service-types', component: ServiceTypesComponent },
+        {
+          path: 'service-types/create',
+          component: CreateServiceTypeComponent,
+        },
+        {
+          path: 'service-types/edit/:id',
+          component: EditServiceTypeComponent,
+        },
+        { path: 'statuses', component: StatusesComponent },
+        {
+          path: 'statuses/create',
+          component: CreateStatusComponent,
+        },
+        {
+          path: 'statuses/edit/:id',
+          component: EditStatusComponent,
         },
       ],
       {

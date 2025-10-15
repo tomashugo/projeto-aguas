@@ -21,5 +21,7 @@ export class AdmTabsComponent {
     { name: 'Skill', route: '/skills', icon: 'settings' },
     { name: 'Equipe', route: '/teams', icon: 'users' },
     { name: 'Unidade Consumidora', route: '/consumer-units', icon: 'house' },
+    { name: 'Tipo de Serviço', route: '/service-types', icon: 'settings' },
+    { name: 'Status de Serviço', route: '/statuses', icon: 'settings' },
   ];
 }

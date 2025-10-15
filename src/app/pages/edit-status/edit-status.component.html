@@ -1,0 +1,108 @@
+<div class="bg-slate-100 min-h-screen">
+  <adm-header>
+    <app-adm-tabs selecionado="Status de Serviço"></app-adm-tabs>
+  </adm-header>
+  <div class="divide-y divide-gray-900/10 dark:divide-white/10 px-8">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 py-10 md:grid-cols-3">
+      <div class="px-4 sm:px-0">
+        <h2 class="text-base/7 font-semibold text-gray-900 dark:text-white">
+          Editar informações do status de serviço
+        </h2>
+        <p class="mt-1 text-sm/6 text-gray-600 dark:text-gray-400">
+          Edite as informações deste status de serviço.
+        </p>
+      </div>
+
+      <form
+        #statusForm="ngForm"
+        (ngSubmit)="onSubmit(statusForm)"
+        class="bg-white shadow-sm outline outline-1 outline-gray-900/5 sm:rounded-xl md:col-span-2 dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+      >
+        <div class="px-4 py-6 sm:p-8">
+          <div
+            class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6"
+          >
+            <div class="col-span-full">
+              <label
+                for="name"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Nome *</label
+              >
+              <div class="mt-2">
+                <input
+                  id="name"
+                  type="text"
+                  name="name"
+                  autocomplete="name"
+                  [(ngModel)]="model.name"
+                  required
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <div class="col-span-4">
+              <label
+                for="contractId"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Contrato *</label
+              >
+              <div class="mt-2">
+                <select
+                  id="contractId"
+                  name="contractId"
+                  autocomplete="contractId"
+                  [(ngModel)]="model.contractId"
+                  required
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                >
+                  <option value="">Escolher contrato</option>
+                  @for (item of contractData;track item.id) {
+                  <option value="{{ item.id }}">
+                    {{ item.number }} - {{ item.contractor }}
+                  </option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8 dark:border-white/10"
+        >
+          <button
+            type="button"
+            (click)="history.back()"
+            class="rounded-md items-center inline-flex gap-1 bg-slate-200 px-3 py-2 text-sm font-semibold text-black shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500"
+          >
+            <i-lucide
+              name="circle-chevron-left"
+              [size]="16"
+              color="black"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Voltar
+          </button>
+
+          <button
+            type="submit"
+            class="rounded-md items-center inline-flex gap-1 bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500"
+          >
+            <i-lucide
+              name="save"
+              [size]="16"
+              color="#CDDBFE"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Atualizar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <toast-message
+    [showToast]="showToast"
+    [toastMessage]="toastMessage"
+    [redirect]="redirect"
+  ></toast-message>
+</div>
