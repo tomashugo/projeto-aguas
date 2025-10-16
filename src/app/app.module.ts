@@ -99,11 +99,9 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
   declarations: [
     MapComponent,
     AppComponent,
-    LeftMenuComponent,
     MapTopbarComponent,
     DropdownMenuComponent,
     ModalComponent,
-    LeftMenuComponent,
     RouteComponent,
     CreateRouteComponent,
     RouteDetailComponent,
@@ -165,6 +163,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     InfoComponent,
     DownloadComponent,
     ToastMessageComponent,
+    LeftMenuComponent,
     LucideAngularModule.pick({
       FileText,
       MapPin,
