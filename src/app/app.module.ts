@@ -37,7 +37,6 @@ import {
 
 import { AppComponent } from './app.component';
 import { CreateRouteComponent } from './pages/create-route/create-route.component';
-import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
 import { MapComponent } from './pages/map/map.component';
 import { RouteDetailComponent } from './pages/route-detail/route-detail.component';
@@ -101,7 +100,6 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     MapComponent,
     AppComponent,
     LeftMenuComponent,
-    HomeComponent,
     MapTopbarComponent,
     DropdownMenuComponent,
     ModalComponent,
@@ -197,7 +195,11 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
       [
         { path: '', pathMatch: 'full', redirectTo: 'home' },
         { path: 'images', pathMatch: 'full', redirectTo: 'assets/images' },
-        { path: 'home', component: HomeComponent },
+        {
+          path: 'home',
+          loadComponent: () =>
+            import('./pages/home/home.component').then((m) => m.HomeComponent),
+        },
         { path: 'map', component: MapComponent },
         { path: 'new-map', component: NewMapComponent },
         { path: 'new-map/:id', component: NewMapComponent },
