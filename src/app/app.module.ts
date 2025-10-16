@@ -32,6 +32,7 @@ import {
   Save,
   CircleChevronLeft,
   Handshake,
+  Trash2,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -190,6 +191,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
       Blocks,
       CircleChevronLeft,
       Handshake,
+      Trash2,
     }),
     RouterModule.forRoot(
       [

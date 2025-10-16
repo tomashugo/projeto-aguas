@@ -10,12 +10,29 @@ import {
   HttpHeaders,
 } from '@angular/common/http';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormArray,
+  FormControl,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { FileUploadService } from 'src/app/services/file-upload/file-upload.service';
 import { httpOptions } from 'config/http-options';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
+
+export interface OrderFieldMapping {
+  modelField: string;
+  columnName: string;
+}
+
+export interface OrderField {
+  name: string;
+  displayName: string;
+  required: boolean;
+}
 
 @Component({
   templateUrl: './base.component.html',
@@ -24,13 +41,35 @@ import { ToastMessage } from 'src/app/interfaces/toast-message';
 export class BaseComponent implements OnInit {
   @ViewChild('formInput') formInput!: any;
 
+  contractId: string = '3133194a-778f-4c96-8683-2d78a2f82342';
+  origin: string = 'Importação';
+  status: string = 'Aberto';
+
   showToast = false;
   loading = false;
   files!: any;
   form: FormGroup;
+  mappingForm: FormGroup;
   uploadProgress: number = 0;
   disableUploadButton = true;
   skip: number;
+  mappingCompleted = false;
+
+  // Order model fields for mapping
+  orderFields: OrderField[] = [
+    { name: 'number', displayName: 'Número', required: true },
+    { name: 'note', displayName: 'Observações', required: false },
+    {
+      name: 'installation',
+      displayName: 'Número Instalação / UC',
+      required: true,
+    },
+    {
+      name: 'type',
+      displayName: 'Tipo de Serviço',
+      required: true,
+    },
+  ];
 
   toastMessage!: ToastMessage;
 
@@ -73,7 +112,12 @@ export class BaseComponent implements OnInit {
       file: null,
     });
 
+    this.mappingForm = this.fb.group({
+      mappings: this.fb.array([]),
+    });
+
     this.skip = Number(this.route.snapshot.paramMap.get('skip'));
+    this.initializeMappings();
   }
 
   httpOptions = {
@@ -174,34 +218,120 @@ export class BaseComponent implements OnInit {
     this.loading = true;
     const arquivo = this.form.value.file;
 
+    console.log('File to upload:', arquivo);
+    console.log('File type:', arquivo?.type);
+    console.log('File size:', arquivo?.size);
+    console.log('File name:', arquivo?.name);
+
+    if (!arquivo) {
+      this.toastMessage = {
+        title: 'Erro',
+        color: 'bg-rose-500',
+        message: 'Nenhum arquivo selecionado',
+      };
+      this.showToastMessage();
+      this.loading = false;
+      return;
+    }
+
     this.disableUploadButton = true;
 
-    this.fileUploadService
-      .addFile(arquivo, `${environment.API_URL}/upload`, httpOptions.headers)
-      .subscribe((event: HttpEvent<HttpEventType>) => {
-        this.form.reset();
-        switch (event.type) {
-          case HttpEventType.UploadProgress:
-            if (event.total !== null && event.total !== undefined) {
-              this.uploadProgress = Math.round(
-                (event.loaded / event.total) * 100
-              );
-            }
-            break;
-          case HttpEventType.Response:
-            switch (event.status) {
-              case 200:
-                this.toastMessage = this.successMessage;
-                this.showToastMessage();
-                this.getFiles();
-                this.formInput.nativeElement.value = '';
-                setTimeout(() => {
-                  this.uploadProgress = 0;
+    // Prepare mapping data
+    const mappingData = this.prepareMappingData();
+
+    // Create FormData to send both file and mapping data
+    const formData = new FormData();
+    formData.append('file', arquivo);
+
+    // Add mapping data as separate form fields
+    formData.append('contractId', mappingData.contractId);
+    formData.append('origin', mappingData.origin);
+    formData.append('status', mappingData.status);
+    formData.append('fieldMappings', JSON.stringify(mappingData.fieldMappings));
+
+    console.log('FormData contents:');
+    for (let pair of (formData as any).entries()) {
+      console.log(pair[0] + ': ' + pair[1]);
+    }
+
+    // Create headers without Content-Type to let browser set it for FormData
+    const uploadHeaders = new HttpHeaders({
+      Authorization: `Bearer ${this.accessToken}`,
+    });
+
+    console.log('Access token:', this.accessToken ? 'Present' : 'Missing');
+    console.log('Upload URL:', `${environment.API_URL}/upload`);
+
+    this.http
+      .post<any>(`${environment.API_URL}/upload`, formData, {
+        reportProgress: true,
+        observe: 'events',
+        headers: uploadHeaders,
+      })
+      .subscribe({
+        next: (event: HttpEvent<HttpEventType>) => {
+          switch (event.type) {
+            case HttpEventType.UploadProgress:
+              if (event.total !== null && event.total !== undefined) {
+                this.uploadProgress = Math.round(
+                  (event.loaded / event.total) * 100
+                );
+              }
+              break;
+            case HttpEventType.Response:
+              switch (event.status) {
+                case 200:
+                  this.toastMessage = this.successMessage;
+                  this.showToastMessage();
+                  this.getFiles();
+                  this.formInput.nativeElement.value = '';
+                  this.form.reset();
+                  setTimeout(() => {
+                    this.uploadProgress = 0;
+                    this.loaded();
+                  }, 0);
+                  break;
+                default:
+                  this.toastMessage = {
+                    title: 'Erro',
+                    color: 'bg-rose-500',
+                    message: 'Erro ao fazer upload do arquivo',
+                  };
+                  this.showToastMessage();
                   this.loaded();
-                }, 0);
-            }
-        }
+              }
+              break;
+          }
+        },
+        error: (error) => {
+          console.error('Upload error:', error);
+          this.toastMessage = {
+            title: 'Erro',
+            color: 'bg-rose-500',
+            message: 'Erro ao fazer upload do arquivo',
+          };
+          this.showToastMessage();
+          this.loaded();
+        },
       });
+  }
+
+  prepareMappingData(): any {
+    const mappings = this.mappingForm.value.mappings;
+
+    // Transform mappings into a more usable format
+    const mappingConfig = {
+      contractId: this.contractId,
+      origin: this.origin,
+      status: this.status,
+      fieldMappings: mappings.map((mapping: any) => ({
+        modelField: mapping.modelField,
+        columnName: mapping.columnName,
+      })),
+    };
+
+    console.log('Mapping data being sent:', mappingConfig);
+    return mappingConfig;
   }
 
   showInvalidation(event: string): void {
@@ -218,5 +348,90 @@ export class BaseComponent implements OnInit {
     setTimeout(() => {
       this.loading = false;
     });
+  }
+
+  get mappings() {
+    return this.mappingForm.get('mappings') as FormArray;
+  }
+
+  initializeMappings(): void {
+    // Initialize with required fields first
+    const requiredFields = this.orderFields.filter((field) => field.required);
+    requiredFields.forEach((field) => {
+      this.addMapping(field.name);
+    });
+  }
+
+  addMapping(selectedField?: string): void {
+    const mappingGroup = this.fb.group({
+      modelField: [selectedField || '', Validators.required],
+      columnName: ['', Validators.required],
+    });
+    this.mappings.push(mappingGroup);
+  }
+
+  removeMapping(index: number): void {
+    const mapping = this.mappings.at(index);
+    const modelField = mapping.get('modelField')?.value;
+    const field = this.orderFields.find((f) => f.name === modelField);
+
+    // Don't allow removal of required fields
+    if (field?.required) {
+      return;
+    }
+
+    this.mappings.removeAt(index);
+  }
+
+  canRemoveMapping(index: number): boolean {
+    const mapping = this.mappings.at(index);
+    const modelField = mapping.get('modelField')?.value;
+    const field = this.orderFields.find((f) => f.name === modelField);
+    return !field?.required;
+  }
+
+  getAvailableFields(): OrderField[] {
+    const usedFields = this.mappings.controls
+      .map((control) => control.get('modelField')?.value)
+      .filter((value) => value);
+
+    return this.orderFields.filter((field) => !usedFields.includes(field.name));
+  }
+
+  onFieldChange(index: number): void {
+    // This method can be used to handle field selection changes if needed
+  }
+
+  completeMapping(): void {
+    if (this.mappingForm.valid) {
+      this.mappingCompleted = true;
+      this.toastMessage = {
+        title: 'Sucesso',
+        color: 'bg-emerald-500',
+        message:
+          'Mapeamento de campos concluído. Agora você pode fazer upload do arquivo.',
+      };
+      this.showToastMessage();
+    } else {
+      this.toastMessage = {
+        title: 'Erro',
+        color: 'bg-rose-500',
+        message:
+          'Por favor, preencha todos os campos obrigatórios do mapeamento.',
+      };
+      this.showToastMessage();
+    }
+  }
+
+  resetMapping(): void {
+    this.mappingCompleted = false;
+    this.clearMappings();
+    this.initializeMappings();
+  }
+
+  clearMappings(): void {
+    while (this.mappings.length !== 0) {
+      this.mappings.removeAt(0);
+    }
   }
 }

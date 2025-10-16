@@ -20,11 +20,127 @@
         <h2
           class="text-2xl font-bold leading-7 text-zinc-800 sm:truncate sm:text-3xl sm:tracking-tight"
         >
-          Enviar Bases
+          Importar ordens de serviço
         </h2>
       </div>
     </div>
-    <div class="mt-8">
+
+    <!-- Field Mapping Section -->
+    <div class="mt-8" *ngIf="!mappingCompleted">
+      <div
+        class="bg-white shadow-sm outline outline-1 outline-gray-900/5 rounded-xl dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+      >
+        <div class="px-6 py-4">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+            Mapeamento de Campos
+          </h3>
+          <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
+            Mapeie as colunas do arquivo Excel para os campos do modelo de Ordem
+            de Serviço. Os campos obrigatórios estão marcados com asterisco (*).
+          </p>
+
+          <form [formGroup]="mappingForm" (ngSubmit)="completeMapping()">
+            <div formArrayName="mappings" class="space-y-4">
+              <div
+                *ngFor="let mapping of mappings.controls; let i = index"
+                [formGroupName]="i"
+                class="flex items-center gap-4 p-4 border border-gray-200 rounded-lg dark:border-gray-700"
+              >
+                <div class="flex-1 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Campo do Modelo *
+                    </label>
+                    <select
+                      formControlName="modelField"
+                      (change)="onFieldChange(i)"
+                      class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    >
+                      <option value="">Selecione um campo</option>
+                      <option
+                        *ngFor="let field of orderFields"
+                        [value]="field.name"
+                      >
+                        {{ field.displayName }}
+                        <span *ngIf="field.required" class="text-red-500"
+                          >*</span
+                        >
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label
+                      class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                    >
+                      Coluna do Arquivo *
+                    </label>
+                    <input
+                      type="text"
+                      formControlName="columnName"
+                      placeholder="Ex: numero_ordem"
+                      class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="removeMapping(i)"
+                  class="flex-shrink-0 p-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  [disabled]="!canRemoveMapping(i)"
+                >
+                  <i-lucide
+                    name="trash-2"
+                    [size]="16"
+                    [strokeWidth]="2"
+                  ></i-lucide>
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="flex justify-between items-center mt-6 pt-4 border-t border-gray-200 dark:border-gray-700"
+            >
+              <button
+                type="button"
+                (click)="addMapping()"
+                class="inline-flex items-center gap-x-1 rounded-md bg-gray-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-500"
+              >
+                <i-lucide
+                  name="plus"
+                  [size]="14"
+                  color="white"
+                  [strokeWidth]="2"
+                ></i-lucide>
+                Adicionar Campo
+              </button>
+
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  (click)="resetMapping()"
+                  class="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                >
+                  Reiniciar
+                </button>
+                <button
+                  type="submit"
+                  class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                >
+                  Concluir Mapeamento
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Upload Section -->
+    <div class="mt-8" *ngIf="mappingCompleted">
       <div class="mb-3">
         <div class="flex flex-1 justify-between gap-x-3">
           <form
@@ -97,134 +213,135 @@
         >
           São aceitos arquivos no formato Excel (.xlsx)
         </label>
-      </div>
-      <div class="mt-8 flow-root">
-        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-          <div
-            class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8"
+        <div class="mt-2">
+          <button
+            type="button"
+            (click)="resetMapping()"
+            class="text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
-            <div
-              class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg"
+            ← Voltar ao mapeamento de campos
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Files Table - Always visible -->
+    <div class="mt-8 flow-root">
+      <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+          <div
+            class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg"
+          >
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                  >
+                    Nome do arquivo
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                  >
+                    Enviado Por
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                  >
+                    Enviado Em
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                  >
+                    Tamanho
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                  >
+                    Qt Clientes
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                  >
+                    Validado
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                <tr *ngFor="let item of files">
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900 sm:pl-6"
+                  >
+                    {{ item.originalname }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {{ item.createdBy }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {{ item.createdAt }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {{ item.size / 1024 | number : "1.0-0" }} kB
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {{ item.qty_clients }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm">
+                    <svg-valid
+                      *ngIf="
+                        item.status === 'valid' || item.status === 'routing'
+                      "
+                    />
+                    <svg-not-valid
+                      (showInvalidation)="showInvalidation($event)"
+                      [item]="item"
+                      *ngIf="item.status === 'invalid'"
+                    />
+                    <svg-info
+                      *ngIf="
+                        item.status === 'waiting' || item.status === 'working'
+                      "
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <nav
+              class="flex items-center border-t justify-between bg-gray-50 py-3 sm:px-6"
+              aria-label="Pagination"
             >
-              <table class="min-w-full divide-y divide-gray-300">
-                <thead class="bg-gray-50">
-                  <tr>
-                    <th
-                      scope="col"
-                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 sm:pl-6"
-                    >
-                      Nome do arquivo
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                    >
-                      Enviado Por
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                    >
-                      Enviado Em
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                    >
-                      Tamanho
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                    >
-                      Qt Clientes
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
-                    >
-                      Validado
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 bg-white">
-                  <tr *ngFor="let item of files">
-                    <td
-                      class="whitespace-nowrap px-3 py-4 text-sm font-medium text-gray-900 sm:pl-6"
-                    >
-                      {{ item.originalname }}
-                    </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
-                    >
-                      {{ item.createdBy }}
-                    </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
-                    >
-                      {{ item.createdAt }}
-                    </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
-                    >
-                      {{ item.size / 1024 | number : "1.0-0" }} kB
-                    </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-4 text-sm text-gray-500"
-                    >
-                      {{ item.qty_clients }}
-                    </td>
-                    <td class="whitespace-nowrap px-3 py-4 text-sm">
-                      <svg-valid
-                        *ngIf="
-                          item.status === 'valid' || item.status === 'routing'
-                        "
-                      />
-                      <svg-not-valid
-                        (showInvalidation)="showInvalidation($event)"
-                        [item]="item"
-                        *ngIf="item.status === 'invalid'"
-                      />
-                      <svg-info
-                        *ngIf="
-                          item.status === 'waiting' || item.status === 'working'
-                        "
-                      />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <nav
-                class="flex items-center border-t justify-between bg-gray-50 py-3 sm:px-6"
-                aria-label="Pagination"
-              >
-                <div class="hidden sm:block">
-                  <p class="text-sm text-gray-700">
-                    Mostrando
-                    <span class="font-medium">{{ skip }}</span>
-                    até
-                    <span class="font-medium">{{ skip + 20 }}</span>
-                    resultados
-                  </p>
-                </div>
-                <div class="flex flex-1 justify-between sm:justify-end">
-                  <a
-                    *ngIf="skip > 0"
-                    (click)="previousRoutePage()"
-                    class="cursor-pointer relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0"
-                  >
-                    Anterior
-                  </a>
-                  <a
-                    data-target="#"
-                    (click)="nextRoutePage()"
-                    class="cursor-pointer relative ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0"
-                  >
-                    Próxima
-                  </a>
-                </div>
-              </nav>
-            </div>
+              <div class="hidden sm:block">
+                <p class="text-sm text-gray-700">
+                  Mostrando
+                  <span class="font-medium">{{ skip }}</span>
+                  até
+                  <span class="font-medium">{{ skip + 20 }}</span>
+                  resultados
+                </p>
+              </div>
+              <div class="flex flex-1 justify-between sm:justify-end">
+                <a
+                  *ngIf="skip > 0"
+                  (click)="previousRoutePage()"
+                  class="cursor-pointer relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0"
+                >
+                  Anterior
+                </a>
+                <a
+                  data-target="#"
+                  (click)="nextRoutePage()"
+                  class="cursor-pointer relative ml-3 inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0"
+                >
+                  Próxima
+                </a>
+              </div>
+            </nav>
           </div>
         </div>
       </div>
