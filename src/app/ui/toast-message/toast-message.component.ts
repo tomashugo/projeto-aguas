@@ -6,7 +6,7 @@ import { ToastMessage } from 'src/app/interfaces/toast-message';
   selector: 'toast-message',
   templateUrl: './toast-message.component.html',
   styleUrl: './toast-message.component.css',
-  standalone: false,
+  standalone: true,
 })
 export class ToastMessageComponent {
   @Input() toastMessage!: ToastMessage;

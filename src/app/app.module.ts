@@ -126,7 +126,6 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     PlansComponent,
     AdmHeaderComponent,
     CreatePlanComponent,
-    ToastMessageComponent,
     ContractComponent,
     CreateContractComponent,
     CreateContactComponent,
@@ -167,6 +166,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     NotValidComponent,
     InfoComponent,
     DownloadComponent,
+    ToastMessageComponent,
     LucideAngularModule.pick({
       FileText,
       MapPin,
