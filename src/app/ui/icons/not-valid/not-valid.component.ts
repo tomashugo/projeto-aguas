@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 @Component({
   selector: 'svg-not-valid',
   templateUrl: './not-valid.component.html',
-  standalone: false,
+  standalone: true,
 })
 export class NotValidComponent {
   @Input() item!: any;

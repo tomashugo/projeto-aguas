@@ -3,6 +3,6 @@ import { Component, Input, OnInit } from '@angular/core';
 @Component({
   selector: 'svg-info',
   templateUrl: './info.component.html',
-  standalone: false,
+  standalone: true,
 })
 export class InfoComponent {}

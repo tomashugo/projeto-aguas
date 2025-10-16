@@ -27,6 +27,8 @@ import { FileUploadService } from 'src/app/services/file-upload/file-upload.serv
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { IconsModule } from 'src/app/ui/icons/icons.module';
 import { ValidComponent } from 'src/app/ui/icons/valid/valid.component';
+import { NotValidComponent } from 'src/app/ui/icons/not-valid/not-valid.component';
+import { InfoComponent } from 'src/app/ui/icons/info/info.component';
 import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 
 export interface OrderFieldMapping {
@@ -51,6 +53,8 @@ export interface OrderField {
     IconsModule,
     RouterModule,
     ValidComponent,
+    NotValidComponent,
+    InfoComponent,
   ],
 })
 export class BaseComponent implements OnInit {
