@@ -45,6 +45,7 @@ import { RouteComponent } from './pages/route/route.component';
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component';
 import { DownloadComponent } from './ui/icons/download/download.component';
 import { IconsModule } from './ui/icons/icons.module';
+import { ValidComponent } from './ui/icons/valid/valid.component';
 import { LeftMenuComponent } from './ui/left-menu/left-menu.component';
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component';
 import { ModalComponent } from './ui/modal/modal.component';
@@ -161,6 +162,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     BrowserModule,
     IconsModule,
     AdmTabsModule,
+    ValidComponent,
     LucideAngularModule.pick({
       FileText,
       MapPin,
