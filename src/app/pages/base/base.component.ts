@@ -10,18 +10,23 @@ import {
   HttpHeaders,
 } from '@angular/common/http';
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
   FormGroup,
   FormArray,
   FormControl,
   Validators,
+  ReactiveFormsModule,
+  FormsModule,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { FileUploadService } from 'src/app/services/file-upload/file-upload.service';
 import { httpOptions } from 'config/http-options';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
+import { IconsModule } from 'src/app/ui/icons/icons.module';
 
 export interface OrderFieldMapping {
   modelField: string;
@@ -36,7 +41,15 @@ export interface OrderField {
 
 @Component({
   templateUrl: './base.component.html',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    FormsModule,
+    LucideAngularModule,
+    IconsModule,
+    RouterModule,
+  ],
 })
 export class BaseComponent implements OnInit {
   @ViewChild('formInput') formInput!: any;
@@ -249,18 +262,10 @@ export class BaseComponent implements OnInit {
     formData.append('status', mappingData.status);
     formData.append('fieldMappings', JSON.stringify(mappingData.fieldMappings));
 
-    console.log('FormData contents:');
-    for (let pair of (formData as any).entries()) {
-      console.log(pair[0] + ': ' + pair[1]);
-    }
-
     // Create headers without Content-Type to let browser set it for FormData
     const uploadHeaders = new HttpHeaders({
       Authorization: `Bearer ${this.accessToken}`,
     });
-
-    console.log('Access token:', this.accessToken ? 'Present' : 'Missing');
-    console.log('Upload URL:', `${environment.API_URL}/upload`);
 
     this.http
       .post<any>(`${environment.API_URL}/upload`, formData, {

@@ -1,0 +1,159 @@
+<div class="px-4 py-10 sm:px-6 lg:px-8 bg-slate-100 min-h-screen">
+  <div>
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">Detalhes do Arquivo</h1>
+          <p class="mt-2 text-sm text-gray-600">
+            Informações completas sobre o arquivo enviado
+          </p>
+        </div>
+        <button
+          (click)="goBack()"
+          class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+        >
+          ← Voltar
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex justify-center items-center py-12">
+      <div
+        class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"
+      ></div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="bg-red-50 border border-red-200 rounded-md p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg
+            class="h-5 w-5 text-red-400"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">
+            Erro ao carregar dados
+          </h3>
+          <div class="mt-2 text-sm text-red-700">
+            <p>
+              Não foi possível carregar as informações do arquivo. Tente
+              novamente.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Data -->
+    <div
+      *ngIf="!loading && !error && fileData"
+      class="bg-white shadow rounded-lg"
+    >
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <!-- Nome do Arquivo -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Nome do Arquivo</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              {{ fileData.originalname }}
+            </dd>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1">
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                [class]="getStatusBadgeClass(fileData.status)"
+              >
+                {{ getStatusText(fileData.status) }}
+              </span>
+            </dd>
+          </div>
+
+          <!-- Tamanho -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Tamanho</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              {{ formatFileSize(fileData.size) }}
+            </dd>
+          </div>
+
+          <!-- Tipo MIME -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Tipo MIME</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ fileData.mimetype }}</dd>
+          </div>
+
+          <!-- Nome do Arquivo no Servidor -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Nome no Servidor</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono">
+              {{ fileData.filename }}
+            </dd>
+          </div>
+
+          <!-- ID do Contrato -->
+          <div *ngIf="fileData.contractId">
+            <dt class="text-sm font-medium text-gray-500">ID do Contrato</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono">
+              {{ fileData.contractId }}
+            </dd>
+          </div>
+
+          <!-- Origem -->
+          <div *ngIf="fileData.origin">
+            <dt class="text-sm font-medium text-gray-500">Origem</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ fileData.origin }}</dd>
+          </div>
+
+          <!-- Criado Por -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Enviado Por</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ fileData.createdBy }}</dd>
+          </div>
+
+          <!-- Data de Criação -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data de Envio</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              {{ formatDate(fileData.createdAt) }}
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Field Mappings -->
+        <div *ngIf="fileData.fieldMappings" class="mt-8">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">
+            Mapeamento de Campos
+          </h3>
+          <div class="bg-gray-50 rounded-lg p-4">
+            <pre class="text-sm text-gray-700 whitespace-pre-wrap">{{
+              fileData.fieldMappings | json
+            }}</pre>
+          </div>
+        </div>
+
+        <!-- ID do Arquivo -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+          <dt class="text-sm font-medium text-gray-500">ID do Arquivo</dt>
+          <dd class="mt-1 text-sm text-gray-900 font-mono">
+            {{ fileData.id }}
+          </dd>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

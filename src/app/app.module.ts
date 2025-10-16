@@ -36,7 +36,6 @@ import {
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
-import { BaseComponent } from './pages/base/base.component';
 import { CreateRouteComponent } from './pages/create-route/create-route.component';
 import { HomeComponent } from './pages/home/home.component';
 import { LoginComponent } from './pages/login/login.component';
@@ -45,9 +44,7 @@ import { RouteDetailComponent } from './pages/route-detail/route-detail.componen
 import { RouteComponent } from './pages/route/route.component';
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component';
 import { DownloadComponent } from './ui/icons/download/download.component';
-import { InfoComponent } from './ui/icons/info/info.component';
-import { NotValidComponent } from './ui/icons/not-valid/not-valid.component';
-import { ValidComponent } from './ui/icons/valid/valid.component';
+import { IconsModule } from './ui/icons/icons.module';
 import { LeftMenuComponent } from './ui/left-menu/left-menu.component';
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component';
 import { ModalComponent } from './ui/modal/modal.component';
@@ -105,11 +102,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     MapTopbarComponent,
     DropdownMenuComponent,
     ModalComponent,
-    BaseComponent,
-    ValidComponent,
     LeftMenuComponent,
-    NotValidComponent,
-    InfoComponent,
     DownloadComponent,
     RouteComponent,
     CreateRouteComponent,
@@ -167,6 +160,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     ReactiveFormsModule,
     GoogleMapsModule,
     BrowserModule,
+    IconsModule,
     LucideAngularModule.pick({
       FileText,
       MapPin,
@@ -201,8 +195,23 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
         { path: 'map', component: MapComponent },
         { path: 'new-map', component: NewMapComponent },
         { path: 'new-map/:id', component: NewMapComponent },
-        { path: 'base', component: BaseComponent },
-        { path: 'base/:skip', component: BaseComponent },
+        {
+          path: 'base',
+          loadComponent: () =>
+            import('./pages/base/base.component').then((m) => m.BaseComponent),
+        },
+        {
+          path: 'base/:skip',
+          loadComponent: () =>
+            import('./pages/base/base.component').then((m) => m.BaseComponent),
+        },
+        {
+          path: 'base/show/:id',
+          loadComponent: () =>
+            import('./pages/show-file/show-file.component').then(
+              (m) => m.ShowFileComponent
+            ),
+        },
         { path: 'route', component: RouteComponent },
         { path: 'route/:skip', component: RouteComponent },
         { path: 'create-route', component: CreateRouteComponent },

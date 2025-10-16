@@ -1,0 +1,125 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+
+export interface UploadedFileModel {
+  id: string;
+  originalname: string;
+  encoding: string;
+  mimetype: string;
+  destination: string;
+  filename: string;
+  size: number;
+  status: 'valid' | 'invalid' | 'waiting' | 'working';
+  contractId?: string;
+  origin?: string;
+  fieldMappings?: Record<string, any>;
+  createdAt: Date;
+  createdBy: string;
+}
+
+@Component({
+  selector: 'app-show-file',
+  templateUrl: './show-file.component.html',
+  styleUrls: ['./show-file.component.css'],
+  standalone: true,
+  imports: [CommonModule],
+})
+export class ShowFileComponent implements OnInit {
+  fileId!: string;
+  fileData!: UploadedFileModel;
+  loading = true;
+  error = false;
+
+  accessToken = localStorage.getItem('accessToken') as string;
+
+  httpOptions = {
+    headers: new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET',
+      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+      Authorization: `Bearer ${this.accessToken}`,
+    }),
+  };
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private http: HttpClient
+  ) {}
+
+  ngOnInit(): void {
+    this.fileId = this.route.snapshot.paramMap.get('id') || '';
+    this.loadFileData();
+  }
+
+  loadFileData(): void {
+    this.http
+      .get<UploadedFileModel>(
+        `${environment.API_URL}/load-upload/${this.fileId}`,
+        this.httpOptions
+      )
+      .subscribe({
+        next: (data) => {
+          console.log('File data:', data);
+          this.fileData = data;
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Error loading file data:', error);
+          this.error = true;
+          this.loading = false;
+        },
+      });
+  }
+
+  goBack(): void {
+    this.router.navigate(['/base']);
+  }
+
+  formatFileSize(bytes: number): string {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+
+  formatDate(date: Date | string): string {
+    const d = new Date(date);
+    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR');
+  }
+
+  getStatusBadgeClass(status: string): string {
+    switch (status) {
+      case 'valid':
+        return 'bg-green-100 text-green-800';
+      case 'invalid':
+        return 'bg-red-100 text-red-800';
+      case 'waiting':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'working':
+        return 'bg-blue-100 text-blue-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  getStatusText(status: string): string {
+    switch (status) {
+      case 'valid':
+        return 'Válido';
+      case 'invalid':
+        return 'Inválido';
+      case 'waiting':
+        return 'Aguardando';
+      case 'working':
+        return 'Processando';
+      default:
+        return 'Desconhecido';
+    }
+  }
+}

@@ -1,0 +1,17 @@
+/* Estilos específicos para o componente show-file */
+.font-mono {
+  font-family: "Courier New", Courier, monospace;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
