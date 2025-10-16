@@ -59,7 +59,7 @@ import { ModalConfirmComponent } from './ui/modal-confirm/modal-confirm.componen
 import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-config.component';
 import { EditComponent } from './ui/icons/edit/edit.component';
 import { AdmComponent } from './pages/adm/adm.component';
-import { AdmTabsComponent } from './ui/adm-tabs/adm-tabs.component';
+import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { ContractComponent } from './pages/contract/contract.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PlansComponent } from './pages/plans/plans.component';
@@ -119,7 +119,6 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     ModalEditConfigComponent,
     EditComponent,
     AdmComponent,
-    AdmTabsComponent,
     ContractComponent,
     ContactComponent,
     PlansComponent,
@@ -161,6 +160,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
     GoogleMapsModule,
     BrowserModule,
     IconsModule,
+    AdmTabsModule,
     LucideAngularModule.pick({
       FileText,
       MapPin,

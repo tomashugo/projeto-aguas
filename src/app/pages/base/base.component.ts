@@ -24,9 +24,9 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { FileUploadService } from 'src/app/services/file-upload/file-upload.service';
-import { httpOptions } from 'config/http-options';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { IconsModule } from 'src/app/ui/icons/icons.module';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 
 export interface OrderFieldMapping {
   modelField: string;

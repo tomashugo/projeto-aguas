@@ -1,10 +1,13 @@
 import { Component, Input } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-adm-tabs',
   templateUrl: './adm-tabs.component.html',
   styleUrl: './adm-tabs.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, LucideAngularModule],
 })
 export class AdmTabsComponent {
   @Input() selecionado: string = 'Minha Conta';
