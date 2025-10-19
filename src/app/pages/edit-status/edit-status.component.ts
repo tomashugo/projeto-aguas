@@ -88,6 +88,9 @@ export class EditStatusComponent implements OnInit {
       contractId,
     };
 
+    console.log('Status ID:', this.statusId);
+    console.log('Status Data:', statusData);
+
     if (statusForm.valid) {
       this.statusService.update(this.statusId, statusData).subscribe({
         next: (res) => {
