@@ -19,6 +19,11 @@ export interface UploadedFileModel {
   fieldMappings?: Record<string, any>;
   createdAt: Date;
   createdBy: string;
+  // Novos campos de processamento de pedidos (apenas para status 'valid')
+  createdOrders?: number;
+  ignoredOrders?: number;
+  ordersWithError?: number;
+  processedOrders?: number;
 }
 
 @Component({
@@ -122,5 +127,31 @@ export class ShowFileComponent implements OnInit {
       default:
         return 'Desconhecido';
     }
+  }
+
+  hasProcessingData(): boolean {
+    return (
+      this.fileData?.status === 'valid' &&
+      (this.fileData?.createdOrders !== undefined ||
+        this.fileData?.ignoredOrders !== undefined ||
+        this.fileData?.ordersWithError !== undefined ||
+        this.fileData?.processedOrders !== undefined)
+    );
+  }
+
+  getTotalOrders(): number {
+    if (!this.hasProcessingData()) return 0;
+    return this.fileData?.processedOrders || 0;
+  }
+
+  getSuccessRate(): number {
+    if (
+      !this.hasProcessingData() ||
+      !this.fileData?.processedOrders ||
+      this.fileData.processedOrders === 0
+    )
+      return 0;
+    const successful = this.fileData?.createdOrders || 0;
+    return Math.round((successful / this.fileData.processedOrders) * 100);
   }
 }
