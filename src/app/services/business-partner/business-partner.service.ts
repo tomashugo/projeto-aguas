@@ -50,7 +50,7 @@ export class BusinessPartnerService {
     };
 
     return this.http.get(
-      `${environment.API_URL}/list-busines-partners/${skip}`,
+      `${environment.API_URL}/list-business-partner/${skip}`,
       httpOptions
     );
   }
@@ -59,6 +59,25 @@ export class BusinessPartnerService {
     return this.http.get(
       `${environment.API_URL}/load-business-partner/${id}`,
       this.httpOptions
+    );
+  }
+
+  getTotalCount() {
+    // Atualiza o token para garantir que está válido
+    const currentToken = localStorage.getItem('accessToken') as string;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET',
+        'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+        Authorization: `Bearer ${currentToken}`,
+      }),
+    };
+
+    return this.http.get(
+      `${environment.API_URL}/count-business-partner`,
+      httpOptions
     );
   }
 

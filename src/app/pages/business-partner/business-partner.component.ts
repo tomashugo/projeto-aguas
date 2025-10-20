@@ -50,19 +50,39 @@ export class BusinessPartnerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadBusinessPartners();
+    this.loadTotalCount();
+  }
+
+  loadTotalCount(): void {
+    this.businessPartnerService.getTotalCount().subscribe({
+      next: (res: any) => {
+        console.log('Count response:', res);
+        this.totalItems = res.total || res.count || 0;
+        this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        console.log(
+          'Total items:',
+          this.totalItems,
+          'Total pages:',
+          this.totalPages
+        );
+        this.loadBusinessPartners(1);
+      },
+      error: (error) => {
+        console.error('Erro ao carregar total de business partners:', error);
+        // Se falhar, carrega sem o total e calcula baseado nos dados retornados
+        this.loadBusinessPartners(1);
+      },
+    });
   }
 
   loadBusinessPartners(page: number = 1): void {
     this.loading = true;
     const skip = (page - 1) * this.itemsPerPage;
-    
+
     this.businessPartnerService.listPaginated(skip).subscribe({
       next: (res: any) => {
-        // Se for a primeira página, limpa os dados existentes
-        if (page === 1) {
-          this.businessPartnerData = [];
-        }
+        // Sempre limpa os dados existentes para mostrar apenas a página atual
+        this.businessPartnerData = [];
 
         // Processa os dados recebidos
         if (res.businessPartners && res.businessPartners.length > 0) {
@@ -75,13 +95,16 @@ export class BusinessPartnerComponent implements OnInit {
             this.businessPartnerData.push(item);
           });
 
+          // Não recalcula o total aqui, já foi definido em loadTotalCount
+
           // Atualiza informações de paginação
           this.currentPage = page;
-          this.totalItems = this.businessPartnerData.length;
-          this.hasMoreData = res.businessPartners.length === this.itemsPerPage;
-          this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+          this.hasMoreData = page < this.totalPages;
         } else {
           this.hasMoreData = false;
+          if (this.totalItems === 0) {
+            this.totalItems = 0;
+          }
         }
 
         this.loading = false;
@@ -115,19 +138,42 @@ export class BusinessPartnerComponent implements OnInit {
     }
   }
 
-  getPageNumbers(): number[] {
-    const pages: number[] = [];
-    const maxVisiblePages = 5;
-    let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
-    let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+  getPageNumbers(): (number | string)[] {
+    const pages: (number | string)[] = [];
+    const totalPages = this.totalPages;
+    const currentPage = this.currentPage;
 
-    // Ajusta o startPage se estivermos próximos do final
-    if (endPage - startPage + 1 < maxVisiblePages) {
-      startPage = Math.max(1, endPage - maxVisiblePages + 1);
-    }
+    if (totalPages <= 7) {
+      // Se há 7 páginas ou menos, mostra todas
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      // Lógica para mais de 7 páginas
+      pages.push(1);
 
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
+      if (currentPage <= 4) {
+        // Páginas iniciais: 1, 2, 3, 4, 5, ..., última
+        for (let i = 2; i <= 5; i++) {
+          pages.push(i);
+        }
+        pages.push('...');
+        pages.push(totalPages);
+      } else if (currentPage >= totalPages - 3) {
+        // Páginas finais: 1, ..., penúltimas, última
+        pages.push('...');
+        for (let i = totalPages - 4; i <= totalPages; i++) {
+          pages.push(i);
+        }
+      } else {
+        // Páginas do meio: 1, ..., atual-1, atual, atual+1, ..., última
+        pages.push('...');
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+          pages.push(i);
+        }
+        pages.push('...');
+        pages.push(totalPages);
+      }
     }
 
     return pages;
