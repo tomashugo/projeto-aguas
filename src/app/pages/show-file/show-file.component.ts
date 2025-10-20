@@ -154,4 +154,58 @@ export class ShowFileComponent implements OnInit {
     const successful = this.fileData?.createdOrders || 0;
     return Math.round((successful / this.fileData.processedOrders) * 100);
   }
+
+  downloadProcessLog(): void {
+    if (!this.fileId) {
+      console.error('File ID not available');
+      return;
+    }
+
+    // Atualiza o token para garantir que está válido
+    const currentToken = localStorage.getItem('accessToken') as string;
+    const downloadOptions = {
+      headers: new HttpHeaders({
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET',
+        'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+        Authorization: `Bearer ${currentToken}`,
+      }),
+      responseType: 'blob' as 'json', // Importante para download de arquivo
+    };
+
+    this.http
+      .get(
+        `${environment.API_URL}/upload-process-log-download/${this.fileId}`,
+        downloadOptions
+      )
+      .subscribe({
+        next: (response: any) => {
+          // Cria um blob com o conteúdo do arquivo
+          const blob = new Blob([response], { type: 'text/plain' });
+
+          // Cria um link temporário para download
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+
+          // Define o nome do arquivo
+          const fileName = `process-log-${this.fileId}.txt`;
+          link.download = fileName;
+
+          // Adiciona o link ao DOM, clica e remove
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          // Libera a URL do objeto
+          window.URL.revokeObjectURL(url);
+
+          console.log('Process log downloaded successfully');
+        },
+        error: (error) => {
+          console.error('Error downloading process log:', error);
+          // Aqui você pode adicionar uma notificação de erro para o usuário
+        },
+      });
+  }
 }
