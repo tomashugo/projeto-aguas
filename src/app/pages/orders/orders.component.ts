@@ -49,17 +49,76 @@ export function formatDateTime(isoString: string | null): string {
 })
 export class OrdersComponent implements OnInit {
   orderData: OrderModel[] = [];
+  currentPage = 1;
+  itemsPerPage = 20;
+  totalItems = 0;
+  totalPages = 0;
+  loading = false;
+  hasMoreData = true;
+  Math = Math; // Para usar Math no template
 
   constructor(private orderService: OrderService, public router: Router) {}
 
   ngOnInit(): void {
-    this.orderService.list().subscribe({
+    this.loadTotalCount();
+  }
+
+  loadTotalCount(): void {
+    this.orderService.getTotalCount().subscribe({
       next: (res: any) => {
-        res.orders.forEach((item: OrderModel) => {
-          item.createdAt = formatDateBR(item.createdAt);
-          item.updatedAt = formatDateBR(item.updatedAt);
-          this.orderData.push(item);
-        });
+        console.log('Count response:', res);
+        this.totalItems = res.total || res.count || 0;
+        this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        console.log(
+          'Total items:',
+          this.totalItems,
+          'Total pages:',
+          this.totalPages
+        );
+        this.loadOrders(1);
+      },
+      error: (error) => {
+        console.error('Erro ao carregar total de orders:', error);
+        // Se falhar, carrega sem o total e calcula baseado nos dados retornados
+        this.loadOrders(1);
+      },
+    });
+  }
+
+  loadOrders(page: number = 1): void {
+    this.loading = true;
+    const skip = (page - 1) * this.itemsPerPage;
+
+    this.orderService.listPaginated(skip).subscribe({
+      next: (res: any) => {
+        // Sempre limpa os dados existentes para mostrar apenas a página atual
+        this.orderData = [];
+
+        // Processa os dados recebidos
+        if (res.orders && res.orders.length > 0) {
+          res.orders.forEach((item: OrderModel) => {
+            item.createdAt = formatDateBR(item.createdAt);
+            item.updatedAt = formatDateBR(item.updatedAt);
+            this.orderData.push(item);
+          });
+
+          // Não recalcula o total aqui, já foi definido em loadTotalCount
+
+          // Atualiza informações de paginação
+          this.currentPage = page;
+          this.hasMoreData = page < this.totalPages;
+        } else {
+          this.hasMoreData = false;
+          if (this.totalItems === 0) {
+            this.totalItems = 0;
+          }
+        }
+
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Erro ao carregar orders:', error);
+        this.loading = false;
       },
     });
   }
@@ -70,6 +129,65 @@ export class OrdersComponent implements OnInit {
 
   editOrder(orderId: string): void {
     this.router.navigate(['/orders/edit', orderId]);
+  }
+
+  goToPage(page: number): void {
+    if (page >= 1 && page !== this.currentPage && !this.loading) {
+      this.loadOrders(page);
+    }
+  }
+
+  nextPage(): void {
+    if (this.hasMoreData && !this.loading) {
+      this.loadOrders(this.currentPage + 1);
+    }
+  }
+
+  previousPage(): void {
+    if (this.currentPage > 1 && !this.loading) {
+      this.loadOrders(this.currentPage - 1);
+    }
+  }
+
+  getPageNumbers(): (number | string)[] {
+    const pages: (number | string)[] = [];
+    const totalPages = this.totalPages;
+    const currentPage = this.currentPage;
+
+    if (totalPages <= 7) {
+      // Se há 7 páginas ou menos, mostra todas
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      // Lógica para mais de 7 páginas
+      pages.push(1);
+
+      if (currentPage <= 4) {
+        // Páginas iniciais: 1, 2, 3, 4, 5, ..., última
+        for (let i = 2; i <= 5; i++) {
+          pages.push(i);
+        }
+        pages.push('...');
+        pages.push(totalPages);
+      } else if (currentPage >= totalPages - 3) {
+        // Páginas finais: 1, ..., penúltimas, última
+        pages.push('...');
+        for (let i = totalPages - 4; i <= totalPages; i++) {
+          pages.push(i);
+        }
+      } else {
+        // Páginas do meio: 1, ..., atual-1, atual, atual+1, ..., última
+        pages.push('...');
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+          pages.push(i);
+        }
+        pages.push('...');
+        pages.push(totalPages);
+      }
+    }
+
+    return pages;
   }
 
   formatDate(dateString: string): string {
