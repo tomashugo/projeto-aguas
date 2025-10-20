@@ -37,6 +37,44 @@ export class ConsumerUnitService {
     );
   }
 
+  listPaginated(skip: number = 0): Observable<any> {
+    // Atualiza o token para garantir que está válido
+    const currentToken = localStorage.getItem('accessToken') as string;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET',
+        'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+        Authorization: `Bearer ${currentToken}`,
+      }),
+    };
+
+    return this.http.get(
+      `${environment.API_URL}/list-consumer-unit/${skip}`,
+      httpOptions
+    );
+  }
+
+  getTotalCount(): Observable<any> {
+    // Atualiza o token para garantir que está válido
+    const currentToken = localStorage.getItem('accessToken') as string;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET',
+        'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+        Authorization: `Bearer ${currentToken}`,
+      }),
+    };
+
+    return this.http.get(
+      `${environment.API_URL}/count-consumer-unit`,
+      httpOptions
+    );
+  }
+
   getById(id: string): Observable<any> {
     return this.http.get(
       `${environment.API_URL}/load-consumer-unit/${id}`,
