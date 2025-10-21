@@ -24,6 +24,7 @@ export class EditServiceTypeComponent implements OnInit {
     estimatedTimeMin: null as number | null,
     estimatedCost: null as number | null,
     estimatedMaterial: '',
+    priority: 50,
     contractId: '',
     skillId: '',
   };
@@ -83,6 +84,7 @@ export class EditServiceTypeComponent implements OnInit {
         this.model.estimatedTimeMin = serviceType.estimatedTimeMin;
         this.model.estimatedCost = serviceType.estimatedCost;
         this.model.estimatedMaterial = serviceType.estimatedMaterial || '';
+        this.model.priority = serviceType.priority || 50;
         this.model.contractId = serviceType.contractId;
         this.model.skillId = serviceType.skillId || '';
       },
@@ -105,6 +107,7 @@ export class EditServiceTypeComponent implements OnInit {
     const estimatedTimeMin = this.model.estimatedTimeMin;
     const estimatedCost = this.model.estimatedCost;
     const estimatedMaterial = this.model.estimatedMaterial || null;
+    const priority = this.model.priority;
     const contractId = this.model.contractId;
     const skillId = this.model.skillId || null;
 
@@ -113,6 +116,7 @@ export class EditServiceTypeComponent implements OnInit {
       estimatedTimeMin,
       estimatedCost,
       estimatedMaterial,
+      priority,
       contractId,
       skillId,
     };

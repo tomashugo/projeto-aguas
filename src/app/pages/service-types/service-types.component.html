@@ -67,6 +67,12 @@
                     scope="col"
                     class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
                   >
+                    Prioridade
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
                     Contrato
                   </th>
                   <th
@@ -116,6 +122,25 @@
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
                     {{ item.estimatedMaterial || "-" }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    <span
+                      class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                      [ngClass]="{
+                        'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200':
+                          item.priority >= 80,
+                        'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200':
+                          item.priority >= 60 && item.priority < 80,
+                        'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200':
+                          item.priority >= 40 && item.priority < 60,
+                        'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200':
+                          item.priority < 40
+                      }"
+                    >
+                      {{ item.priority }}
+                    </span>
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
