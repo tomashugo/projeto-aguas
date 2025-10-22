@@ -15,8 +15,10 @@ export interface AccountModel {
 export interface CreateAccountData {
   name: string;
   email: string;
-  password?: string;
+  password: string;
+  passwordConfirmation: string;
   root: boolean;
+  contractId: string;
 }
 
 export interface UpdateAccountData {
@@ -60,7 +62,7 @@ export class AccountService {
 
   createAccount(accountData: CreateAccountData): Observable<any> {
     return this.http.post<any>(
-      `${environment.API_URL}/create-account`,
+      `${environment.API_URL}/signup`,
       accountData,
       this.httpOptions
     );
