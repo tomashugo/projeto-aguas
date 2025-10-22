@@ -24,6 +24,12 @@ export class AdmTabsComponent implements OnInit {
       requiresRoot: true,
     },
     {
+      name: 'Usuários',
+      route: '/accounts',
+      icon: 'user',
+      requiresRoot: true,
+    },
+    {
       name: 'Contatos',
       route: '/contacts',
       icon: 'users',
