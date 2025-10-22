@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { UserType } from '../../interfaces/user-type';
 
 export interface AccountModel {
   id: string;
   name: string;
   email: string;
   root: boolean;
+  userType: UserType;
   createdAt: string;
   updatedAt: string;
 }
@@ -18,6 +20,7 @@ export interface CreateAccountData {
   password: string;
   passwordConfirmation: string;
   root: boolean;
+  userType: UserType;
   contractId: string;
 }
 
@@ -26,6 +29,7 @@ export interface UpdateAccountData {
   email?: string;
   password?: string;
   root?: boolean;
+  userType?: UserType;
 }
 
 @Injectable({
