@@ -97,6 +97,7 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
 import { RootUserGuard } from './guards/root-user.guard';
 import { AccountsComponent } from './pages/accounts/accounts.component';
 import { CreateAccountComponent } from './pages/create-account/create-account.component';
+import { EditAccountComponent } from './pages/edit-account/edit-account.component';
 
 @NgModule({
   declarations: [
@@ -154,6 +155,7 @@ import { CreateAccountComponent } from './pages/create-account/create-account.co
     EditOrderComponent,
     AccountsComponent,
     CreateAccountComponent,
+    EditAccountComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -331,6 +333,11 @@ import { CreateAccountComponent } from './pages/create-account/create-account.co
         {
           path: 'accounts/create',
           component: CreateAccountComponent,
+          canActivate: [RootUserGuard],
+        },
+        {
+          path: 'accounts/edit/:id',
+          component: EditAccountComponent,
           canActivate: [RootUserGuard],
         },
       ],

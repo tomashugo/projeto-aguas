@@ -55,7 +55,7 @@ export class AccountService {
 
   getAccountById(id: string): Observable<AccountModel> {
     return this.http.get<AccountModel>(
-      `${environment.API_URL}/get-account/${id}`,
+      `${environment.API_URL}/load-account-by-id/${id}`,
       this.httpOptions
     );
   }

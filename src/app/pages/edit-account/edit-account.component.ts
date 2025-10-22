@@ -1,0 +1,103 @@
+import { Component, OnInit } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AccountService } from '../../services/account/account.service';
+import { ContractService } from '../../services/contract/contract.service';
+
+export interface ContractModel {
+  id: string;
+  number: string;
+  contractor: string;
+}
+
+@Component({
+  selector: 'app-edit-account',
+  templateUrl: './edit-account.component.html',
+  styleUrl: './edit-account.component.css',
+  standalone: false,
+})
+export class EditAccountComponent implements OnInit {
+  editAccountForm: FormGroup;
+  contracts: ContractModel[] = [];
+  loading = false;
+  accountId: string = '';
+
+  constructor(
+    private fb: FormBuilder,
+    private accountService: AccountService,
+    private contractService: ContractService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {
+    this.editAccountForm = this.fb.group({
+      name: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]],
+      password: [''],
+      passwordConfirmation: [''],
+      root: [false],
+      contractId: ['', [Validators.required]],
+    });
+  }
+
+  ngOnInit(): void {
+    this.accountId = this.route.snapshot.paramMap.get('id') || '';
+    this.loadContracts();
+    this.loadAccount();
+  }
+
+  loadContracts(): void {
+    this.contractService.list().subscribe({
+      next: (res: any) => {
+        this.contracts = res.contracts || [];
+      },
+      error: (error) => {
+        console.error('Erro ao carregar contratos:', error);
+      },
+    });
+  }
+
+  loadAccount(): void {
+    this.accountService.getAccountById(this.accountId).subscribe({
+      next: (res: any) => {
+        const account = res.account || res;
+        this.editAccountForm.patchValue({
+          name: account.name,
+          email: account.email,
+          root: account.root,
+          contractId: account.contractId,
+        });
+      },
+      error: (error) => {
+        console.error('Erro ao carregar conta:', error);
+      },
+    });
+  }
+
+  onSubmit(): void {
+    if (this.editAccountForm.valid) {
+      this.loading = true;
+      const formData = this.editAccountForm.value;
+
+      // Remove campos vazios de senha se não foram preenchidos
+      if (!formData.password) {
+        delete formData.password;
+        delete formData.passwordConfirmation;
+      }
+
+      this.accountService.updateAccount(this.accountId, formData).subscribe({
+        next: (response) => {
+          console.log('Conta atualizada com sucesso:', response);
+          this.router.navigate(['/accounts']);
+        },
+        error: (error) => {
+          console.error('Erro ao atualizar conta:', error);
+          this.loading = false;
+        },
+      });
+    }
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/accounts']);
+  }
+}
