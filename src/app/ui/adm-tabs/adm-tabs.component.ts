@@ -1,6 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
+import { UserService } from '../../services/user/user.service';
 
 @Component({
   selector: 'app-adm-tabs',
@@ -9,23 +10,84 @@ import { LucideAngularModule } from 'lucide-angular';
   standalone: true,
   imports: [CommonModule, LucideAngularModule],
 })
-export class AdmTabsComponent {
+export class AdmTabsComponent implements OnInit {
   @Input() selecionado: string = 'Minha Conta';
-  options = [
+
+  options: any[] = [];
+
+  allOptions = [
     // { name: 'Minha Conta', route: '/adm', icon: 'user' },
-    { name: 'Contratos', route: '/contracts', icon: 'building' },
-    { name: 'Contatos', route: '/contacts', icon: 'users' },
-    { name: 'Planos', route: '/plans', icon: 'credit-card' },
+    {
+      name: 'Contratos',
+      route: '/contracts',
+      icon: 'building',
+      requiresRoot: true,
+    },
+    {
+      name: 'Contatos',
+      route: '/contacts',
+      icon: 'users',
+      requiresRoot: false,
+    },
+    {
+      name: 'Planos',
+      route: '/plans',
+      icon: 'credit-card',
+      requiresRoot: true,
+    },
     {
       name: 'Parceiro de Negócio',
       route: '/business-partners',
       icon: 'handshake',
+      requiresRoot: false,
     },
-    { name: 'Skill', route: '/skills', icon: 'settings' },
-    { name: 'Equipe', route: '/teams', icon: 'users' },
-    { name: 'Unidade Consumidora', route: '/consumer-units', icon: 'house' },
-    { name: 'Tipo de Serviço', route: '/service-types', icon: 'cog' },
-    { name: 'Status de Serviço', route: '/statuses', icon: 'blocks' },
-    { name: 'Ordem de Serviço', route: '/orders', icon: 'file-text' },
+    { name: 'Skill', route: '/skills', icon: 'settings', requiresRoot: false },
+    { name: 'Equipe', route: '/teams', icon: 'users', requiresRoot: false },
+    {
+      name: 'Unidade Consumidora',
+      route: '/consumer-units',
+      icon: 'house',
+      requiresRoot: false,
+    },
+    {
+      name: 'Tipo de Serviço',
+      route: '/service-types',
+      icon: 'cog',
+      requiresRoot: false,
+    },
+    {
+      name: 'Status de Serviço',
+      route: '/statuses',
+      icon: 'blocks',
+      requiresRoot: true,
+    },
+    {
+      name: 'Ordem de Serviço',
+      route: '/orders',
+      icon: 'file-text',
+      requiresRoot: false,
+    },
   ];
+
+  constructor(private userService: UserService) {}
+
+  ngOnInit(): void {
+    this.filterOptions();
+
+    // Observa mudanças nos dados do usuário
+    this.userService.accountData$.subscribe(() => {
+      this.filterOptions();
+    });
+  }
+
+  private filterOptions(): void {
+    const isRoot = this.userService.isRootUser();
+
+    this.options = this.allOptions.filter((option) => {
+      if (option.requiresRoot) {
+        return isRoot;
+      }
+      return true;
+    });
+  }
 }

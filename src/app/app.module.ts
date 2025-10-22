@@ -94,6 +94,7 @@ import { EditStatusComponent } from './pages/edit-status/edit-status.component';
 import { OrdersComponent } from './pages/orders/orders.component';
 import { CreateOrderComponent } from './pages/create-order/create-order.component';
 import { EditOrderComponent } from './pages/edit-order/edit-order.component';
+import { RootUserGuard } from './guards/root-user.guard';
 
 @NgModule({
   declarations: [
@@ -227,14 +228,38 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
         { path: 'mobile', component: MobileComponent },
         { path: 'config', component: ConfigComponent },
         { path: 'adm', component: AdmComponent },
-        { path: 'contracts', component: ContractComponent },
-        { path: 'contracts/create', component: CreateContractComponent },
-        { path: 'contracts/edit/:id', component: EditContractComponent },
+        {
+          path: 'contracts',
+          component: ContractComponent,
+          canActivate: [RootUserGuard],
+        },
+        {
+          path: 'contracts/create',
+          component: CreateContractComponent,
+          canActivate: [RootUserGuard],
+        },
+        {
+          path: 'contracts/edit/:id',
+          component: EditContractComponent,
+          canActivate: [RootUserGuard],
+        },
         { path: 'contacts', component: ContactComponent },
         { path: 'contacts/edit/:id', component: EditContactComponent },
-        { path: 'plans', component: PlansComponent },
-        { path: 'plans/create', component: CreatePlanComponent },
-        { path: 'plans/edit/:id', component: EditPlanComponent },
+        {
+          path: 'plans',
+          component: PlansComponent,
+          canActivate: [RootUserGuard],
+        },
+        {
+          path: 'plans/create',
+          component: CreatePlanComponent,
+          canActivate: [RootUserGuard],
+        },
+        {
+          path: 'plans/edit/:id',
+          component: EditPlanComponent,
+          canActivate: [RootUserGuard],
+        },
         { path: 'business-partners', component: BusinessPartnerComponent },
         {
           path: 'business-partners/create',
@@ -270,14 +295,20 @@ import { EditOrderComponent } from './pages/edit-order/edit-order.component';
           path: 'service-types/edit/:id',
           component: EditServiceTypeComponent,
         },
-        { path: 'statuses', component: StatusesComponent },
+        {
+          path: 'statuses',
+          component: StatusesComponent,
+          canActivate: [RootUserGuard],
+        },
         {
           path: 'statuses/create',
           component: CreateStatusComponent,
+          canActivate: [RootUserGuard],
         },
         {
           path: 'statuses/edit/:id',
           component: EditStatusComponent,
+          canActivate: [RootUserGuard],
         },
         { path: 'orders', component: OrdersComponent },
         {
