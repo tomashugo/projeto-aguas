@@ -41,4 +41,11 @@ export class ServiceBasketService {
 
     return this.http.get<any>(endpoint, this.httpOptions);
   }
+
+  getById(id: string): Observable<any> {
+    return this.http.get(
+      `${environment.API_URL}/load-service-basket/${id}`,
+      this.httpOptions
+    );
+  }
 }

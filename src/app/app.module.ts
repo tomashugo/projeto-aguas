@@ -100,6 +100,7 @@ import { AccountsComponent } from './pages/accounts/accounts.component';
 import { CreateAccountComponent } from './pages/create-account/create-account.component';
 import { EditAccountComponent } from './pages/edit-account/edit-account.component';
 import { ServiceBasketComponent } from './pages/service-basket/service-basket.component';
+import { ViewServiceBasketComponent } from './pages/view-service-basket/view-service-basket.component';
 
 @NgModule({
   declarations: [
@@ -159,6 +160,7 @@ import { ServiceBasketComponent } from './pages/service-basket/service-basket.co
     CreateAccountComponent,
     EditAccountComponent,
     ServiceBasketComponent,
+    ViewServiceBasketComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -231,6 +233,10 @@ import { ServiceBasketComponent } from './pages/service-basket/service-basket.co
             ),
         },
         { path: 'service-basket', component: ServiceBasketComponent },
+        {
+          path: 'service-basket/view/:id',
+          component: ViewServiceBasketComponent,
+        },
         { path: 'route', component: RouteComponent },
         { path: 'route/:skip', component: RouteComponent },
         { path: 'create-route', component: CreateRouteComponent },

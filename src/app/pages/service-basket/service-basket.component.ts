@@ -60,4 +60,8 @@ export class ServiceBasketComponent implements OnInit {
       },
     });
   }
+
+  viewServiceBasket(id: string): void {
+    this.router.navigate(['/service-basket/view', id]);
+  }
 }
