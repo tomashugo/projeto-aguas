@@ -51,6 +51,19 @@ export class LoginComponent implements OnInit {
         // eslint-disable-next-line @typescript-eslint/no-misused-promises
         next: async (response: any) => {
           localStorage.setItem('accessToken', response.accessToken);
+
+          // Buscar e exibir dados da conta logada
+          this.loginService.getUserData().then((observable) => {
+            observable.subscribe({
+              next: (accountData: any) => {
+                console.log('Dados da conta logada:', accountData);
+              },
+              error: (error: any) => {
+                console.error('Erro ao buscar dados da conta:', error);
+              },
+            });
+          });
+
           await this.router.navigate(['/home']);
           window.location.reload();
         },

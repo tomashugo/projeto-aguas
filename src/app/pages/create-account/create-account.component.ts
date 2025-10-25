@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../../services/account/account.service';
 import { ContractService } from '../../services/contract/contract.service';
-import { UserType } from '../../interfaces/user-type';
 
 export interface ContractModel {
   id: string;
@@ -21,7 +20,6 @@ export class CreateAccountComponent implements OnInit {
   createAccountForm: FormGroup;
   contracts: ContractModel[] = [];
   loading = false;
-  userTypes = UserType;
 
   constructor(
     private fb: FormBuilder,
@@ -35,7 +33,6 @@ export class CreateAccountComponent implements OnInit {
       password: ['', [Validators.required, Validators.minLength(6)]],
       passwordConfirmation: ['', [Validators.required]],
       root: [false],
-      userType: [UserType.ADMIN, [Validators.required]],
       contractId: ['', [Validators.required]],
     });
   }

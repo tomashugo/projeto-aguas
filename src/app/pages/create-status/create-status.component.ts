@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { StatusService } from '../../services/status/status.service';
-import { ContractService } from '../../services/contract/contract.service';
-import { ContractModel } from '../../interfaces/contract-model';
 import { ToastMessage } from '../../interfaces/toast-message';
 
 @Component({
@@ -13,11 +11,9 @@ import { ToastMessage } from '../../interfaces/toast-message';
 })
 export class CreateStatusComponent implements OnInit {
   history = window.history;
-  contractData: ContractModel[] = [];
 
   model = {
     name: '',
-    contractId: '',
   };
 
   showToast = false;
@@ -37,20 +33,10 @@ export class CreateStatusComponent implements OnInit {
     message: 'Erro ao criar status de serviço',
   };
 
-  constructor(
-    private statusService: StatusService,
-    private contractService: ContractService,
-    public router: Router
-  ) {}
+  constructor(private statusService: StatusService, public router: Router) {}
 
   async ngOnInit(): Promise<void> {
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-      },
-    });
+    // Component initialization
   }
 
   showToastMessage() {
@@ -62,11 +48,9 @@ export class CreateStatusComponent implements OnInit {
 
   onSubmit(statusForm: any) {
     const name = this.model.name;
-    const contractId = this.model.contractId;
 
     const statusData = {
       name,
-      contractId,
     };
 
     if (statusForm.valid) {

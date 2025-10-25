@@ -88,9 +88,14 @@ export class EditAccountComponent implements OnInit {
         delete formData.passwordConfirmation;
       }
 
-      this.accountService.updateAccount(this.accountId, formData).subscribe({
+      // Explicitly ensure root field is included (even if false)
+      const updateData = {
+        ...formData,
+        root: this.editAccountForm.get('root')?.value ?? false,
+      };
+
+      this.accountService.updateAccount(this.accountId, updateData).subscribe({
         next: (response) => {
-          console.log('Conta atualizada com sucesso:', response);
           this.router.navigate(['/accounts']);
         },
         error: (error) => {

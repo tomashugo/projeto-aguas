@@ -172,33 +172,6 @@
                 </div>
               </div>
 
-              <!-- Tipo de Usuário -->
-              <div>
-                <label
-                  for="userType"
-                  class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Tipo de Usuário *
-                </label>
-                <select
-                  id="userType"
-                  formControlName="userType"
-                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
-                >
-                  <option [value]="userTypes.ADMIN">Administrativo</option>
-                  <option [value]="userTypes.OPERATIONAL">Operacional</option>
-                </select>
-                <div
-                  *ngIf="
-                    createAccountForm.get('userType')?.invalid &&
-                    createAccountForm.get('userType')?.touched
-                  "
-                  class="mt-1 text-sm text-red-600"
-                >
-                  Tipo de usuário é obrigatório
-                </div>
-              </div>
-
               <!-- Root -->
               <div class="sm:col-span-2">
                 <div class="flex items-center">

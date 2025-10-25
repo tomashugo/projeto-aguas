@@ -1,4 +1,10 @@
 export enum UserType {
-  ADMIN = "ADMIN",
-  OPERATIONAL = "OPERATIONAL",
+  ADMIN = 'ADMIN',
+  OPERATIONAL = 'OPERATIONAL',
 }
+
+
+
+
+
+

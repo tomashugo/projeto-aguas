@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StatusService } from '../../services/status/status.service';
-import { ContractService } from '../../services/contract/contract.service';
-import { ContractModel } from '../../interfaces/contract-model';
 import { ToastMessage } from '../../interfaces/toast-message';
 
 @Component({
@@ -13,12 +11,10 @@ import { ToastMessage } from '../../interfaces/toast-message';
 })
 export class EditStatusComponent implements OnInit {
   history = window.history;
-  contractData: ContractModel[] = [];
   statusId: string = '';
 
   model = {
     name: '',
-    contractId: '',
   };
 
   showToast = false;
@@ -40,7 +36,6 @@ export class EditStatusComponent implements OnInit {
 
   constructor(
     private statusService: StatusService,
-    private contractService: ContractService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
@@ -49,21 +44,11 @@ export class EditStatusComponent implements OnInit {
     // Get status ID from route params
     this.statusId = this.route.snapshot.paramMap.get('id') || '';
 
-    // Load contracts
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-      },
-    });
-
     // Load status data
     this.statusService.getById(this.statusId).subscribe({
       next: (res: any) => {
         const status = res.status;
         this.model.name = status.name;
-        this.model.contractId = status.contractId;
       },
       error: (err) => {
         console.error('Error loading status:', err);
@@ -81,11 +66,9 @@ export class EditStatusComponent implements OnInit {
 
   onSubmit(statusForm: any) {
     const name = this.model.name;
-    const contractId = this.model.contractId;
 
     const statusData = {
       name,
-      contractId,
     };
 
     console.log('Status ID:', this.statusId);

@@ -40,31 +40,6 @@
                 />
               </div>
             </div>
-
-            <div class="col-span-4">
-              <label
-                for="contractId"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Contrato *</label
-              >
-              <div class="mt-2">
-                <select
-                  id="contractId"
-                  name="contractId"
-                  autocomplete="contractId"
-                  [(ngModel)]="model.contractId"
-                  required
-                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                >
-                  <option value="">Escolher contrato</option>
-                  @for (item of contractData;track item.id) {
-                  <option value="{{ item.id }}">
-                    {{ item.number }} - {{ item.contractor }}
-                  </option>
-                  }
-                </select>
-              </div>
-            </div>
           </div>
         </div>
         <div
