@@ -33,6 +33,7 @@ import {
   CircleChevronLeft,
   Handshake,
   Trash2,
+  Package,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -98,6 +99,7 @@ import { RootUserGuard } from './guards/root-user.guard';
 import { AccountsComponent } from './pages/accounts/accounts.component';
 import { CreateAccountComponent } from './pages/create-account/create-account.component';
 import { EditAccountComponent } from './pages/edit-account/edit-account.component';
+import { ServiceBasketComponent } from './pages/service-basket/service-basket.component';
 
 @NgModule({
   declarations: [
@@ -156,6 +158,7 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     AccountsComponent,
     CreateAccountComponent,
     EditAccountComponent,
+    ServiceBasketComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -196,6 +199,7 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
       CircleChevronLeft,
       Handshake,
       Trash2,
+      Package,
     }),
     RouterModule.forRoot(
       [
@@ -226,6 +230,7 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.ShowFileComponent
             ),
         },
+        { path: 'service-basket', component: ServiceBasketComponent },
         { path: 'route', component: RouteComponent },
         { path: 'route/:skip', component: RouteComponent },
         { path: 'create-route', component: CreateRouteComponent },
