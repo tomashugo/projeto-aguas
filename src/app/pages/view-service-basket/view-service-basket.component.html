@@ -1,5 +1,4 @@
 <div class="bg-slate-100 min-h-screen">
-  <adm-header></adm-header>
   <div class="px-4 py-10 sm:px-6 lg:px-8">
     <!-- Header -->
     <div class="mb-8">
@@ -181,10 +180,10 @@
                     >
                       {{ order.serviceType?.name || "-" }}
                     </td>
-                    <td
-                      class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
-                    >
-                      {{ order.status?.name || "-" }}
+                    <td class="whitespace-nowrap px-3 py-4 text-sm">
+                      <span [class]="getStatusBadgeClasses(order.status?.name)">
+                        {{ order.status?.name || "-" }}
+                      </span>
                     </td>
                     <td
                       class="whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6"
