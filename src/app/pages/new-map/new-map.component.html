@@ -1,8 +1,29 @@
 <div id="map-div" class="w-full h-full relative">
-    <google-map #googleMap width="100%" [height]="height" [zoom]="zoom" [center]="center">  
-        <map-marker #markerElem *ngFor="let marker of markers;let i = index" [position]="marker.position" [icon]="marker.icon" 
-        (mapClick)="openModal(marker)"/>
-        <map-polyline *ngFor="let polyline of polylines" [path]="polyline.path" [options]="polyline" />
-    </google-map>    
-    <new-modal *ngIf="selectedMarker" [marker]="selectedMarker" [equipe]="markersData[selectedMarkerId].equipe" [nota]="markersData[selectedMarkerId].nota" [instalacao]="markersData[selectedMarkerId].instalacao"></new-modal>
+  @if (isMapReady) {
+  <google-map
+    #googleMap
+    width="100%"
+    [height]="height"
+    [zoom]="zoom"
+    [center]="center"
+  >
+    @for (marker of markers; track marker; let i = $index) {
+    <map-marker
+      #markerElem
+      [position]="marker.position"
+      [icon]="marker.icon"
+      (mapClick)="openModal(marker)"
+    />
+    } @for (polyline of polylines; track polyline) {
+    <map-polyline [path]="polyline.path" [options]="polyline" />
+    }
+  </google-map>
+  } @if (selectedMarker) {
+  <new-modal
+    [marker]="selectedMarker"
+    [equipe]="markersData[selectedMarkerId].equipe"
+    [nota]="markersData[selectedMarkerId].nota"
+    [instalacao]="markersData[selectedMarkerId].instalacao"
+  ></new-modal>
+  }
 </div>
