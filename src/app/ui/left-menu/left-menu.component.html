@@ -186,9 +186,9 @@
               </svg>
             </span>
             <span class="sr-only">Seu perfil</span>
-            <span aria-hidden="true" *ngIf="accountData">{{
-              accountData.name
-            }}</span>
+            @if (accountData) {
+            <span aria-hidden="true">{{ accountData.name }}</span>
+            }
           </button>
           <div
             id="dropdownTop"

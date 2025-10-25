@@ -64,16 +64,12 @@
               <p class="mt-3 text-sm leading-6 text-gray-600">
                 Crie um nome único para identificar esta edição.
               </p>
-              <p
-                *ngIf="
-                  showErrorMessages &&
-                  form.controls['nome_edicao'].errors !== null &&
-                  form.controls['nome_edicao'].errors['required']
-                "
-                class="mt-3 text-sm leading-6 text-rose-600"
-              >
+              @if (showErrorMessages && form.controls['nome_edicao'].errors !==
+              null && form.controls['nome_edicao'].errors['required']) {
+              <p class="mt-3 text-sm leading-6 text-rose-600">
                 Campo obrigatório.
               </p>
+              }
             </div>
           </div>
 
@@ -97,19 +93,16 @@
                   {{ up.originalname }}
                 </option>
               </select>
-              <p *ngIf="qtClients" class="mt-3 text-sm leading-6 text-gray-600">
+              @if (qtClients) {
+              <p class="mt-3 text-sm leading-6 text-gray-600">
                 {{ qtClients }} clientes selecionados
               </p>
-              <p
-                *ngIf="
-                  showErrorMessages &&
-                  form.controls['base'].errors !== null &&
-                  form.controls['base'].errors['required']
-                "
-                class="mt-3 text-sm leading-6 text-rose-600"
-              >
+              } @if (showErrorMessages && form.controls['base'].errors !== null
+              && form.controls['base'].errors['required']) {
+              <p class="mt-3 text-sm leading-6 text-rose-600">
                 Campo obrigatório.
               </p>
+              }
             </div>
           </div>
 
@@ -430,37 +423,23 @@
                 class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
               />
             </div>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['qt_coletores'].errors !== null &&
-                form.controls['qt_coletores'].errors['required']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            @if (showErrorMessages && form.controls['qt_coletores'].errors !==
+            null && form.controls['qt_coletores'].errors['required']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Campo obrigatório.
             </p>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['qt_coletores'].errors !== null &&
-                form.controls['qt_coletores'].errors['min']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            } @if (showErrorMessages && form.controls['qt_coletores'].errors !==
+            null && form.controls['qt_coletores'].errors['min']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Valor mínimo:
               {{ form.controls["qt_coletores"].errors["min"].min }}.
             </p>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['qt_coletores'].errors !== null &&
-                form.controls['qt_coletores'].errors['pattern']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            } @if (showErrorMessages && form.controls['qt_coletores'].errors !==
+            null && form.controls['qt_coletores'].errors['pattern']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Somente números são aceitos.
             </p>
+            }
           </div>
 
           <div class="sm:col-span-2">
@@ -479,36 +458,22 @@
                 class="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
               />
             </div>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['qt_notas'].errors !== null &&
-                form.controls['qt_notas'].errors['required']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            @if (showErrorMessages && form.controls['qt_notas'].errors !== null
+            && form.controls['qt_notas'].errors['required']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Campo obrigatório.
             </p>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['qt_notas'].errors !== null &&
-                form.controls['qt_notas'].errors['min']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            } @if (showErrorMessages && form.controls['qt_notas'].errors !==
+            null && form.controls['qt_notas'].errors['min']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Valor mínimo: {{ form.controls["qt_notas"].errors["min"].min }}.
             </p>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['qt_notas'].errors !== null &&
-                form.controls['qt_notas'].errors['pattern']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            } @if (showErrorMessages && form.controls['qt_notas'].errors !==
+            null && form.controls['qt_notas'].errors['pattern']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Somente números são aceitos.
             </p>
+            }
           </div>
 
           <div class="col-span-full">
@@ -529,25 +494,21 @@
             <p class="mt-3 text-sm leading-6 text-gray-600">
               Cole aqui os coletores no formato NOME DO LIDER,NOME DO COLETOR.
             </p>
-            <p
-              *ngIf="showErrorMessages && form.errors?.['collectorValidatorError'].errors !== null && form.errors?.['collectorValidatorError']"
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            @if (showErrorMessages &&
+            form.errors?.['collectorValidatorError'].errors !== null &&
+            form.errors?.['collectorValidatorError']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Quantidade de Coletores
               {{form.errors?.['collectorValidatorError'].qt_coletores}} porém
               {{form.errors?.['collectorValidatorError'].qt_dados_coletores}}
               informados no campo 'Dados de coletores'
             </p>
-            <p
-              *ngIf="
-                showErrorMessages &&
-                form.controls['dados_coletores'].errors !== null &&
-                form.controls['dados_coletores'].errors['required']
-              "
-              class="mt-3 text-sm leading-6 text-rose-600"
-            >
+            } @if (showErrorMessages && form.controls['dados_coletores'].errors
+            !== null && form.controls['dados_coletores'].errors['required']) {
+            <p class="mt-3 text-sm leading-6 text-rose-600">
               Campo obrigatório.
             </p>
+            }
           </div>
         </div>
       </div>
@@ -650,8 +611,8 @@
       </button>
     </div>
   </form>
+  @if (showToast) {
   <div
-    *ngIf="showToast"
     class="pointer-events drop-shadow-lg fixed inset-x-0 top-3 sm:flex sm:justify-center sm:px-6 sm:pb-5 lg:px-8"
   >
     <div
@@ -682,4 +643,5 @@
       </button>
     </div>
   </div>
+  }
 </div>

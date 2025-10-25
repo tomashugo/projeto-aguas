@@ -82,10 +82,8 @@
     </div>
   </div>
 
-  <div
-    *ngIf="tabSelected == 'skills'"
-    class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8"
-  >
+  @if (tabSelected == 'skills') {
+  <div class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -152,11 +150,8 @@
       </div>
     </div>
   </div>
-
-  <div
-    *ngIf="tabSelected == 'setup'"
-    class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8"
-  >
+  } @if (tabSelected == 'setup') {
+  <div class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -219,11 +214,8 @@
       </div>
     </div>
   </div>
-
-  <div
-    *ngIf="tabSelected == 'vehicles'"
-    class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8"
-  >
+  } @if (tabSelected == 'vehicles') {
+  <div class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -315,11 +307,8 @@
       </div>
     </div>
   </div>
-
-  <div
-    *ngIf="tabSelected == 'priorities'"
-    class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8"
-  >
+  } @if (tabSelected == 'priorities') {
+  <div class="rounded-lg border-gray-900 px-4 sm:px-6 lg:px-8">
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -371,6 +360,7 @@
       </div>
     </div>
   </div>
+  }
 </div>
 
 <modal-edit-config

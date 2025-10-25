@@ -34,15 +34,10 @@
                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
                   placeholder="Digite o nome completo"
                 />
-                <div
-                  *ngIf="
-                    createAccountForm.get('name')?.invalid &&
-                    createAccountForm.get('name')?.touched
-                  "
-                  class="mt-1 text-sm text-red-600"
-                >
-                  Nome é obrigatório
-                </div>
+                @if (createAccountForm.get('name')?.invalid &&
+                createAccountForm.get('name')?.touched) {
+                <div class="mt-1 text-sm text-red-600">Nome é obrigatório</div>
+                }
               </div>
 
               <!-- Email -->
@@ -61,22 +56,16 @@
                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
                   placeholder="Digite o email"
                 />
-                <div
-                  *ngIf="
-                    createAccountForm.get('email')?.invalid &&
-                    createAccountForm.get('email')?.touched
-                  "
-                  class="mt-1 text-sm text-red-600"
-                >
-                  <span
-                    *ngIf="createAccountForm.get('email')?.errors?.['required']"
-                    >Email é obrigatório</span
-                  >
-                  <span
-                    *ngIf="createAccountForm.get('email')?.errors?.['email']"
-                    >Email inválido</span
-                  >
+                @if (createAccountForm.get('email')?.invalid &&
+                createAccountForm.get('email')?.touched) {
+                <div class="mt-1 text-sm text-red-600">
+                  @if (createAccountForm.get('email')?.errors?.['required']) {
+                  <span>Email é obrigatório</span>
+                  } @if (createAccountForm.get('email')?.errors?.['email']) {
+                  <span>Email inválido</span>
+                  }
                 </div>
+                }
               </div>
 
               <!-- Senha -->
@@ -95,22 +84,18 @@
                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
                   placeholder="Digite a senha"
                 />
-                <div
-                  *ngIf="
-                    createAccountForm.get('password')?.invalid &&
-                    createAccountForm.get('password')?.touched
-                  "
-                  class="mt-1 text-sm text-red-600"
-                >
-                  <span
-                    *ngIf="createAccountForm.get('password')?.errors?.['required']"
-                    >Senha é obrigatória</span
-                  >
-                  <span
-                    *ngIf="createAccountForm.get('password')?.errors?.['minlength']"
-                    >Senha deve ter pelo menos 6 caracteres</span
-                  >
+                @if (createAccountForm.get('password')?.invalid &&
+                createAccountForm.get('password')?.touched) {
+                <div class="mt-1 text-sm text-red-600">
+                  @if (createAccountForm.get('password')?.errors?.['required'])
+                  {
+                  <span>Senha é obrigatória</span>
+                  } @if
+                  (createAccountForm.get('password')?.errors?.['minlength']) {
+                  <span>Senha deve ter pelo menos 6 caracteres</span>
+                  }
                 </div>
+                }
               </div>
 
               <!-- Confirmação de Senha -->
@@ -129,15 +114,12 @@
                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm"
                   placeholder="Confirme a senha"
                 />
-                <div
-                  *ngIf="
-                    createAccountForm.get('passwordConfirmation')?.invalid &&
-                    createAccountForm.get('passwordConfirmation')?.touched
-                  "
-                  class="mt-1 text-sm text-red-600"
-                >
+                @if (createAccountForm.get('passwordConfirmation')?.invalid &&
+                createAccountForm.get('passwordConfirmation')?.touched) {
+                <div class="mt-1 text-sm text-red-600">
                   Confirmação de senha é obrigatória
                 </div>
+                }
               </div>
 
               <!-- Contrato -->
@@ -161,15 +143,12 @@
                     {{ contract.number }} - {{ contract.contractor }}
                   </option>
                 </select>
-                <div
-                  *ngIf="
-                    createAccountForm.get('contractId')?.invalid &&
-                    createAccountForm.get('contractId')?.touched
-                  "
-                  class="mt-1 text-sm text-red-600"
-                >
+                @if (createAccountForm.get('contractId')?.invalid &&
+                createAccountForm.get('contractId')?.touched) {
+                <div class="mt-1 text-sm text-red-600">
                   Contrato é obrigatório
                 </div>
+                }
               </div>
 
               <!-- Root -->
@@ -205,11 +184,13 @@
                 [disabled]="createAccountForm.invalid || loading"
                 class="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span *ngIf="loading" class="mr-2">
+                @if (loading) {
+                <span class="mr-2">
                   <div
                     class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"
                   ></div>
                 </span>
+                }
                 {{ loading ? "Criando..." : "Criar Usuário" }}
               </button>
             </div>

@@ -1,7 +1,5 @@
-<div
-  *ngIf="company === 'Aegea'"
-  class="px-4 py-10 sm:px-6 lg:px-8 bg-slate-100 min-h-screen"
->
+@if (company === 'Aegea') {
+<div class="px-4 py-10 sm:px-6 lg:px-8 bg-slate-100 min-h-screen">
   <div>
     <div>
       <nav class="hidden sm:flex" aria-label="Breadcrumb">
@@ -165,13 +163,18 @@
                     {{ filter.qty_roteiro }}
                   </td>
                   <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
-                    <svg-valid *ngIf="filter.roteirizado" />
-                    <svg-info *ngIf="!filter.roteirizado" />
+                    @if (filter.roteirizado) {
+                    <svg-valid />
+                    } @if (!filter.roteirizado) {
+                    <svg-info />
+                    }
                   </td>
                   <td class="whitespace-nowrap px-3 py-4 pr-4 text-sm">
-                    <a *ngIf="filter.roteirizado" [href]="filter.linkDownload">
+                    @if (filter.roteirizado) {
+                    <a [href]="filter.linkDownload">
                       <svg-download class="cursor-pointer" />
                     </a>
+                    }
                   </td>
                   <td class="whitespace-nowrap px-3 py-4 pr-4 text-sm">
                     <svg-delete
@@ -207,13 +210,14 @@
                 </p>
               </div>
               <div class="flex flex-1 justify-between sm:justify-end">
+                @if (skip > 0) {
                 <a
-                  *ngIf="skip > 0"
                   (click)="previousRoutePage()"
                   class="cursor-pointer relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0"
                 >
                   Anterior
                 </a>
+                }
                 <a
                   data-target="#"
                   (click)="nextRoutePage()"
@@ -229,11 +233,8 @@
     </div>
   </div>
 </div>
-
-<div
-  *ngIf="company === 'Light'"
-  class="bg-slate-100 px-4 py-10 sm:px-6 lg:px-8 min-h-screen"
->
+} @if (company === 'Light') {
+<div class="bg-slate-100 px-4 py-10 sm:px-6 lg:px-8 min-h-screen">
   <div>
     <div>
       <nav class="hidden sm:flex" aria-label="Breadcrumb">
@@ -382,13 +383,14 @@
                 </p>
               </div>
               <div class="flex flex-1 justify-between sm:justify-end">
+                @if (skip > 0) {
                 <a
-                  *ngIf="skip > 0"
                   (click)="previousRoutePage()"
                   class="cursor-pointer relative inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-100 focus-visible:outline-offset-0"
                 >
                   Anterior
                 </a>
+                }
                 <a
                   data-target="#"
                   (click)="nextRoutePage()"
@@ -404,6 +406,7 @@
     </div>
   </div>
 </div>
+}
 
 <modal-delete
   [itemId]="itemId"

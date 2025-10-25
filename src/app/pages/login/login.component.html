@@ -59,13 +59,9 @@
               class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-200 bg-white/50 backdrop-blur-sm"
             />
           </div>
-          <p
-            *ngIf="
-              form.controls['email'].errors !== null &&
-              form.controls['email'].errors['required']
-            "
-            class="mt-2 text-sm text-red-600 flex items-center"
-          >
+          @if (form.controls['email'].errors !== null &&
+          form.controls['email'].errors['required']) {
+          <p class="mt-2 text-sm text-red-600 flex items-center">
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -75,13 +71,9 @@
             </svg>
             Campo obrigatório.
           </p>
-          <p
-            *ngIf="
-              form.controls['email'].errors !== null &&
-              form.controls['email'].errors['email']
-            "
-            class="mt-2 text-sm text-red-600 flex items-center"
-          >
+          } @if (form.controls['email'].errors !== null &&
+          form.controls['email'].errors['email']) {
+          <p class="mt-2 text-sm text-red-600 flex items-center">
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -91,6 +83,7 @@
             </svg>
             Formato de e-mail inválido.
           </p>
+          }
         </div>
 
         <!-- Campo Senha -->
@@ -130,13 +123,9 @@
               class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors duration-200 bg-white/50 backdrop-blur-sm"
             />
           </div>
-          <p
-            *ngIf="
-              form.controls['password'].errors !== null &&
-              form.controls['password'].errors['required']
-            "
-            class="mt-2 text-sm text-red-600 flex items-center"
-          >
+          @if (form.controls['password'].errors !== null &&
+          form.controls['password'].errors['required']) {
+          <p class="mt-2 text-sm text-red-600 flex items-center">
             <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fill-rule="evenodd"
@@ -146,6 +135,7 @@
             </svg>
             Campo obrigatório.
           </p>
+          }
         </div>
 
         <!-- Botão de Login -->
