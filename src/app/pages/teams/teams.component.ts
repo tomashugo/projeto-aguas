@@ -38,6 +38,6 @@ export class TeamsComponent implements OnInit {
   }
 
   editTeam(teamId: string): void {
-    this.router.navigate(['/teams/edit', teamId]);
+    this.router.navigate(['/vehicles/edit', teamId]);
   }
 }

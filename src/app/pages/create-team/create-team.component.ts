@@ -33,13 +33,13 @@ export class CreateTeamComponent implements OnInit {
   successMessage: ToastMessage = {
     title: 'Sucesso',
     color: 'bg-emerald-500',
-    message: 'Team Criado',
+    message: 'Veículo Criado',
   };
 
   errorMessage: ToastMessage = {
     title: 'Erro',
     color: 'bg-rose-500',
-    message: 'Erro ao criar team',
+    message: 'Erro ao criar veículo',
   };
 
   constructor(

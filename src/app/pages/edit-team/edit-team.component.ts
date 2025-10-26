@@ -34,13 +34,13 @@ export class EditTeamComponent implements OnInit {
   successMessage: ToastMessage = {
     title: 'Sucesso',
     color: 'bg-emerald-500',
-    message: 'Team Atualizado',
+    message: 'Veículo Atualizado',
   };
 
   errorMessage: ToastMessage = {
     title: 'Erro',
     color: 'bg-rose-500',
-    message: 'Erro ao atualizar team',
+    message: 'Erro ao atualizar veículo',
   };
 
   constructor(
@@ -80,7 +80,7 @@ export class EditTeamComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error loading team:', err);
-        this.router.navigate(['/teams']);
+        this.router.navigate(['/vehicles']);
       },
     });
   }
@@ -107,7 +107,7 @@ export class EditTeamComponent implements OnInit {
             this.toastMessage = this.successMessage;
             this.showToastMessage();
             setTimeout(() => {
-              this.router.navigate(['/teams']);
+              this.router.navigate(['/vehicles']);
             }, 2000);
           },
           error: (err) => {

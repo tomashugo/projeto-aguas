@@ -34,6 +34,7 @@ import {
   Handshake,
   Trash2,
   Package,
+  Truck,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -194,6 +195,7 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
       Handshake,
       Trash2,
       Package,
+      Truck,
     }),
     RouterModule.forRoot(
       [
@@ -295,9 +297,9 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
         { path: 'skills', component: SkillsComponent },
         { path: 'skills/create', component: CreateSkillComponent },
         { path: 'skills/edit/:id', component: EditSkillComponent },
-        { path: 'teams', component: TeamsComponent },
-        { path: 'teams/create', component: CreateTeamComponent },
-        { path: 'teams/edit/:id', component: EditTeamComponent },
+        { path: 'vehicles', component: TeamsComponent },
+        { path: 'vehicles/create', component: CreateTeamComponent },
+        { path: 'vehicles/edit/:id', component: EditTeamComponent },
         { path: 'consumer-units', component: ConsumerUnitsComponent },
         {
           path: 'consumer-units/create',

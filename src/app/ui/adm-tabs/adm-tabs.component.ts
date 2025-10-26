@@ -48,7 +48,12 @@ export class AdmTabsComponent implements OnInit {
       requiresRoot: false,
     },
     { name: 'Skill', route: '/skills', icon: 'settings', requiresRoot: false },
-    { name: 'Equipe', route: '/teams', icon: 'users', requiresRoot: false },
+    {
+      name: 'Veículos',
+      route: '/vehicles',
+      icon: 'truck',
+      requiresRoot: false,
+    },
     {
       name: 'Unidade Consumidora',
       route: '/consumer-units',
