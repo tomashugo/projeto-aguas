@@ -107,12 +107,16 @@
             </dd>
           </div>
 
-          <!-- ID do Contrato -->
+          <!-- Contrato -->
           @if (fileData.contractId) {
           <div>
-            <dt class="text-sm font-medium text-gray-500">ID do Contrato</dt>
-            <dd class="mt-1 text-sm text-gray-900 font-mono">
-              {{ fileData.contractId }}
+            <dt class="text-sm font-medium text-gray-500">Contrato</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              @if (contractData) {
+              {{ getContractDisplay() }}
+              } @else {
+              <span class="text-gray-400">Carregando...</span>
+              }
             </dd>
           </div>
           }

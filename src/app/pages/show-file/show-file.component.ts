@@ -4,6 +4,8 @@ import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { ContractService } from 'src/app/services/contract/contract.service';
+import { ContractModel } from 'src/app/interfaces/contract-model';
 
 export interface UploadedFileModel {
   id: string;
@@ -38,6 +40,7 @@ export class ShowFileComponent implements OnInit {
   fileData!: UploadedFileModel;
   loading = true;
   error = false;
+  contractData: ContractModel | null = null;
 
   accessToken = localStorage.getItem('accessToken') as string;
 
@@ -54,7 +57,8 @@ export class ShowFileComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    private contractService: ContractService
   ) {}
 
   ngOnInit(): void {
@@ -72,6 +76,7 @@ export class ShowFileComponent implements OnInit {
         next: (data) => {
           console.log('File data:', data);
           this.fileData = data;
+          this.loadContractData();
           this.loading = false;
         },
         error: (error) => {
@@ -80,6 +85,27 @@ export class ShowFileComponent implements OnInit {
           this.loading = false;
         },
       });
+  }
+
+  loadContractData(): void {
+    if (this.fileData?.contractId) {
+      this.contractService.getById(this.fileData.contractId).subscribe({
+        next: (res: any) => {
+          this.contractData = res.contract;
+        },
+        error: (err) => {
+          console.error('Erro ao carregar dados do contrato:', err);
+          this.contractData = null;
+        },
+      });
+    }
+  }
+
+  getContractDisplay(): string {
+    if (!this.contractData) {
+      return '-';
+    }
+    return `${this.contractData.number} - ${this.contractData.contractor}`;
   }
 
   goBack(): void {
