@@ -21,6 +21,16 @@ export function formatDateBR(isoString: string): string {
   return `${dia}/${mes}/${ano} às ${horas}:${minutos}`;
 }
 
+export function formatDateOnly(isoString: string): string {
+  if (!isoString) return '';
+
+  // Extrai apenas a parte da data (YYYY-MM-DD) e ignora o horário
+  const datePart = isoString.split('T')[0];
+  const [year, month, day] = datePart.split('-');
+
+  return `${day}/${month}/${year}`;
+}
+
 @Component({
   selector: 'app-service-basket',
   templateUrl: './service-basket.component.html',
@@ -51,7 +61,7 @@ export class ServiceBasketComponent implements OnInit {
         res.serviceBaskets?.forEach((item: ServiceBasketModel) => {
           item.createdAt = formatDateBR(item.createdAt);
           item.updatedAt = formatDateBR(item.updatedAt);
-          item.plannedDate = formatDateBR(item.plannedDate);
+          item.plannedDate = formatDateOnly(item.plannedDate);
           this.serviceBasketData.push(item);
         });
       },
