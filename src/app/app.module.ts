@@ -38,10 +38,8 @@ import {
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
-import { CreateRouteComponent } from './pages/create-route/create-route.component';
 import { LoginComponent } from './pages/login/login.component';
 import { MapComponent } from './pages/map/map.component';
-import { RouteDetailComponent } from './pages/route-detail/route-detail.component';
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component';
 import { IconsModule } from './ui/icons/icons.module';
 import { ValidComponent } from './ui/icons/valid/valid.component';
@@ -94,7 +92,6 @@ import { RootUserGuard } from './guards/root-user.guard';
 import { AccountsComponent } from './pages/accounts/accounts.component';
 import { CreateAccountComponent } from './pages/create-account/create-account.component';
 import { EditAccountComponent } from './pages/edit-account/edit-account.component';
-import { ViewServiceBasketComponent } from './pages/view-service-basket/view-service-basket.component';
 
 @NgModule({
   declarations: [
@@ -103,8 +100,6 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
     MapTopbarComponent,
     DropdownMenuComponent,
     ModalComponent,
-    CreateRouteComponent,
-    RouteDetailComponent,
     LoginComponent,
     ToggleButtonComponent,
     MobileComponent,
@@ -147,7 +142,6 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
     AccountsComponent,
     CreateAccountComponent,
     EditAccountComponent,
-    ViewServiceBasketComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -241,7 +235,10 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
         },
         {
           path: 'service-basket/view/:id',
-          component: ViewServiceBasketComponent,
+          loadComponent: () =>
+            import(
+              './pages/view-service-basket/view-service-basket.component'
+            ).then((m) => m.ViewServiceBasketComponent),
         },
         {
           path: 'route',
@@ -257,8 +254,20 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
               (m) => m.RouteComponent
             ),
         },
-        { path: 'create-route', component: CreateRouteComponent },
-        { path: 'route-detail/:id', component: RouteDetailComponent },
+        {
+          path: 'create-route',
+          loadComponent: () =>
+            import('./pages/create-route/create-route.component').then(
+              (m) => m.CreateRouteComponent
+            ),
+        },
+        {
+          path: 'route-detail/:id',
+          loadComponent: () =>
+            import('./pages/route-detail/route-detail.component').then(
+              (m) => m.RouteDetailComponent
+            ),
+        },
         { path: 'login', component: LoginComponent },
         { path: 'mobile', component: MobileComponent },
         { path: 'config', component: ConfigComponent },

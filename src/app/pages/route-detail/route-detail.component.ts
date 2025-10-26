@@ -7,6 +7,8 @@ import {
   HttpHeaders,
 } from '@angular/common/http';
 import { Component, Inject, DOCUMENT } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import {
   AbstractControlOptions,
   FormBuilder,
@@ -23,7 +25,8 @@ import { ToastMessage } from 'src/app/interfaces/toast-message';
 
 @Component({
   templateUrl: './route-detail.component.html',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
 })
 export class RouteDetailComponent {
   validUploads!: any;

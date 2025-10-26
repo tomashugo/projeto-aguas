@@ -534,13 +534,19 @@
             <div class="mt-6 space-y-6">
               <div class="relative flex gap-x-3">
                 <div class="flex h-6 items-center">
-                  <toggle-button
-                    [defaultValue]="includeComunidades"
-                    (value)="changeIncludeComunidades($event)"
+                  <input
+                    id="includeComunidades"
+                    name="includeComunidades"
+                    type="checkbox"
+                    [checked]="includeComunidades"
+                    (change)="changeIncludeComunidades($event.target.checked)"
+                    class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                   />
                 </div>
                 <div class="text-sm leading-6">
-                  <label for="comments" class="font-medium text-gray-900"
+                  <label
+                    for="includeComunidades"
+                    class="font-medium text-gray-900"
                     >Comunidades</label
                   >
                   <p class="text-gray-500">
@@ -558,13 +564,17 @@
             <div class="mt-6 space-y-6">
               <div class="relative flex gap-x-3">
                 <div class="flex h-6 items-center">
-                  <toggle-button
-                    [defaultValue]="includeOnlyRede"
-                    (value)="changeIncludeOnlyRede($event)"
+                  <input
+                    id="includeOnlyRede"
+                    name="includeOnlyRede"
+                    type="checkbox"
+                    [checked]="includeOnlyRede"
+                    (change)="changeIncludeOnlyRede($event.target.checked)"
+                    class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600"
                   />
                 </div>
                 <div class="text-sm leading-6">
-                  <label for="comments" class="font-medium text-gray-900"
+                  <label for="includeOnlyRede" class="font-medium text-gray-900"
                     >Rede de água</label
                   >
                   <p class="text-gray-500">

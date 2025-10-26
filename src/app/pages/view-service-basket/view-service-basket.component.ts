@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   ServiceBasketService,
@@ -24,7 +25,8 @@ export function formatDateBR(isoString: string): string {
   selector: 'app-view-service-basket',
   templateUrl: './view-service-basket.component.html',
   styleUrl: './view-service-basket.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule],
 })
 export class ViewServiceBasketComponent implements OnInit {
   serviceBasket: ServiceBasketModel | null = null;

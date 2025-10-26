@@ -7,6 +7,8 @@ import {
   HttpHeaders,
 } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import {
   AbstractControlOptions,
   FormBuilder,
@@ -20,7 +22,8 @@ import { ColectorValidator } from 'src/form-validators/colector-validator';
 
 @Component({
   templateUrl: './create-route.component.html',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
 })
 export class CreateRouteComponent implements OnInit {
   validUploads!: any;
