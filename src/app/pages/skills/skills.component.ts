@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 import { SkillModel } from 'src/app/interfaces/skill-model';
 import { SkillService } from 'src/app/services/skill/skill.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -18,7 +22,13 @@ export function formatDateBR(isoString: string): string {
   selector: 'app-skills',
   templateUrl: './skills.component.html',
   styleUrl: './skills.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+  ],
 })
 export class SkillsComponent implements OnInit {
   skillData: SkillModel[] = [];

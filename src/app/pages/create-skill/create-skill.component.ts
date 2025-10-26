@@ -1,15 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { SkillService } from 'src/app/services/skill/skill.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-create-skill',
   templateUrl: './create-skill.component.html',
   styleUrl: './create-skill.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class CreateSkillComponent implements OnInit {
   history = window.history;

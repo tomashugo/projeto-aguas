@@ -53,14 +53,11 @@ import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { SkillsComponent } from './pages/skills/skills.component';
-import { CreateSkillComponent } from './pages/create-skill/create-skill.component';
 import { EditSkillComponent } from './pages/edit-skill/edit-skill.component';
 import { TeamsComponent } from './pages/teams/teams.component';
 import { CreateTeamComponent } from './pages/create-team/create-team.component';
 import { EditTeamComponent } from './pages/edit-team/edit-team.component';
 import { ConsumerUnitsComponent } from './pages/consumer-units/consumer-units.component';
-import { CreateConsumerUnitComponent } from './pages/create-consumer-unit/create-consumer-unit.component';
 import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
 import { ServiceTypesComponent } from './pages/service-types/service-types.component';
 import { CreateServiceTypeComponent } from './pages/create-service-type/create-service-type.component';
@@ -85,14 +82,11 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     ModalComponent,
     ToggleButtonComponent,
     CreateContactComponent,
-    SkillsComponent,
-    CreateSkillComponent,
     EditSkillComponent,
     TeamsComponent,
     CreateTeamComponent,
     EditTeamComponent,
     ConsumerUnitsComponent,
-    CreateConsumerUnitComponent,
     EditConsumerUnitComponent,
     ServiceTypesComponent,
     CreateServiceTypeComponent,
@@ -343,8 +337,20 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.ContactComponent
             ),
         },
-        { path: 'skills', component: SkillsComponent },
-        { path: 'skills/create', component: CreateSkillComponent },
+        {
+          path: 'skills',
+          loadComponent: () =>
+            import('./pages/skills/skills.component').then(
+              (m) => m.SkillsComponent
+            ),
+        },
+        {
+          path: 'skills/create',
+          loadComponent: () =>
+            import('./pages/create-skill/create-skill.component').then(
+              (m) => m.CreateSkillComponent
+            ),
+        },
         { path: 'skills/edit/:id', component: EditSkillComponent },
         { path: 'vehicles', component: TeamsComponent },
         { path: 'vehicles/create', component: CreateTeamComponent },
@@ -352,7 +358,10 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
         { path: 'consumer-units', component: ConsumerUnitsComponent },
         {
           path: 'consumer-units/create',
-          component: CreateConsumerUnitComponent,
+          loadComponent: () =>
+            import(
+              './pages/create-consumer-unit/create-consumer-unit.component'
+            ).then((m) => m.CreateConsumerUnitComponent),
         },
         {
           path: 'consumer-units/edit/:id',
