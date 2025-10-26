@@ -30,6 +30,9 @@ import { ValidComponent } from 'src/app/ui/icons/valid/valid.component';
 import { NotValidComponent } from 'src/app/ui/icons/not-valid/not-valid.component';
 import { InfoComponent } from 'src/app/ui/icons/info/info.component';
 import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
+import { UserService } from 'src/app/services/user/user.service';
+import { ContractService } from 'src/app/services/contract/contract.service';
+import { ContractModel } from 'src/app/interfaces/contract-model';
 
 export interface OrderFieldMapping {
   modelField: string;
@@ -60,9 +63,11 @@ export interface OrderField {
 export class BaseComponent implements OnInit {
   @ViewChild('formInput') formInput!: any;
 
-  contractId: string = '3133194a-778f-4c96-8683-2d78a2f82342';
+  contractId: string = '';
   origin: string = 'Importação';
   status: string = 'Aberto';
+  isRootUser: boolean = false;
+  contractData: ContractModel[] = [];
 
   showToast = false;
   loading = false;
@@ -125,7 +130,9 @@ export class BaseComponent implements OnInit {
     private readonly fb: FormBuilder,
     private readonly fileUploadService: FileUploadService,
     private readonly route: ActivatedRoute,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly userService: UserService,
+    private readonly contractService: ContractService
   ) {
     this.form = this.fb.group({
       file: null,
@@ -214,6 +221,39 @@ export class BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.getFiles();
+    this.initializeContractSelection();
+  }
+
+  initializeContractSelection(): void {
+    this.isRootUser = this.userService.isRootUser();
+    
+    if (this.isRootUser) {
+      // Para usuários root, carregar lista de contratos
+      this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+        },
+        error: (err) => {
+          console.error('Erro ao carregar contratos:', err);
+        }
+      });
+    } else {
+      // Para usuários não-root, usar contractId da conta
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        this.contractId = accountData.contractId;
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta'
+        };
+        this.showToastMessage();
+      }
+    }
   }
 
   showToastMessage(): void {
@@ -247,6 +287,18 @@ export class BaseComponent implements OnInit {
         title: 'Erro',
         color: 'bg-rose-500',
         message: 'Nenhum arquivo selecionado',
+      };
+      this.showToastMessage();
+      this.loading = false;
+      return;
+    }
+
+    // Validar se contractId está definido
+    if (!this.contractId) {
+      this.toastMessage = {
+        title: 'Erro',
+        color: 'bg-rose-500',
+        message: 'Por favor, selecione um contrato antes de fazer o upload',
       };
       this.showToastMessage();
       this.loading = false;

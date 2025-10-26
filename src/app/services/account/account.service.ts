@@ -10,6 +10,7 @@ export interface AccountModel {
   email: string;
   root: boolean;
   userType: UserType;
+  contractId: string;
   createdAt: string;
   updatedAt: string;
 }

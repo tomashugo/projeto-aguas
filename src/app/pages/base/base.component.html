@@ -28,6 +28,44 @@
     <!-- Field Mapping Section -->
     @if (!mappingCompleted) {
     <div class="mt-8">
+      <!-- Contract Selection Section (only for root users) -->
+      @if (isRootUser) {
+      <div class="mb-6">
+        <div
+          class="bg-white shadow-sm outline outline-1 outline-gray-900/5 rounded-xl dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+        >
+          <div class="px-6 py-4">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">
+              Seleção de Contrato
+            </h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              Selecione o contrato para o qual deseja fazer o upload do arquivo.
+            </p>
+            <div class="max-w-md">
+              <label
+                for="contractId"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
+                Contrato *
+              </label>
+              <select
+                id="contractId"
+                [(ngModel)]="contractId"
+                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              >
+                <option value="">Escolher contrato</option>
+                @for (item of contractData; track item.id) {
+                <option value="{{ item.id }}">
+                  {{ item.number }} - {{ item.contractor }}
+                </option>
+                }
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      }
+      
       <div
         class="bg-white shadow-sm outline outline-1 outline-gray-900/5 rounded-xl dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
       >
