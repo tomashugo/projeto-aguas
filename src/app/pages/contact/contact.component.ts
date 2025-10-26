@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ContactModel } from 'src/app/interfaces/contact-model';
 import { ContactService } from 'src/app/services/contact/contact.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -22,7 +26,13 @@ export function formatDateBR(isoString: string): string {
   selector: 'app-contact',
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+    LucideAngularModule,
+  ],
 })
 export class ContactComponent implements OnInit {
   contactData: ContactModel[] = [];

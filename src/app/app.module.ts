@@ -51,13 +51,10 @@ import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
 import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
-import { ContactComponent } from './pages/contact/contact.component';
 import { PlansComponent } from './pages/plans/plans.component';
 import { CreatePlanComponent } from './pages/create-plan/create-plan.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
-import { CreateContractComponent } from './pages/create-contract/create-contract.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { EditContractComponent } from './pages/edit-contract/edit-contract.component';
 import { EditContactComponent } from './pages/edit-contact/edit-contact.component';
 import { EditPlanComponent } from './pages/edit-plan/edit-plan.component';
 import { BusinessPartnerComponent } from './pages/business-partner/business-partner.component';
@@ -94,12 +91,9 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     DropdownMenuComponent,
     ModalComponent,
     ToggleButtonComponent,
-    ContactComponent,
     PlansComponent,
     CreatePlanComponent,
-    CreateContractComponent,
     CreateContactComponent,
-    EditContractComponent,
     EditContactComponent,
     EditPlanComponent,
     BusinessPartnerComponent,
@@ -282,15 +276,27 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
         },
         {
           path: 'contracts/create',
-          component: CreateContractComponent,
+          loadComponent: () =>
+            import('./pages/create-contract/create-contract.component').then(
+              (m) => m.CreateContractComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {
           path: 'contracts/edit/:id',
-          component: EditContractComponent,
+          loadComponent: () =>
+            import('./pages/edit-contract/edit-contract.component').then(
+              (m) => m.EditContractComponent
+            ),
           canActivate: [RootUserGuard],
         },
-        { path: 'contacts', component: ContactComponent },
+        {
+          path: 'contacts',
+          loadComponent: () =>
+            import('./pages/contact/contact.component').then(
+              (m) => m.ContactComponent
+            ),
+        },
         { path: 'contacts/edit/:id', component: EditContactComponent },
         {
           path: 'plans',
@@ -317,7 +323,13 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
           component: EditBusinessPartnerComponent,
         },
         { path: 'contacts/create', component: CreateContactComponent },
-        { path: 'contacts', component: ContactComponent },
+        {
+          path: 'contacts',
+          loadComponent: () =>
+            import('./pages/contact/contact.component').then(
+              (m) => m.ContactComponent
+            ),
+        },
         { path: 'skills', component: SkillsComponent },
         { path: 'skills/create', component: CreateSkillComponent },
         { path: 'skills/edit/:id', component: EditSkillComponent },

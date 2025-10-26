@@ -1,9 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PlanModel } from 'src/app/interfaces/plan-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { PlanService } from 'src/app/services/plan/plan.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
+import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 export function toISODate(dateStr: string): string {
   if (!dateStr) return '';
@@ -33,7 +39,15 @@ export function fromISODate(isoString: string): string {
   selector: 'app-edit-contract',
   templateUrl: './edit-contract.component.html',
   styleUrl: './edit-contract.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+    ToastMessageComponent,
+    LucideAngularModule,
+  ],
 })
 export class EditContractComponent implements OnInit {
   history = window.history;
