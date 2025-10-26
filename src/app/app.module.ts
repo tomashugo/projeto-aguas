@@ -51,11 +51,8 @@ import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
 import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
-import { PlansComponent } from './pages/plans/plans.component';
-import { CreatePlanComponent } from './pages/create-plan/create-plan.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { EditContactComponent } from './pages/edit-contact/edit-contact.component';
 import { EditPlanComponent } from './pages/edit-plan/edit-plan.component';
 import { BusinessPartnerComponent } from './pages/business-partner/business-partner.component';
 import { CreateBusinessPartnerComponent } from './pages/create-business-partner/create-business-partner.component';
@@ -91,10 +88,7 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     DropdownMenuComponent,
     ModalComponent,
     ToggleButtonComponent,
-    PlansComponent,
-    CreatePlanComponent,
     CreateContactComponent,
-    EditContactComponent,
     EditPlanComponent,
     BusinessPartnerComponent,
     CreateBusinessPartnerComponent,
@@ -297,15 +291,27 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.ContactComponent
             ),
         },
-        { path: 'contacts/edit/:id', component: EditContactComponent },
+        {
+          path: 'contacts/edit/:id',
+          loadComponent: () =>
+            import('./pages/edit-contact/edit-contact.component').then(
+              (m) => m.EditContactComponent
+            ),
+        },
         {
           path: 'plans',
-          component: PlansComponent,
+          loadComponent: () =>
+            import('./pages/plans/plans.component').then(
+              (m) => m.PlansComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {
           path: 'plans/create',
-          component: CreatePlanComponent,
+          loadComponent: () =>
+            import('./pages/create-plan/create-plan.component').then(
+              (m) => m.CreatePlanComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {

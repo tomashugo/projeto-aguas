@@ -1,17 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ContactTypeModel } from 'src/app/interfaces/contact-type-model';
 import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContactService } from 'src/app/services/contact/contact.service';
 import { ContactTypeService } from 'src/app/services/contact-type/contact-type.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-edit-contact',
   templateUrl: './edit-contact.component.html',
   styleUrl: './edit-contact.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    FormsModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+    LucideAngularModule,
+  ],
 })
 export class EditContactComponent implements OnInit {
   history = window.history;

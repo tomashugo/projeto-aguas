@@ -1,13 +1,25 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { PlanService } from 'src/app/services/plan/plan.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-create-plan',
   templateUrl: './create-plan.component.html',
   styleUrl: './create-plan.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    FormsModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+    LucideAngularModule,
+  ],
 })
 export class CreatePlanComponent {
   history = window.history;
