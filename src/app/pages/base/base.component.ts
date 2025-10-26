@@ -226,7 +226,7 @@ export class BaseComponent implements OnInit {
 
   initializeContractSelection(): void {
     this.isRootUser = this.userService.isRootUser();
-    
+
     if (this.isRootUser) {
       // Para usuários root, carregar lista de contratos
       this.contractService.list().subscribe({
@@ -237,19 +237,28 @@ export class BaseComponent implements OnInit {
         },
         error: (err) => {
           console.error('Erro ao carregar contratos:', err);
-        }
+        },
       });
     } else {
       // Para usuários não-root, usar contractId da conta
       const accountData = this.userService.getAccountData();
       if (accountData && accountData.contractId) {
         this.contractId = accountData.contractId;
+        // Carregar apenas o contrato da conta para exibição na tabela
+        this.contractService.getById(accountData.contractId).subscribe({
+          next: (res: any) => {
+            this.contractData.push(res.contract);
+          },
+          error: (err) => {
+            console.error('Erro ao carregar contrato da conta:', err);
+          },
+        });
       } else {
         console.error('ContractId não encontrado nos dados da conta');
         this.toastMessage = {
           title: 'Erro',
           color: 'bg-rose-500',
-          message: 'ContractId não encontrado nos dados da conta'
+          message: 'ContractId não encontrado nos dados da conta',
         };
         this.showToastMessage();
       }
@@ -490,6 +499,19 @@ export class BaseComponent implements OnInit {
     this.mappingCompleted = false;
     this.clearMappings();
     this.initializeMappings();
+  }
+
+  getContractDisplay(contractId: string): string {
+    if (!contractId) {
+      return '-';
+    }
+
+    const contract = this.contractData.find(c => c.id === contractId);
+    if (!contract) {
+      return '-';
+    }
+
+    return `${contract.number} - ${contract.contractor}`;
   }
 
   clearMappings(): void {

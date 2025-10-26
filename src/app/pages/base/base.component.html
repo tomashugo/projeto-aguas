@@ -65,7 +65,7 @@
         </div>
       </div>
       }
-      
+
       <div
         class="bg-white shadow-sm outline outline-1 outline-gray-900/5 rounded-xl dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
       >
@@ -298,6 +298,12 @@
                     scope="col"
                     class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
                   >
+                    Contrato
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                  >
                     Tamanho
                   </th>
                   <th
@@ -326,6 +332,9 @@
                   </td>
                   <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                     {{ item.createdAt }}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                    {{ getContractDisplay(item.contractId) }}
                   </td>
                   <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                     {{ item.size / 1024 | number : "1.0-0" }} kB
