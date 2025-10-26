@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import {
   ServiceBasketService,
   ServiceBasketModel,
@@ -35,7 +36,8 @@ export function formatDateOnly(isoString: string): string {
   selector: 'app-service-basket',
   templateUrl: './service-basket.component.html',
   styleUrl: './service-basket.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule],
 })
 export class ServiceBasketComponent implements OnInit {
   serviceBasketData: ServiceBasketModel[] = [];

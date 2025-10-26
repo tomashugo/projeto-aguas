@@ -54,8 +54,6 @@ import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
 import { MobileComponent } from './pages/mobile/mobile.component';
 import { ConfigComponent } from './pages/config/config.component';
-import { NewMapComponent } from './pages/new-map/new-map.component';
-import { NewModalComponent } from './ui/new-modal/new-modal.component';
 import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-config.component';
 import { EditComponent } from './ui/icons/edit/edit.component';
 import { AdmComponent } from './pages/adm/adm.component';
@@ -96,7 +94,6 @@ import { RootUserGuard } from './guards/root-user.guard';
 import { AccountsComponent } from './pages/accounts/accounts.component';
 import { CreateAccountComponent } from './pages/create-account/create-account.component';
 import { EditAccountComponent } from './pages/edit-account/edit-account.component';
-import { ServiceBasketComponent } from './pages/service-basket/service-basket.component';
 import { ViewServiceBasketComponent } from './pages/view-service-basket/view-service-basket.component';
 
 @NgModule({
@@ -112,8 +109,6 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
     ToggleButtonComponent,
     MobileComponent,
     ConfigComponent,
-    NewMapComponent,
-    NewModalComponent,
     ModalEditConfigComponent,
     EditComponent,
     AdmComponent,
@@ -152,7 +147,6 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
     AccountsComponent,
     CreateAccountComponent,
     EditAccountComponent,
-    ServiceBasketComponent,
     ViewServiceBasketComponent,
   ],
   bootstrap: [AppComponent],
@@ -207,8 +201,20 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
             import('./pages/home/home.component').then((m) => m.HomeComponent),
         },
         { path: 'map', component: MapComponent },
-        { path: 'new-map', component: NewMapComponent },
-        { path: 'new-map/:id', component: NewMapComponent },
+        {
+          path: 'new-map',
+          loadComponent: () =>
+            import('./pages/new-map/new-map.component').then(
+              (m) => m.NewMapComponent
+            ),
+        },
+        {
+          path: 'new-map/:id',
+          loadComponent: () =>
+            import('./pages/new-map/new-map.component').then(
+              (m) => m.NewMapComponent
+            ),
+        },
         {
           path: 'base',
           loadComponent: () =>
@@ -226,7 +232,13 @@ import { ViewServiceBasketComponent } from './pages/view-service-basket/view-ser
               (m) => m.ShowFileComponent
             ),
         },
-        { path: 'service-basket', component: ServiceBasketComponent },
+        {
+          path: 'service-basket',
+          loadComponent: () =>
+            import('./pages/service-basket/service-basket.component').then(
+              (m) => m.ServiceBasketComponent
+            ),
+        },
         {
           path: 'service-basket/view/:id',
           component: ViewServiceBasketComponent,

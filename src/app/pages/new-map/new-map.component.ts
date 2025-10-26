@@ -1,13 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { GoogleMapsModule } from '@angular/google-maps';
+import { HttpClient } from '@angular/common/http';
+import { NavigationEnd, Router } from '@angular/router';
 
 import { LatLng } from '../../../domain/models/lat-lng';
-
 import { MultiRouterService } from '../../services/multi-router/multi-router.service';
 import { ResponseRouteDto } from '../../../data/protocols/vroom/response-route-dto';
 import { colors } from './colors';
-import { HttpClient } from '@angular/common/http';
-import { NavigationEnd, Router } from '@angular/router';
 import { GoogleMapsLoaderService } from 'src/app/services/google-maps-loader/google-maps-loader.service';
+import { NewModalComponent } from '../../ui/new-modal/new-modal.component';
 
 interface PolylineOptionsType {
   path: google.maps.LatLngLiteral[];
@@ -19,7 +21,8 @@ interface PolylineOptionsType {
 
 @Component({
   templateUrl: './new-map.component.html',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, GoogleMapsModule, NewModalComponent],
 })
 export class NewMapComponent implements OnInit {
   isMapReady = false;
