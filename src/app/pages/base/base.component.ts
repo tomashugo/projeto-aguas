@@ -506,7 +506,7 @@ export class BaseComponent implements OnInit {
       return '-';
     }
 
-    const contract = this.contractData.find(c => c.id === contractId);
+    const contract = this.contractData.find((c) => c.id === contractId);
     if (!contract) {
       return '-';
     }
