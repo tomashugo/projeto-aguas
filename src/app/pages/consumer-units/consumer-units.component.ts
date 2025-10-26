@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { ConsumerUnitModel } from 'src/app/interfaces/consumer-unit-model';
 import { ConsumerUnitService } from 'src/app/services/consumer-unit/consumer-unit.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,7 +36,13 @@ export function formatDateBRDateOnly(isoString: string): string {
   selector: 'app-consumer-units',
   templateUrl: './consumer-units.component.html',
   styleUrl: './consumer-units.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+  ],
 })
 export class ConsumerUnitsComponent implements OnInit {
   consumerUnitData: ConsumerUnitModel[] = [];

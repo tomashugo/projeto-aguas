@@ -53,8 +53,6 @@ import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { EditTeamComponent } from './pages/edit-team/edit-team.component';
-import { ConsumerUnitsComponent } from './pages/consumer-units/consumer-units.component';
 import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
 import { ServiceTypesComponent } from './pages/service-types/service-types.component';
 import { CreateServiceTypeComponent } from './pages/create-service-type/create-service-type.component';
@@ -79,8 +77,6 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     ModalComponent,
     ToggleButtonComponent,
     CreateContactComponent,
-    EditTeamComponent,
-    ConsumerUnitsComponent,
     EditConsumerUnitComponent,
     ServiceTypesComponent,
     CreateServiceTypeComponent,
@@ -366,8 +362,20 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.CreateTeamComponent
             ),
         },
-        { path: 'vehicles/edit/:id', component: EditTeamComponent },
-        { path: 'consumer-units', component: ConsumerUnitsComponent },
+        {
+          path: 'vehicles/edit/:id',
+          loadComponent: () =>
+            import('./pages/edit-team/edit-team.component').then(
+              (m) => m.EditTeamComponent
+            ),
+        },
+        {
+          path: 'consumer-units',
+          loadComponent: () =>
+            import('./pages/consumer-units/consumer-units.component').then(
+              (m) => m.ConsumerUnitsComponent
+            ),
+        },
         {
           path: 'consumer-units/create',
           loadComponent: () =>
