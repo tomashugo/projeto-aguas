@@ -1,17 +1,31 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 import { ConsumerUnitService } from '../../services/consumer-unit/consumer-unit.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { BusinessPartnerService } from '../../services/business-partner/business-partner.service';
 import { ContractModel } from '../../interfaces/contract-model';
 import { BusinessPartnerModel } from '../../interfaces/business-partner-model';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-edit-consumer-unit',
   templateUrl: './edit-consumer-unit.component.html',
   styleUrl: './edit-consumer-unit.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+    ToastMessageComponent,
+  ],
 })
 export class EditConsumerUnitComponent implements OnInit {
   history = window.history;

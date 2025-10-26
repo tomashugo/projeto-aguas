@@ -53,9 +53,6 @@ import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
-import { ServiceTypesComponent } from './pages/service-types/service-types.component';
-import { CreateServiceTypeComponent } from './pages/create-service-type/create-service-type.component';
 import { RootUserGuard } from './guards/root-user.guard';
 
 @NgModule({
@@ -67,9 +64,6 @@ import { RootUserGuard } from './guards/root-user.guard';
     ModalComponent,
     ToggleButtonComponent,
     CreateContactComponent,
-    EditConsumerUnitComponent,
-    ServiceTypesComponent,
-    CreateServiceTypeComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -365,12 +359,24 @@ import { RootUserGuard } from './guards/root-user.guard';
         },
         {
           path: 'consumer-units/edit/:id',
-          component: EditConsumerUnitComponent,
+          loadComponent: () =>
+            import(
+              './pages/edit-consumer-unit/edit-consumer-unit.component'
+            ).then((m) => m.EditConsumerUnitComponent),
         },
-        { path: 'service-types', component: ServiceTypesComponent },
+        {
+          path: 'service-types',
+          loadComponent: () =>
+            import('./pages/service-types/service-types.component').then(
+              (m) => m.ServiceTypesComponent
+            ),
+        },
         {
           path: 'service-types/create',
-          component: CreateServiceTypeComponent,
+          loadComponent: () =>
+            import(
+              './pages/create-service-type/create-service-type.component'
+            ).then((m) => m.CreateServiceTypeComponent),
         },
         {
           path: 'service-types/edit/:id',

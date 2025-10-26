@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 import { ServiceTypeModel } from 'src/app/interfaces/service-type-model';
 import { ServiceTypeService } from 'src/app/services/service-type/service-type.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,7 +36,13 @@ export function formatDateBRDateOnly(isoString: string): string {
   selector: 'app-service-types',
   templateUrl: './service-types.component.html',
   styleUrl: './service-types.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+  ],
 })
 export class ServiceTypesComponent implements OnInit {
   serviceTypeData: ServiceTypeModel[] = [];
