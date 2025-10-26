@@ -1,13 +1,27 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 import { StatusService } from '../../services/status/status.service';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-edit-status',
   templateUrl: './edit-status.component.html',
   styleUrl: './edit-status.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class EditStatusComponent implements OnInit {
   history = window.history;

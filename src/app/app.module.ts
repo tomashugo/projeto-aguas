@@ -59,8 +59,6 @@ import { CreateServiceTypeComponent } from './pages/create-service-type/create-s
 import { EditServiceTypeComponent } from './pages/edit-service-type/edit-service-type.component';
 import { StatusesComponent } from './pages/statuses/statuses.component';
 import { CreateStatusComponent } from './pages/create-status/create-status.component';
-import { EditStatusComponent } from './pages/edit-status/edit-status.component';
-import { OrdersComponent } from './pages/orders/orders.component';
 import { RootUserGuard } from './guards/root-user.guard';
 
 @NgModule({
@@ -78,8 +76,6 @@ import { RootUserGuard } from './guards/root-user.guard';
     EditServiceTypeComponent,
     StatusesComponent,
     CreateStatusComponent,
-    EditStatusComponent,
-    OrdersComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -398,10 +394,19 @@ import { RootUserGuard } from './guards/root-user.guard';
         },
         {
           path: 'statuses/edit/:id',
-          component: EditStatusComponent,
+          loadComponent: () =>
+            import('./pages/edit-status/edit-status.component').then(
+              (m) => m.EditStatusComponent
+            ),
           canActivate: [RootUserGuard],
         },
-        { path: 'orders', component: OrdersComponent },
+        {
+          path: 'orders',
+          loadComponent: () =>
+            import('./pages/orders/orders.component').then(
+              (m) => m.OrdersComponent
+            ),
+        },
         {
           path: 'orders/create',
           loadComponent: () =>

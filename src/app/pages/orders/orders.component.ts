@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { LucideAngularModule } from 'lucide-angular';
 import { OrderModel } from 'src/app/interfaces/order-model';
 import { OrderService } from 'src/app/services/order/order.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -45,7 +49,13 @@ export function formatDateTime(isoString: string | null): string {
   selector: 'app-orders',
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+  ],
 })
 export class OrdersComponent implements OnInit {
   orderData: OrderModel[] = [];
