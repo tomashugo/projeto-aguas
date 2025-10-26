@@ -38,7 +38,6 @@ import {
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
-import { LoginComponent } from './pages/login/login.component';
 import { MapComponent } from './pages/map/map.component';
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component';
 import { IconsModule } from './ui/icons/icons.module';
@@ -50,7 +49,6 @@ import { LeftMenuComponent } from './ui/left-menu/left-menu.component';
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component';
 import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
-import { MobileComponent } from './pages/mobile/mobile.component';
 import { ConfigComponent } from './pages/config/config.component';
 import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-config.component';
 import { EditComponent } from './ui/icons/edit/edit.component';
@@ -100,9 +98,7 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     MapTopbarComponent,
     DropdownMenuComponent,
     ModalComponent,
-    LoginComponent,
     ToggleButtonComponent,
-    MobileComponent,
     ConfigComponent,
     ModalEditConfigComponent,
     EditComponent,
@@ -268,8 +264,13 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.RouteDetailComponent
             ),
         },
-        { path: 'login', component: LoginComponent },
-        { path: 'mobile', component: MobileComponent },
+        {
+          path: 'login',
+          loadComponent: () =>
+            import('./pages/login/login.component').then(
+              (m) => m.LoginComponent
+            ),
+        },
         { path: 'config', component: ConfigComponent },
         { path: 'adm', component: AdmComponent },
         {
