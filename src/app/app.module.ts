@@ -61,12 +61,7 @@ import { StatusesComponent } from './pages/statuses/statuses.component';
 import { CreateStatusComponent } from './pages/create-status/create-status.component';
 import { EditStatusComponent } from './pages/edit-status/edit-status.component';
 import { OrdersComponent } from './pages/orders/orders.component';
-import { CreateOrderComponent } from './pages/create-order/create-order.component';
-import { EditOrderComponent } from './pages/edit-order/edit-order.component';
 import { RootUserGuard } from './guards/root-user.guard';
-import { AccountsComponent } from './pages/accounts/accounts.component';
-import { CreateAccountComponent } from './pages/create-account/create-account.component';
-import { EditAccountComponent } from './pages/edit-account/edit-account.component';
 
 @NgModule({
   declarations: [
@@ -85,11 +80,6 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     CreateStatusComponent,
     EditStatusComponent,
     OrdersComponent,
-    CreateOrderComponent,
-    EditOrderComponent,
-    AccountsComponent,
-    CreateAccountComponent,
-    EditAccountComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -414,25 +404,40 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
         { path: 'orders', component: OrdersComponent },
         {
           path: 'orders/create',
-          component: CreateOrderComponent,
+          loadComponent: () =>
+            import('./pages/create-order/create-order.component').then(
+              (m) => m.CreateOrderComponent
+            ),
         },
         {
           path: 'orders/edit/:id',
-          component: EditOrderComponent,
+          loadComponent: () =>
+            import('./pages/edit-order/edit-order.component').then(
+              (m) => m.EditOrderComponent
+            ),
         },
         {
           path: 'accounts',
-          component: AccountsComponent,
+          loadComponent: () =>
+            import('./pages/accounts/accounts.component').then(
+              (m) => m.AccountsComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {
           path: 'accounts/create',
-          component: CreateAccountComponent,
+          loadComponent: () =>
+            import('./pages/create-account/create-account.component').then(
+              (m) => m.CreateAccountComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {
           path: 'accounts/edit/:id',
-          component: EditAccountComponent,
+          loadComponent: () =>
+            import('./pages/edit-account/edit-account.component').then(
+              (m) => m.EditAccountComponent
+            ),
           canActivate: [RootUserGuard],
         },
       ],

@@ -1,9 +1,17 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../../services/account/account.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { UserType } from '../../interfaces/user-type';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
 
 export interface ContractModel {
   id: string;
@@ -15,7 +23,13 @@ export interface ContractModel {
   selector: 'app-edit-account',
   templateUrl: './edit-account.component.html',
   styleUrl: './edit-account.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+  ],
 })
 export class EditAccountComponent implements OnInit {
   editAccountForm: FormGroup;

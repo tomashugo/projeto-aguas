@@ -1,8 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { AccountService } from '../../services/account/account.service';
 import { ContractService } from '../../services/contract/contract.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 
 export interface ContractModel {
   id: string;
@@ -14,7 +22,13 @@ export interface ContractModel {
   selector: 'app-create-account',
   templateUrl: './create-account.component.html',
   styleUrl: './create-account.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+  ],
 })
 export class CreateAccountComponent implements OnInit {
   createAccountForm: FormGroup;

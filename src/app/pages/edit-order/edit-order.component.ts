@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 import { OrderService } from '../../services/order/order.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { ConsumerUnitService } from '../../services/consumer-unit/consumer-unit.service';
@@ -10,6 +13,9 @@ import { ConsumerUnitModel } from '../../interfaces/consumer-unit-model';
 import { ServiceTypeModel } from '../../interfaces/service-type-model';
 import { StatusModel } from '../../interfaces/status-model';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
 
 export function toISODate(dateString: string): string {
   if (!dateString) return '';
@@ -27,7 +33,15 @@ export function fromISODate(isoString: string): string {
   selector: 'app-edit-order',
   templateUrl: './edit-order.component.html',
   styleUrl: './edit-order.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class EditOrderComponent implements OnInit {
   history = window.history;
