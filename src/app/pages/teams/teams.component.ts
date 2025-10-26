@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { TeamModel } from 'src/app/interfaces/team-model';
 import { TeamService } from 'src/app/services/team/team.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -18,7 +22,13 @@ export function formatDateBR(isoString: string): string {
   selector: 'app-teams',
   templateUrl: './teams.component.html',
   styleUrl: './teams.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+  ],
 })
 export class TeamsComponent implements OnInit {
   teamData: TeamModel[] = [];

@@ -1,15 +1,27 @@
 import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { SkillService } from 'src/app/services/skill/skill.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
+import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-edit-skill',
   templateUrl: './edit-skill.component.html',
   styleUrl: './edit-skill.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+    ToastMessageComponent,
+  ],
 })
 export class EditSkillComponent implements OnInit {
   history = window.history;

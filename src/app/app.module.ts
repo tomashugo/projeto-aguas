@@ -53,9 +53,6 @@ import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { EditSkillComponent } from './pages/edit-skill/edit-skill.component';
-import { TeamsComponent } from './pages/teams/teams.component';
-import { CreateTeamComponent } from './pages/create-team/create-team.component';
 import { EditTeamComponent } from './pages/edit-team/edit-team.component';
 import { ConsumerUnitsComponent } from './pages/consumer-units/consumer-units.component';
 import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
@@ -82,9 +79,6 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     ModalComponent,
     ToggleButtonComponent,
     CreateContactComponent,
-    EditSkillComponent,
-    TeamsComponent,
-    CreateTeamComponent,
     EditTeamComponent,
     ConsumerUnitsComponent,
     EditConsumerUnitComponent,
@@ -351,9 +345,27 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.CreateSkillComponent
             ),
         },
-        { path: 'skills/edit/:id', component: EditSkillComponent },
-        { path: 'vehicles', component: TeamsComponent },
-        { path: 'vehicles/create', component: CreateTeamComponent },
+        {
+          path: 'skills/edit/:id',
+          loadComponent: () =>
+            import('./pages/edit-skill/edit-skill.component').then(
+              (m) => m.EditSkillComponent
+            ),
+        },
+        {
+          path: 'vehicles',
+          loadComponent: () =>
+            import('./pages/teams/teams.component').then(
+              (m) => m.TeamsComponent
+            ),
+        },
+        {
+          path: 'vehicles/create',
+          loadComponent: () =>
+            import('./pages/create-team/create-team.component').then(
+              (m) => m.CreateTeamComponent
+            ),
+        },
         { path: 'vehicles/edit/:id', component: EditTeamComponent },
         { path: 'consumer-units', component: ConsumerUnitsComponent },
         {
