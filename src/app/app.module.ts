@@ -53,10 +53,6 @@ import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
-import { EditPlanComponent } from './pages/edit-plan/edit-plan.component';
-import { BusinessPartnerComponent } from './pages/business-partner/business-partner.component';
-import { CreateBusinessPartnerComponent } from './pages/create-business-partner/create-business-partner.component';
-import { EditBusinessPartnerComponent } from './pages/edit-business-partner/edit-business-partner.component';
 import { SkillsComponent } from './pages/skills/skills.component';
 import { CreateSkillComponent } from './pages/create-skill/create-skill.component';
 import { EditSkillComponent } from './pages/edit-skill/edit-skill.component';
@@ -89,10 +85,6 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     ModalComponent,
     ToggleButtonComponent,
     CreateContactComponent,
-    EditPlanComponent,
-    BusinessPartnerComponent,
-    CreateBusinessPartnerComponent,
-    EditBusinessPartnerComponent,
     SkillsComponent,
     CreateSkillComponent,
     EditSkillComponent,
@@ -316,17 +308,32 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
         },
         {
           path: 'plans/edit/:id',
-          component: EditPlanComponent,
+          loadComponent: () =>
+            import('./pages/edit-plan/edit-plan.component').then(
+              (m) => m.EditPlanComponent
+            ),
           canActivate: [RootUserGuard],
         },
-        { path: 'business-partners', component: BusinessPartnerComponent },
+        {
+          path: 'business-partners',
+          loadComponent: () =>
+            import('./pages/business-partner/business-partner.component').then(
+              (m) => m.BusinessPartnerComponent
+            ),
+        },
         {
           path: 'business-partners/create',
-          component: CreateBusinessPartnerComponent,
+          loadComponent: () =>
+            import(
+              './pages/create-business-partner/create-business-partner.component'
+            ).then((m) => m.CreateBusinessPartnerComponent),
         },
         {
           path: 'business-partners/edit/:id',
-          component: EditBusinessPartnerComponent,
+          loadComponent: () =>
+            import(
+              './pages/edit-business-partner/edit-business-partner.component'
+            ).then((m) => m.EditBusinessPartnerComponent),
         },
         { path: 'contacts/create', component: CreateContactComponent },
         {

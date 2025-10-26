@@ -1,13 +1,25 @@
 import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LucideAngularModule, CircleChevronLeft, Save } from 'lucide-angular';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { PlanService } from 'src/app/services/plan/plan.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-edit-plan',
   templateUrl: './edit-plan.component.html',
   styleUrl: './edit-plan.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class EditPlanComponent implements OnInit {
   history = window.history;

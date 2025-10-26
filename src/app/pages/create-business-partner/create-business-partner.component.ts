@@ -1,9 +1,15 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { LucideAngularModule, CircleChevronLeft, Save } from 'lucide-angular';
 import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { BusinessPartnerService } from 'src/app/services/business-partner/business-partner.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
 
 export function toISODate(dateStr: string): string {
   if (!dateStr) return '';
@@ -22,7 +28,15 @@ export function toISODate(dateStr: string): string {
   selector: 'app-create-business-partner',
   templateUrl: './create-business-partner.component.html',
   styleUrl: './create-business-partner.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class CreateBusinessPartnerComponent implements OnInit {
   history = window.history;

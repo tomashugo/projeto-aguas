@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { LucideAngularModule, Plus } from 'lucide-angular';
 import { BusinessPartnerModel } from 'src/app/interfaces/business-partner-model';
 import { BusinessPartnerService } from 'src/app/services/business-partner/business-partner.service';
+import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
+import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,7 +36,13 @@ export function formatDateBRDateOnly(isoString: string): string {
   selector: 'app-business-partner',
   templateUrl: './business-partner.component.html',
   styleUrl: './business-partner.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+  ],
 })
 export class BusinessPartnerComponent implements OnInit {
   businessPartnerData: BusinessPartnerModel[] = [];
