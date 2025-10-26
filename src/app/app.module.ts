@@ -49,15 +49,10 @@ import { LeftMenuComponent } from './ui/left-menu/left-menu.component';
 import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component';
 import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
-import { ConfigComponent } from './pages/config/config.component';
-import { ModalEditConfigComponent } from './ui/modal-edit-config/modal-edit-config.component';
-import { EditComponent } from './ui/icons/edit/edit.component';
-import { AdmComponent } from './pages/adm/adm.component';
 import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
-import { ContractComponent } from './pages/contract/contract.component';
+import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { PlansComponent } from './pages/plans/plans.component';
-import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { CreatePlanComponent } from './pages/create-plan/create-plan.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContractComponent } from './pages/create-contract/create-contract.component';
@@ -99,16 +94,9 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     DropdownMenuComponent,
     ModalComponent,
     ToggleButtonComponent,
-    ConfigComponent,
-    ModalEditConfigComponent,
-    EditComponent,
-    AdmComponent,
-    ContractComponent,
     ContactComponent,
     PlansComponent,
-    AdmHeaderComponent,
     CreatePlanComponent,
-    ContractComponent,
     CreateContractComponent,
     CreateContactComponent,
     EditContractComponent,
@@ -147,6 +135,7 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
     BrowserModule,
     IconsModule,
     AdmTabsModule,
+    AdmHeaderComponent,
     ValidComponent,
     NotValidComponent,
     InfoComponent,
@@ -271,11 +260,24 @@ import { EditAccountComponent } from './pages/edit-account/edit-account.componen
               (m) => m.LoginComponent
             ),
         },
-        { path: 'config', component: ConfigComponent },
-        { path: 'adm', component: AdmComponent },
+        {
+          path: 'config',
+          loadComponent: () =>
+            import('./pages/config/config.component').then(
+              (m) => m.ConfigComponent
+            ),
+        },
+        {
+          path: 'adm',
+          loadComponent: () =>
+            import('./pages/adm/adm.component').then((m) => m.AdmComponent),
+        },
         {
           path: 'contracts',
-          component: ContractComponent,
+          loadComponent: () =>
+            import('./pages/contract/contract.component').then(
+              (m) => m.ContractComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {

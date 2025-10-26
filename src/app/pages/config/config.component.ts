@@ -1,11 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { httpOptions } from 'config/http-options';
 import { environment } from 'src/environments/environment';
+import { ModalEditConfigComponent } from '../../ui/modal-edit-config/modal-edit-config.component';
 
 @Component({
   templateUrl: './config.component.html',
-  standalone: false,
+  standalone: true,
+  imports: [CommonModule, ModalEditConfigComponent],
 })
 export class ConfigComponent implements OnInit {
   tabSelected: 'vehicles' | 'skills' | 'priorities' | 'setup' = 'vehicles';

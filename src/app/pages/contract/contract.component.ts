@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ContractService } from 'src/app/services/contract/contract.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -22,7 +26,13 @@ export function formatDateBR(isoString: string): string {
   selector: 'app-contract',
   templateUrl: './contract.component.html',
   styleUrl: './contract.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+    LucideAngularModule,
+  ],
 })
 export class ContractComponent implements OnInit {
   contractData: ContractModel[] = [];
