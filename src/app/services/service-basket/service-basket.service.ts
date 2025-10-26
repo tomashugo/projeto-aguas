@@ -10,6 +10,16 @@ export interface ServiceBasketModel {
     number: string;
     contractor: string;
   };
+  account: {
+    id: string;
+    name: string;
+    email: string;
+  } | null;
+  team: {
+    id: string;
+    identifier: string;
+    carPlate: string | null;
+  };
   orders: any[];
   numberOfOrders: number;
   createdAt: string;

@@ -1,16 +1,43 @@
 <div class="bg-slate-100 min-h-screen">
-  <adm-header></adm-header>
-  <div class="px-4 sm:px-6 lg:px-8 mt-8">
-    <div class="sm:flex sm:items-center">
+  <div class="px-4 py-10 sm:px-6 lg:px-8">
+    <div>
+      <div>
+        <nav class="hidden sm:flex" aria-label="Breadcrumb">
+          <ol role="list" class="flex items-center space-x-4">
+            <li>
+              <div class="flex">
+                <a
+                  href="#"
+                  class="text-sm font-medium text-gray-500 hover:text-gray-700"
+                  >Lista</a
+                >
+              </div>
+            </li>
+          </ol>
+        </nav>
+      </div>
+      <div class="mt-2 md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+          <h2
+            class="text-2xl font-bold leading-7 text-zinc-800 sm:truncate sm:text-3xl sm:tracking-tight"
+          >
+            Cestas de Serviço
+          </h2>
+        </div>
+      </div>
+    </div>
+    <div class="mt-8 sm:flex sm:items-center">
       <div class="sm:flex-auto">
-        <h1 class="text-base font-semibold text-gray-900 dark:text-white">
+        <h1 class="text-base font-semibold leading-6 text-gray-900">
           Cestas de Serviço
         </h1>
-        <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+        <p class="mt-2 text-sm text-gray-700">
           Lista de cestas de serviço cadastradas no sistema.
         </p>
       </div>
     </div>
+  </div>
+  <div class="px-4 sm:px-6 lg:px-8 mt-8">
     <div class="mt-8 flow-root">
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
@@ -33,6 +60,18 @@
                     class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
                   >
                     Contrato
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Conta
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Equipe
                   </th>
                   <th
                     scope="col"
@@ -71,6 +110,24 @@
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
                     {{ item.contract.number }} - {{ item.contract.contractor }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    @if (item.account) {
+                    {{ item.account.name }}
+                    } @else {
+                    <span
+                      class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/20"
+                    >
+                      Não vinculado
+                    </span>
+                    }
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {{ item.team.identifier }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
