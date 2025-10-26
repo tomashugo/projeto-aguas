@@ -56,9 +56,6 @@ import { CreateContactComponent } from './pages/create-contact/create-contact.co
 import { EditConsumerUnitComponent } from './pages/edit-consumer-unit/edit-consumer-unit.component';
 import { ServiceTypesComponent } from './pages/service-types/service-types.component';
 import { CreateServiceTypeComponent } from './pages/create-service-type/create-service-type.component';
-import { EditServiceTypeComponent } from './pages/edit-service-type/edit-service-type.component';
-import { StatusesComponent } from './pages/statuses/statuses.component';
-import { CreateStatusComponent } from './pages/create-status/create-status.component';
 import { RootUserGuard } from './guards/root-user.guard';
 
 @NgModule({
@@ -73,9 +70,6 @@ import { RootUserGuard } from './guards/root-user.guard';
     EditConsumerUnitComponent,
     ServiceTypesComponent,
     CreateServiceTypeComponent,
-    EditServiceTypeComponent,
-    StatusesComponent,
-    CreateStatusComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -380,16 +374,25 @@ import { RootUserGuard } from './guards/root-user.guard';
         },
         {
           path: 'service-types/edit/:id',
-          component: EditServiceTypeComponent,
+          loadComponent: () =>
+            import(
+              './pages/edit-service-type/edit-service-type.component'
+            ).then((m) => m.EditServiceTypeComponent),
         },
         {
           path: 'statuses',
-          component: StatusesComponent,
+          loadComponent: () =>
+            import('./pages/statuses/statuses.component').then(
+              (m) => m.StatusesComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {
           path: 'statuses/create',
-          component: CreateStatusComponent,
+          loadComponent: () =>
+            import('./pages/create-status/create-status.component').then(
+              (m) => m.CreateStatusComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {

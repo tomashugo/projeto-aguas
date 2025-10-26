@@ -1,13 +1,27 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { LucideAngularModule, CircleChevronLeft, Save } from 'lucide-angular';
 import { StatusService } from '../../services/status/status.service';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-create-status',
   templateUrl: './create-status.component.html',
   styleUrl: './create-status.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class CreateStatusComponent implements OnInit {
   history = window.history;

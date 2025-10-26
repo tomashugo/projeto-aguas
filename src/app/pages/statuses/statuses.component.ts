@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { LucideAngularModule, Plus } from 'lucide-angular';
 import { StatusModel } from 'src/app/interfaces/status-model';
 import { StatusService } from 'src/app/services/status/status.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,7 +36,13 @@ export function formatDateBRDateOnly(isoString: string): string {
   selector: 'app-statuses',
   templateUrl: './statuses.component.html',
   styleUrl: './statuses.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+  ],
 })
 export class StatusesComponent implements OnInit {
   statusData: StatusModel[] = [];

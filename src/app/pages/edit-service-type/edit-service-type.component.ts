@@ -1,17 +1,31 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LucideAngularModule, CircleChevronLeft, Save } from 'lucide-angular';
 import { ServiceTypeService } from '../../services/service-type/service-type.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { SkillService } from '../../services/skill/skill.service';
 import { ContractModel } from '../../interfaces/contract-model';
 import { SkillModel } from '../../interfaces/skill-model';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
 
 @Component({
   selector: 'app-edit-service-type',
   templateUrl: './edit-service-type.component.html',
   styleUrl: './edit-service-type.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    LucideAngularModule,
+    AdmHeaderComponent,
+    AdmTabsModule,
+    ToastMessageComponent,
+  ],
 })
 export class EditServiceTypeComponent implements OnInit {
   history = window.history;
