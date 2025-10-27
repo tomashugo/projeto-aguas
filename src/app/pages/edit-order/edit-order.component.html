@@ -36,75 +36,8 @@
                   autocomplete="number"
                   [(ngModel)]="model.number"
                   required
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                />
-              </div>
-            </div>
-
-            <div class="sm:col-span-2 sm:col-start-1">
-              <label
-                for="openedAt"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Data de Abertura</label
-              >
-              <div class="mt-2">
-                <input
-                  id="openedAt"
-                  type="date"
-                  name="openedAt"
-                  [(ngModel)]="model.openedAt"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                />
-              </div>
-            </div>
-
-            <div class="sm:col-span-2">
-              <label
-                for="openedHour"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Hora de Abertura</label
-              >
-              <div class="mt-2">
-                <input
-                  id="openedHour"
-                  type="datetime-local"
-                  name="openedHour"
-                  [(ngModel)]="model.openedHour"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                />
-              </div>
-            </div>
-
-            <div class="col-span-2 col-start-1">
-              <label
-                for="closedAt"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Data de Fechamento</label
-              >
-              <div class="mt-2">
-                <input
-                  id="closedAt"
-                  type="date"
-                  name="closedAt"
-                  [(ngModel)]="model.closedAt"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                />
-              </div>
-            </div>
-
-            <div class="sm:col-span-2">
-              <label
-                for="closedHour"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Hora de Fechamento</label
-              >
-              <div class="mt-2">
-                <input
-                  id="closedHour"
-                  type="datetime-local"
-                  name="closedHour"
-                  [(ngModel)]="model.closedHour"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  disabled
+                  class="block w-full rounded-md bg-gray-100 px-3 py-1.5 text-base text-gray-500 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/30 dark:text-gray-400 dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -121,7 +54,8 @@
                   type="text"
                   name="origin"
                   [(ngModel)]="model.origin"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  disabled
+                  class="block w-full rounded-md bg-gray-100 px-3 py-1.5 text-base text-gray-500 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/30 dark:text-gray-400 dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:cursor-not-allowed"
                 />
               </div>
             </div>
@@ -138,7 +72,8 @@
                   name="note"
                   rows="3"
                   [(ngModel)]="model.note"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  disabled
+                  class="block w-full rounded-md bg-gray-100 px-3 py-1.5 text-base text-gray-500 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/30 dark:text-gray-400 dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:cursor-not-allowed"
                 ></textarea>
               </div>
             </div>
@@ -156,7 +91,8 @@
                   autocomplete="contractId"
                   [(ngModel)]="model.contractId"
                   required
-                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  disabled
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-gray-100 py-1.5 pl-3 pr-8 text-base text-gray-500 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/30 dark:text-gray-400 dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:cursor-not-allowed"
                 >
                   <option value="">Escolher contrato</option>
                   @for (item of contractData;track item.id) {
@@ -180,7 +116,8 @@
                   name="consumerUnitId"
                   autocomplete="consumerUnitId"
                   [(ngModel)]="model.consumerUnitId"
-                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  disabled
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-gray-100 py-1.5 pl-3 pr-8 text-base text-gray-500 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/30 dark:text-gray-400 dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:cursor-not-allowed"
                 >
                   <option value="">
                     Escolher unidade consumidora (opcional)
