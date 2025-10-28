@@ -59,6 +59,7 @@ export class CreateOrderComponent implements OnInit {
   contractSearchTerm: string = '';
   filteredContracts: ContractModel[] = [];
   showContractDropdown: boolean = false;
+  selectedContractId: string = '';
 
   serviceTypeSearchTerm: string = '';
   filteredServiceTypes: ServiceTypeModel[] = [];
@@ -232,8 +233,18 @@ export class CreateOrderComponent implements OnInit {
 
   selectContract(contract: ContractModel): void {
     this.model.contractId = contract.id;
+    this.selectedContractId = contract.id;
     this.contractSearchTerm = contract.number + ' - ' + contract.contractor;
     this.showContractDropdown = false;
+
+    // Clear service type when contract changes
+    this.serviceTypeSearchTerm = '';
+    this.model.serviceTypeId = '';
+
+    // Filter service types by selected contract
+    this.filteredServiceTypes = this.serviceTypeData.filter(
+      (serviceType) => serviceType.contractId === this.selectedContractId
+    );
   }
 
   onContractFocus(): void {
@@ -259,12 +270,24 @@ export class CreateOrderComponent implements OnInit {
 
   // Service Type autocomplete methods
   filterServiceTypes(): void {
+    // Only filter if a contract is selected
+    if (!this.selectedContractId) {
+      this.filteredServiceTypes = [];
+      this.showServiceTypeDropdown = false;
+      return;
+    }
+
+    // Filter by contract first
+    const serviceTypesForContract = this.serviceTypeData.filter(
+      (serviceType) => serviceType.contractId === this.selectedContractId
+    );
+
     if (this.serviceTypeSearchTerm.trim() === '') {
-      this.filteredServiceTypes = this.serviceTypeData;
+      this.filteredServiceTypes = serviceTypesForContract;
     } else {
       const searchLower = this.serviceTypeSearchTerm.toLowerCase();
-      this.filteredServiceTypes = this.serviceTypeData.filter((serviceType) =>
-        serviceType.name.toLowerCase().includes(searchLower)
+      this.filteredServiceTypes = serviceTypesForContract.filter(
+        (serviceType) => serviceType.name.toLowerCase().includes(searchLower)
       );
     }
     this.showServiceTypeDropdown =
@@ -279,7 +302,15 @@ export class CreateOrderComponent implements OnInit {
   }
 
   onServiceTypeFocus(): void {
-    this.filteredServiceTypes = this.serviceTypeData;
+    if (!this.selectedContractId) {
+      this.filteredServiceTypes = [];
+      this.showServiceTypeDropdown = false;
+      return;
+    }
+    // Filter by contract when focusing
+    this.filteredServiceTypes = this.serviceTypeData.filter(
+      (serviceType) => serviceType.contractId === this.selectedContractId
+    );
     this.showServiceTypeDropdown = true;
   }
 
@@ -292,11 +323,19 @@ export class CreateOrderComponent implements OnInit {
   // Check if service type is valid
   isServiceTypeValid(): boolean {
     if (!this.serviceTypeSearchTerm) return true; // Valid if empty (optional field)
+
+    // Check if the service type exists for the selected contract
     return this.serviceTypeData.some(
       (serviceType) =>
+        serviceType.contractId === this.selectedContractId &&
         serviceType.name.toLowerCase() ===
-        this.serviceTypeSearchTerm.toLowerCase()
+          this.serviceTypeSearchTerm.toLowerCase()
     );
+  }
+
+  // Check if service type field should be disabled
+  isServiceTypeFieldDisabled(): boolean {
+    return !this.selectedContractId;
   }
 
   showToastMessage() {
