@@ -16,6 +16,7 @@ import { ToastMessage } from '../../interfaces/toast-message';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
+import { UserService } from '../../services/user/user.service';
 
 export function toISODate(dateString: string): string {
   if (!dateString) return '';
@@ -88,10 +89,20 @@ export class CreateOrderComponent implements OnInit {
     private consumerUnitService: ConsumerUnitService,
     private serviceTypeService: ServiceTypeService,
     private statusService: StatusService,
+    private userService: UserService,
     public router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
+    // Generate random order number
+    this.model.number = this.generateOrderNumber();
+
+    // Get user email from account data and set as origin
+    const accountData = this.userService.getAccountData();
+    if (accountData && accountData.email) {
+      this.model.origin = accountData.email;
+    }
+
     await this.contractService.list().subscribe({
       next: (res: any) => {
         res.contracts.forEach((item: ContractModel) => {
@@ -121,8 +132,24 @@ export class CreateOrderComponent implements OnInit {
         res.statuses.forEach((item: StatusModel) => {
           this.statusData.push(item);
         });
+
+        // Set default status to "Aberto" (Open)
+        const abertoStatus = this.statusData.find(
+          (status) => status.name.toLowerCase() === 'aberto'
+        );
+        if (abertoStatus) {
+          this.model.statusId = abertoStatus.id;
+        }
       },
     });
+  }
+
+  generateOrderNumber(): string {
+    const prefix = '1404';
+    const randomDigits = Math.floor(Math.random() * 1000000)
+      .toString()
+      .padStart(6, '0');
+    return prefix + randomDigits;
   }
 
   showToastMessage() {

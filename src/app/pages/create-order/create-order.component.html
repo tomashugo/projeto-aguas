@@ -36,42 +36,9 @@
                   autocomplete="number"
                   [(ngModel)]="model.number"
                   required
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  readonly
+                  class="block w-full rounded-md bg-gray-100 px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 cursor-not-allowed focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/50 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
                 />
-              </div>
-            </div>
-
-            <div class="col-span-full">
-              <label
-                for="origin"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Origem</label
-              >
-              <div class="mt-2">
-                <input
-                  id="origin"
-                  type="text"
-                  name="origin"
-                  [(ngModel)]="model.origin"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                />
-              </div>
-            </div>
-
-            <div class="col-span-full">
-              <label
-                for="note"
-                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
-                >Observações</label
-              >
-              <div class="mt-2">
-                <textarea
-                  id="note"
-                  name="note"
-                  rows="3"
-                  [(ngModel)]="model.note"
-                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
-                ></textarea>
               </div>
             </div>
 
@@ -158,13 +125,31 @@
                   name="statusId"
                   autocomplete="statusId"
                   [(ngModel)]="model.statusId"
-                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  [disabled]="true"
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-gray-100 py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 cursor-not-allowed focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/50 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
                 >
                   <option value="">Escolher status (opcional)</option>
                   @for (item of statusData;track item.id) {
                   <option value="{{ item.id }}">{{ item.name }}</option>
                   }
                 </select>
+              </div>
+            </div>
+
+            <div class="col-span-full">
+              <label
+                for="note"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Observações</label
+              >
+              <div class="mt-2">
+                <textarea
+                  id="note"
+                  name="note"
+                  rows="3"
+                  [(ngModel)]="model.note"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                ></textarea>
               </div>
             </div>
           </div>
