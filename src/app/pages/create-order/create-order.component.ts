@@ -132,8 +132,8 @@ export class CreateOrderComponent implements OnInit {
         res.consumerUnits.forEach((item: ConsumerUnitModel) => {
           this.consumerUnitData.push(item);
         });
-        // Initialize filtered list
-        this.filteredConsumerUnits = this.consumerUnitData;
+        // Initialize filtered list to empty since no contract is selected yet
+        this.filteredConsumerUnits = [];
       },
     });
 
@@ -174,11 +174,23 @@ export class CreateOrderComponent implements OnInit {
 
   // Autocomplete methods
   filterConsumerUnits(): void {
+    // Only filter if a contract is selected
+    if (!this.selectedContractId) {
+      this.filteredConsumerUnits = [];
+      this.showConsumerUnitDropdown = false;
+      return;
+    }
+
+    // Filter by contract first
+    const unitsForContract = this.consumerUnitData.filter(
+      (unit) => unit.contractId === this.selectedContractId
+    );
+
     if (this.consumerUnitSearchTerm.trim() === '') {
-      this.filteredConsumerUnits = this.consumerUnitData;
+      this.filteredConsumerUnits = unitsForContract;
     } else {
       const searchLower = this.consumerUnitSearchTerm.toLowerCase();
-      this.filteredConsumerUnits = this.consumerUnitData.filter((unit) =>
+      this.filteredConsumerUnits = unitsForContract.filter((unit) =>
         unit.installation.toLowerCase().includes(searchLower)
       );
     }
@@ -192,8 +204,9 @@ export class CreateOrderComponent implements OnInit {
     if (!this.consumerUnitSearchTerm) return true; // Valid if empty (optional field)
     return this.consumerUnitData.some(
       (unit) =>
+        unit.contractId === this.selectedContractId &&
         unit.installation.toLowerCase() ===
-        this.consumerUnitSearchTerm.toLowerCase()
+          this.consumerUnitSearchTerm.toLowerCase()
     );
   }
 
@@ -204,7 +217,15 @@ export class CreateOrderComponent implements OnInit {
   }
 
   onConsumerUnitFocus(): void {
-    this.filteredConsumerUnits = this.consumerUnitData;
+    if (!this.selectedContractId) {
+      this.filteredConsumerUnits = [];
+      this.showConsumerUnitDropdown = false;
+      return;
+    }
+    // Filter by contract when focusing
+    this.filteredConsumerUnits = this.consumerUnitData.filter(
+      (unit) => unit.contractId === this.selectedContractId
+    );
     this.showConsumerUnitDropdown = true;
   }
 
@@ -240,6 +261,15 @@ export class CreateOrderComponent implements OnInit {
     // Clear service type when contract changes
     this.serviceTypeSearchTerm = '';
     this.model.serviceTypeId = '';
+
+    // Clear consumer unit when contract changes
+    this.consumerUnitSearchTerm = '';
+    this.model.consumerUnitId = '';
+
+    // Filter consumer units by selected contract
+    this.filteredConsumerUnits = this.consumerUnitData.filter(
+      (unit) => unit.contractId === this.selectedContractId
+    );
 
     // Filter service types by selected contract
     this.filteredServiceTypes = this.serviceTypeData.filter(
@@ -335,6 +365,11 @@ export class CreateOrderComponent implements OnInit {
 
   // Check if service type field should be disabled
   isServiceTypeFieldDisabled(): boolean {
+    return !this.selectedContractId;
+  }
+
+  // Check if consumer unit field should be disabled
+  isConsumerUnitFieldDisabled(): boolean {
     return !this.selectedContractId;
   }
 
