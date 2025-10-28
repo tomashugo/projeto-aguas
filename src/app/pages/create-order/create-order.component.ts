@@ -51,6 +51,19 @@ export class CreateOrderComponent implements OnInit {
   serviceTypeData: ServiceTypeModel[] = [];
   statusData: StatusModel[] = [];
 
+  // Autocomplete properties
+  consumerUnitSearchTerm: string = '';
+  filteredConsumerUnits: ConsumerUnitModel[] = [];
+  showConsumerUnitDropdown: boolean = false;
+
+  contractSearchTerm: string = '';
+  filteredContracts: ContractModel[] = [];
+  showContractDropdown: boolean = false;
+
+  serviceTypeSearchTerm: string = '';
+  filteredServiceTypes: ServiceTypeModel[] = [];
+  showServiceTypeDropdown: boolean = false;
+
   model = {
     number: '',
     openedAt: '',
@@ -108,6 +121,8 @@ export class CreateOrderComponent implements OnInit {
         res.contracts.forEach((item: ContractModel) => {
           this.contractData.push(item);
         });
+        // Initialize filtered list
+        this.filteredContracts = this.contractData;
       },
     });
 
@@ -116,6 +131,8 @@ export class CreateOrderComponent implements OnInit {
         res.consumerUnits.forEach((item: ConsumerUnitModel) => {
           this.consumerUnitData.push(item);
         });
+        // Initialize filtered list
+        this.filteredConsumerUnits = this.consumerUnitData;
       },
     });
 
@@ -124,6 +141,8 @@ export class CreateOrderComponent implements OnInit {
         res.serviceTypes.forEach((item: ServiceTypeModel) => {
           this.serviceTypeData.push(item);
         });
+        // Initialize filtered list
+        this.filteredServiceTypes = this.serviceTypeData;
       },
     });
 
@@ -150,6 +169,134 @@ export class CreateOrderComponent implements OnInit {
       .toString()
       .padStart(6, '0');
     return prefix + randomDigits;
+  }
+
+  // Autocomplete methods
+  filterConsumerUnits(): void {
+    if (this.consumerUnitSearchTerm.trim() === '') {
+      this.filteredConsumerUnits = this.consumerUnitData;
+    } else {
+      const searchLower = this.consumerUnitSearchTerm.toLowerCase();
+      this.filteredConsumerUnits = this.consumerUnitData.filter((unit) =>
+        unit.installation.toLowerCase().includes(searchLower)
+      );
+    }
+    this.showConsumerUnitDropdown =
+      this.filteredConsumerUnits.length > 0 ||
+      this.consumerUnitSearchTerm.trim() !== '';
+  }
+
+  // Check if consumer unit is valid
+  isConsumerUnitValid(): boolean {
+    if (!this.consumerUnitSearchTerm) return true; // Valid if empty (optional field)
+    return this.consumerUnitData.some(
+      (unit) =>
+        unit.installation.toLowerCase() ===
+        this.consumerUnitSearchTerm.toLowerCase()
+    );
+  }
+
+  selectConsumerUnit(unit: ConsumerUnitModel): void {
+    this.model.consumerUnitId = unit.id;
+    this.consumerUnitSearchTerm = unit.installation;
+    this.showConsumerUnitDropdown = false;
+  }
+
+  onConsumerUnitFocus(): void {
+    this.filteredConsumerUnits = this.consumerUnitData;
+    this.showConsumerUnitDropdown = true;
+  }
+
+  onConsumerUnitBlur(): void {
+    setTimeout(() => {
+      this.showConsumerUnitDropdown = false;
+    }, 200);
+  }
+
+  // Contract autocomplete methods
+  filterContracts(): void {
+    if (this.contractSearchTerm.trim() === '') {
+      this.filteredContracts = this.contractData;
+    } else {
+      const searchLower = this.contractSearchTerm.toLowerCase();
+      this.filteredContracts = this.contractData.filter((contract) =>
+        (contract.number + ' - ' + contract.contractor)
+          .toLowerCase()
+          .includes(searchLower)
+      );
+    }
+    this.showContractDropdown =
+      this.filteredContracts.length > 0 ||
+      this.contractSearchTerm.trim() !== '';
+  }
+
+  selectContract(contract: ContractModel): void {
+    this.model.contractId = contract.id;
+    this.contractSearchTerm = contract.number + ' - ' + contract.contractor;
+    this.showContractDropdown = false;
+  }
+
+  onContractFocus(): void {
+    this.filteredContracts = this.contractData;
+    this.showContractDropdown = true;
+  }
+
+  onContractBlur(): void {
+    setTimeout(() => {
+      this.showContractDropdown = false;
+    }, 200);
+  }
+
+  // Check if contract is valid
+  isContractValid(): boolean {
+    if (!this.contractSearchTerm) return false; // Invalid if empty (required field)
+    return this.contractData.some(
+      (contract) =>
+        (contract.number + ' - ' + contract.contractor).toLowerCase() ===
+        this.contractSearchTerm.toLowerCase()
+    );
+  }
+
+  // Service Type autocomplete methods
+  filterServiceTypes(): void {
+    if (this.serviceTypeSearchTerm.trim() === '') {
+      this.filteredServiceTypes = this.serviceTypeData;
+    } else {
+      const searchLower = this.serviceTypeSearchTerm.toLowerCase();
+      this.filteredServiceTypes = this.serviceTypeData.filter((serviceType) =>
+        serviceType.name.toLowerCase().includes(searchLower)
+      );
+    }
+    this.showServiceTypeDropdown =
+      this.filteredServiceTypes.length > 0 ||
+      this.serviceTypeSearchTerm.trim() !== '';
+  }
+
+  selectServiceType(serviceType: ServiceTypeModel): void {
+    this.model.serviceTypeId = serviceType.id;
+    this.serviceTypeSearchTerm = serviceType.name;
+    this.showServiceTypeDropdown = false;
+  }
+
+  onServiceTypeFocus(): void {
+    this.filteredServiceTypes = this.serviceTypeData;
+    this.showServiceTypeDropdown = true;
+  }
+
+  onServiceTypeBlur(): void {
+    setTimeout(() => {
+      this.showServiceTypeDropdown = false;
+    }, 200);
+  }
+
+  // Check if service type is valid
+  isServiceTypeValid(): boolean {
+    if (!this.serviceTypeSearchTerm) return true; // Valid if empty (optional field)
+    return this.serviceTypeData.some(
+      (serviceType) =>
+        serviceType.name.toLowerCase() ===
+        this.serviceTypeSearchTerm.toLowerCase()
+    );
   }
 
   showToastMessage() {
