@@ -60,6 +60,7 @@ export class CreateOrderComponent implements OnInit {
   filteredContracts: ContractModel[] = [];
   showContractDropdown: boolean = false;
   selectedContractId: string = '';
+  isRootUser = false;
 
   serviceTypeSearchTerm: string = '';
   filteredServiceTypes: ServiceTypeModel[] = [];
@@ -108,6 +109,9 @@ export class CreateOrderComponent implements OnInit {
   ) {}
 
   async ngOnInit(): Promise<void> {
+    // Check if user is root
+    this.isRootUser = this.userService.isRootUser();
+
     // Generate random order number
     this.model.number = this.generateOrderNumber();
 
@@ -117,23 +121,113 @@ export class CreateOrderComponent implements OnInit {
       this.model.origin = accountData.email;
     }
 
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-        // Initialize filtered list
-        this.filteredContracts = this.contractData;
-      },
-    });
+    if (this.isRootUser) {
+      // Root users: load all contracts
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+          // Initialize filtered list
+          this.filteredContracts = this.contractData;
+        },
+      });
+    } else {
+      // Non-root users: pre-fill contract from account data
+      if (accountData && accountData.contractId) {
+        this.model.contractId = accountData.contractId;
+        this.selectedContractId = accountData.contractId;
+
+        // If we have full contract data from account, use it
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+          this.contractSearchTerm =
+            accountData.contract.number +
+            ' - ' +
+            accountData.contract.contractor;
+        } else {
+          // Fetch contract details to show "number - contractor" format
+          this.contractService.getById(accountData.contractId).subscribe({
+            next: (res: any) => {
+              const contract = res.contract;
+              if (contract) {
+                this.contractData.push(contract);
+                this.contractSearchTerm =
+                  contract.number + ' - ' + contract.contractor;
+              } else {
+                // Fallback minimal object
+                this.contractData.push({
+                  id: accountData.contractId,
+                  number: accountData.contractId,
+                  contractor: accountData.contractId,
+                  cnpj: '',
+                  cpf: '',
+                  alias: '',
+                  startValidity: '',
+                  endValidity: '',
+                  statusText: '',
+                  planId: '',
+                  plan: {} as any,
+                  createdAt: '',
+                  updatedAt: '',
+                });
+                this.contractSearchTerm =
+                  accountData.contractId + ' - ' + accountData.contractId;
+              }
+              this.filteredContracts = this.contractData;
+            },
+            error: () => {
+              // Fallback minimal object on error
+              this.contractData.push({
+                id: accountData.contractId,
+                number: accountData.contractId,
+                contractor: accountData.contractId,
+                cnpj: '',
+                cpf: '',
+                alias: '',
+                startValidity: '',
+                endValidity: '',
+                statusText: '',
+                planId: '',
+                plan: {} as any,
+                createdAt: '',
+                updatedAt: '',
+              });
+              this.contractSearchTerm =
+                accountData.contractId + ' - ' + accountData.contractId;
+              this.filteredContracts = this.contractData;
+            },
+          });
+        }
+        // Initialize filtered list (for case with data in account)
+        if (this.contractData.length) {
+          this.filteredContracts = this.contractData;
+        }
+      } else {
+        console.error('ContractId not found in account data');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta',
+        };
+        this.showToastMessage();
+      }
+    }
 
     await this.consumerUnitService.list().subscribe({
       next: (res: any) => {
         res.consumerUnits.forEach((item: ConsumerUnitModel) => {
           this.consumerUnitData.push(item);
         });
-        // Initialize filtered list to empty since no contract is selected yet
-        this.filteredConsumerUnits = [];
+        // If non-root and contract is already selected, pre-filter consumer units
+        if (!this.isRootUser && this.selectedContractId) {
+          this.filteredConsumerUnits = this.consumerUnitData.filter(
+            (unit) => unit.contractId === this.selectedContractId
+          );
+        } else {
+          // Initialize filtered list to empty since no contract is selected yet
+          this.filteredConsumerUnits = [];
+        }
       },
     });
 
@@ -142,8 +236,15 @@ export class CreateOrderComponent implements OnInit {
         res.serviceTypes.forEach((item: ServiceTypeModel) => {
           this.serviceTypeData.push(item);
         });
-        // Initialize filtered list
-        this.filteredServiceTypes = this.serviceTypeData;
+        // If non-root and contract is already selected, pre-filter service types
+        if (!this.isRootUser && this.selectedContractId) {
+          this.filteredServiceTypes = this.serviceTypeData.filter(
+            (serviceType) => serviceType.contractId === this.selectedContractId
+          );
+        } else {
+          // Initialize filtered list to empty since no contract is selected yet
+          this.filteredServiceTypes = [];
+        }
       },
     });
 
@@ -291,6 +392,8 @@ export class CreateOrderComponent implements OnInit {
   // Check if contract is valid
   isContractValid(): boolean {
     if (!this.contractSearchTerm) return false; // Invalid if empty (required field)
+    // For non-root users the contract is pre-selected and disabled
+    if (!this.isRootUser) return true;
     return this.contractData.some(
       (contract) =>
         (contract.number + ' - ' + contract.contractor).toLowerCase() ===
