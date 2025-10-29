@@ -56,6 +56,32 @@
                 {{ metrics.vehiclesInField }}
               </p>
               <div
+                class="absolute left-4 right-4 bottom-20 sm:left-6 sm:right-6 grid grid-cols-2 gap-3"
+              >
+                <div
+                  class="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700/50 dark:bg-gray-800"
+                >
+                  <span class="text-xs text-gray-500 dark:text-gray-400"
+                    >Veículos leves</span
+                  >
+                  <span
+                    class="text-sm font-semibold text-gray-900 dark:text-white"
+                    >{{ vehiclesBreakdown.light }}</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700/50 dark:bg-gray-800"
+                >
+                  <span class="text-xs text-gray-500 dark:text-gray-400"
+                    >Caminhões</span
+                  >
+                  <span
+                    class="text-sm font-semibold text-gray-900 dark:text-white"
+                    >{{ vehiclesBreakdown.trucks }}</span
+                  >
+                </div>
+              </div>
+              <div
                 class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
               >
                 <div class="text-sm">
@@ -144,6 +170,32 @@
               >
                 ({{ formatPercentage(metrics.uninspectedRate) }})
               </p>
+              <div
+                class="absolute left-4 right-4 bottom-20 sm:left-6 sm:right-6 grid grid-cols-2 gap-3"
+              >
+                <div
+                  class="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700/50 dark:bg-gray-800"
+                >
+                  <span class="text-xs text-gray-500 dark:text-gray-400"
+                    >Não Encontrado</span
+                  >
+                  <span
+                    class="text-sm font-semibold text-gray-900 dark:text-white"
+                    >{{ uninspectedBreakdown.notFound }}</span
+                  >
+                </div>
+                <div
+                  class="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 dark:border-gray-700/50 dark:bg-gray-800"
+                >
+                  <span class="text-xs text-gray-500 dark:text-gray-400"
+                    >Impedimento cliente</span
+                  >
+                  <span
+                    class="text-sm font-semibold text-gray-900 dark:text-white"
+                    >{{ uninspectedBreakdown.customerBlocked }}</span
+                  >
+                </div>
+              </div>
               <div
                 class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
               >

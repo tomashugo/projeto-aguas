@@ -45,6 +45,9 @@ export class HomeComponent implements OnInit {
     inspectionSuccessRate: 0,
   };
 
+  vehiclesBreakdown = { light: 12, trucks: 12 };
+  uninspectedBreakdown = { notFound: 9, customerBlocked: 3 };
+
   ngOnInit(): void {
     this.loadMockData();
   }
