@@ -26,6 +26,33 @@
           Indicadores operacionais em tempo real
         </p>
       </div>
+      <div class="mt-4 md:mt-0 md:ml-4">
+        <!-- Root users: contract select -->
+        <div *ngIf="isRootUser; else nonRootContract" class="w-full md:w-80">
+          <label for="dashboard-contract-select" class="sr-only">Contrato</label>
+          <select
+            id="dashboard-contract-select"
+            class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100"
+            [value]="selectedContractId || ''"
+            (change)="onContractChanged(($any($event.target)).value)"
+          >
+            <option value="" disabled>Selecione um contrato</option>
+            <option *ngFor="let c of contractData" [value]="c.id">
+              {{ c.number }} - {{ c.contractor }}
+            </option>
+          </select>
+        </div>
+        <!-- Non-root: read-only contract badge -->
+        <ng-template #nonRootContract>
+          <div
+            *ngIf="currentContract"
+            class="inline-flex items-center rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100"
+            aria-label="Contrato atual"
+          >
+            {{ currentContract.number }} - {{ currentContract.contractor }}
+          </div>
+        </ng-template>
+      </div>
     </div>
 
     <!-- Economic Filters -->

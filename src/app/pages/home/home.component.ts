@@ -4,6 +4,9 @@ import { LucideAngularModule } from 'lucide-angular';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs';
 import { CurrencyBrDirective } from '../../ui/currency/currency-br.directive';
+import { ContractService } from '../../services/contract/contract.service';
+import { UserService } from '../../services/user/user.service';
+import { ContractModel } from '../../interfaces/contract-model';
 
 interface DashboardMetrics {
   vehiclesInField: number;
@@ -36,6 +39,12 @@ interface DashboardMetrics {
 })
 export class HomeComponent implements OnInit {
   isParamsCollapsed = false;
+  isRootUser = false;
+
+  // Contract selection state
+  contractData: ContractModel[] = [];
+  selectedContractId: string | null = null;
+  currentContract?: ContractModel;
   // Economic filters form
   form = this.fb.group({
     monthlyCostLight: [0, [Validators.min(0)]],
@@ -64,13 +73,17 @@ export class HomeComponent implements OnInit {
   vehiclesBreakdown = { light: 6, trucks: 6 };
   uninspectedBreakdown = { notFound: 9, customerBlocked: 3 };
 
-  constructor(private readonly fb: FormBuilder) {}
+  constructor(
+    private readonly fb: FormBuilder,
+    private readonly contractService: ContractService,
+    private readonly userService: UserService
+  ) {}
 
   ngOnInit(): void {
     this.restoreEconomicForm();
     this.restoreCollapseState();
     this.autoPersistEconomicForm();
-    this.loadMockData();
+    this.initializeContractSelection();
   }
 
   private loadMockData(): void {
@@ -101,6 +114,84 @@ export class HomeComponent implements OnInit {
         ((executed - uninspected) / executed) * 100
       ),
     };
+  }
+
+  // --- Contract selection & metrics reload wiring ---
+  private initializeContractSelection(): void {
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      this.contractService.list().subscribe({
+        next: (res: any) => {
+          const contracts: ContractModel[] = res.contracts || [];
+          this.contractData = contracts;
+
+          const saved = this.safeGetSavedContractId();
+          const fallback = this.userService.getAccountData()?.contractId || null;
+          const initialId = this.pickValidContractId(saved, fallback);
+          if (initialId) {
+            this.onContractChanged(initialId, /*skipPersist*/ true);
+          }
+          this.loadMockData();
+        },
+        error: () => {
+          // Fallback to showing mock data even if contract list fails
+          this.loadMockData();
+        },
+      });
+    } else {
+      const accountData = this.userService.getAccountData();
+      const contractId: string | null = accountData?.contractId || null;
+      if (contractId) {
+        this.contractService.getById(contractId).subscribe({
+          next: (res: any) => {
+            this.currentContract = res.contract as ContractModel;
+            this.selectedContractId = contractId;
+            this.reloadDashboardMetrics(contractId);
+            this.loadMockData();
+          },
+          error: () => {
+            this.loadMockData();
+          },
+        });
+      } else {
+        // No contract id; still render the page with mock data
+        this.loadMockData();
+      }
+    }
+  }
+
+  private safeGetSavedContractId(): string | null {
+    try {
+      return localStorage.getItem('dashboardSelectedContractId');
+    } catch {
+      return null;
+    }
+  }
+
+  private pickValidContractId(saved: string | null, fallback: string | null): string | null {
+    const ids = new Set(this.contractData.map((c) => c.id));
+    if (saved && ids.has(saved)) return saved;
+    if (fallback && ids.has(fallback)) return fallback;
+    return this.contractData.length ? this.contractData[0].id : null;
+  }
+
+  onContractChanged(id: string, skipPersist = false): void {
+    this.selectedContractId = id;
+    this.currentContract = this.contractData.find((c) => c.id === id);
+    if (!skipPersist) {
+      try {
+        localStorage.setItem('dashboardSelectedContractId', id);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    this.reloadDashboardMetrics(id);
+  }
+
+  private reloadDashboardMetrics(contractId: string): void {
+    // Stub: when endpoints are ready, replace mock with real request using contractId
+    // this.dashboardService.getMetrics(contractId).subscribe(metrics => this.metrics = metrics);
   }
 
   formatPercentage(value: number): string {
