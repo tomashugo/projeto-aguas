@@ -171,6 +171,15 @@ export class HomeComponent implements OnInit {
         this.reloadDashboardMetrics(contractId);
       }
       this.loadMockData();
+
+      // Enrich header later if full contract arrives via userService stream
+      this.userService.accountData$.subscribe((acc) => {
+        const accContract = acc?.contract;
+        const accContractId: string | null = accContract?.id || acc?.contractId || null;
+        if (accContract && accContractId && accContractId === this.selectedContractId) {
+          this.currentContract = accContract as ContractModel;
+        }
+      });
     }
   }
 
