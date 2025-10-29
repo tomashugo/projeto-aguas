@@ -14,14 +14,6 @@ export class DashboardDateService {
     let initial: string | null = this.isValidDate(urlDate)
       ? (urlDate as string)
       : null;
-    if (!initial) {
-      try {
-        const saved = localStorage.getItem('dashboardDate');
-        if (this.isValidDate(saved)) initial = saved as string;
-      } catch {
-        // ignore storage errors
-      }
-    }
     if (!initial) initial = this.formatToday();
     this.date$.next(initial);
   }
@@ -44,11 +36,7 @@ export class DashboardDateService {
       queryParams: { date: normalized },
       queryParamsHandling: 'merge',
     });
-    try {
-      localStorage.setItem('dashboardDate', normalized);
-    } catch {
-      // ignore storage issues
-    }
+    // no localStorage persistence by requirement
   }
 
   // yyyy-mm-dd in local (tenant) timezone assumption
