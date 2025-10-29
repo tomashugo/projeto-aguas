@@ -156,7 +156,9 @@ export class HomeComponent implements OnInit {
       const accountData = this.userService.getAccountData();
       const contractObj: any = accountData?.contract;
       const contractId: string | null =
-        contractObj?.id || accountData?.contractId || null;
+        (contractObj?.id != null ? String(contractObj.id) : null) ||
+        (accountData?.contractId != null ? String(accountData.contractId) : null) ||
+        null;
 
       if (contractId) {
         this.selectedContractId = contractId;
@@ -188,7 +190,9 @@ export class HomeComponent implements OnInit {
       this.userService.accountData$.subscribe((acc) => {
         const accContract = acc?.contract;
         const accContractId: string | null =
-          accContract?.id || acc?.contractId || null;
+          (accContract?.id != null ? String(accContract.id) : null) ||
+          (acc?.contractId != null ? String(acc.contractId) : null) ||
+          null;
         if (
           accContract &&
           accContractId &&
@@ -212,23 +216,26 @@ export class HomeComponent implements OnInit {
     saved: string | null,
     fallback: string | null
   ): string | null {
-    const ids = new Set(this.contractData.map((c) => c.id));
-    if (saved && ids.has(saved)) return saved;
-    if (fallback && ids.has(fallback)) return fallback;
-    return this.contractData.length ? this.contractData[0].id : null;
+    const ids = new Set(this.contractData.map((c) => String(c.id)));
+    const savedStr = saved != null ? String(saved) : null;
+    const fallbackStr = fallback != null ? String(fallback) : null;
+    if (savedStr && ids.has(savedStr)) return savedStr;
+    if (fallbackStr && ids.has(fallbackStr)) return fallbackStr;
+    return this.contractData.length ? String(this.contractData[0].id) : null;
   }
 
   onContractChanged(id: string, skipPersist = false): void {
-    this.selectedContractId = id;
-    this.currentContract = this.contractData.find((c) => c.id === id);
+    const idStr = String(id);
+    this.selectedContractId = idStr;
+    this.currentContract = this.contractData.find((c) => String(c.id) === idStr);
     if (!skipPersist) {
       try {
-        localStorage.setItem('dashboardSelectedContractId', id);
+        localStorage.setItem('dashboardSelectedContractId', idStr);
       } catch {
         // ignore storage errors
       }
     }
-    this.reloadDashboardMetrics(id);
+    this.reloadDashboardMetrics(idStr);
   }
 
   private reloadDashboardMetrics(contractId: string): void {
