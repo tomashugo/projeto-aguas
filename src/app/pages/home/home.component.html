@@ -61,7 +61,7 @@
             (change)="onContractChanged($any($event.target).value)"
           >
             <option value="" disabled>Selecione um contrato</option>
-            <option *ngFor="let c of contractData" [value]="c.id">
+            <option *ngFor="let c of contractData" [value]="c.id" [selected]="(c.id + '') === (selectedContractId + '')">
               {{ c.number }} - {{ c.contractor }}
             </option>
           </select>
