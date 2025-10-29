@@ -33,7 +33,7 @@ export class AdmTabsComponent implements OnInit {
       name: 'Contatos',
       route: '/contacts',
       icon: 'users',
-      requiresRoot: false,
+      requiresRoot: true,
     },
     {
       name: 'Planos',

@@ -12,8 +12,8 @@ export class RootUserGuard implements CanActivate {
     const isRoot = this.userService.isRootUser();
 
     if (!isRoot) {
-      // Redireciona para /contacts se não for root
-      this.router.navigate(['/contacts']);
+      // Redireciona para /home se não for root
+      this.router.navigate(['/home']);
       return false;
     }
 

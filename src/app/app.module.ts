@@ -35,6 +35,10 @@ import {
   Trash2,
   Package,
   Truck,
+  CheckCircle,
+  Clock,
+  Activity,
+  AlertCircle,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -107,6 +111,10 @@ import { RootUserGuard } from './guards/root-user.guard';
       Trash2,
       Package,
       Truck,
+      CheckCircle,
+      Clock,
+      Activity,
+      AlertCircle,
     }),
     RouterModule.forRoot(
       [
@@ -240,6 +248,7 @@ import { RootUserGuard } from './guards/root-user.guard';
             import('./pages/contact/contact.component').then(
               (m) => m.ContactComponent
             ),
+          canActivate: [RootUserGuard],
         },
         {
           path: 'contacts/edit/:id',
@@ -247,6 +256,7 @@ import { RootUserGuard } from './guards/root-user.guard';
             import('./pages/edit-contact/edit-contact.component').then(
               (m) => m.EditContactComponent
             ),
+          canActivate: [RootUserGuard],
         },
         {
           path: 'plans',
@@ -293,13 +303,10 @@ import { RootUserGuard } from './guards/root-user.guard';
               './pages/edit-business-partner/edit-business-partner.component'
             ).then((m) => m.EditBusinessPartnerComponent),
         },
-        { path: 'contacts/create', component: CreateContactComponent },
         {
-          path: 'contacts',
-          loadComponent: () =>
-            import('./pages/contact/contact.component').then(
-              (m) => m.ContactComponent
-            ),
+          path: 'contacts/create',
+          component: CreateContactComponent,
+          canActivate: [RootUserGuard],
         },
         {
           path: 'skills',
