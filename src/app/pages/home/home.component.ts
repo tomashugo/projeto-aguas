@@ -143,12 +143,30 @@ export class HomeComponent implements OnInit {
     } else {
       const accountData = this.userService.getAccountData();
       const contractObj: any = accountData?.contract;
-      const contractId: string | null = contractObj?.id || accountData?.contractId || null;
+      const contractId: string | null =
+        contractObj?.id || accountData?.contractId || null;
 
       if (contractId) {
         this.selectedContractId = contractId;
         if (contractObj) {
           this.currentContract = contractObj as ContractModel;
+        } else {
+          // Fallback: display minimal info using contractId while avoiding root-only requests
+          this.currentContract = {
+            id: contractId,
+            number: contractId,
+            contractor: contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: undefined as any,
+            createdAt: '',
+            updatedAt: '',
+          } as ContractModel;
         }
         this.reloadDashboardMetrics(contractId);
       }
