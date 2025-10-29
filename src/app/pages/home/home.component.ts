@@ -127,7 +127,8 @@ export class HomeComponent implements OnInit {
           this.contractData = contracts;
 
           const saved = this.safeGetSavedContractId();
-          const fallback = this.userService.getAccountData()?.contractId || null;
+          const fallback =
+            this.userService.getAccountData()?.contractId || null;
           const initialId = this.pickValidContractId(saved, fallback);
           if (initialId) {
             this.onContractChanged(initialId, /*skipPersist*/ true);
@@ -141,23 +142,17 @@ export class HomeComponent implements OnInit {
       });
     } else {
       const accountData = this.userService.getAccountData();
-      const contractId: string | null = accountData?.contractId || null;
+      const contractObj: any = accountData?.contract;
+      const contractId: string | null = contractObj?.id || accountData?.contractId || null;
+
       if (contractId) {
-        this.contractService.getById(contractId).subscribe({
-          next: (res: any) => {
-            this.currentContract = res.contract as ContractModel;
-            this.selectedContractId = contractId;
-            this.reloadDashboardMetrics(contractId);
-            this.loadMockData();
-          },
-          error: () => {
-            this.loadMockData();
-          },
-        });
-      } else {
-        // No contract id; still render the page with mock data
-        this.loadMockData();
+        this.selectedContractId = contractId;
+        if (contractObj) {
+          this.currentContract = contractObj as ContractModel;
+        }
+        this.reloadDashboardMetrics(contractId);
       }
+      this.loadMockData();
     }
   }
 
@@ -169,7 +164,10 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  private pickValidContractId(saved: string | null, fallback: string | null): string | null {
+  private pickValidContractId(
+    saved: string | null,
+    fallback: string | null
+  ): string | null {
     const ids = new Set(this.contractData.map((c) => c.id));
     if (saved && ids.has(saved)) return saved;
     if (fallback && ids.has(fallback)) return fallback;
