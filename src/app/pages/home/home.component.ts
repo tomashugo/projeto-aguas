@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 
 interface DashboardMetrics {
   vehiclesInField: number;
@@ -24,9 +26,16 @@ interface DashboardMetrics {
 @Component({
   templateUrl: './home.component.html',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, ReactiveFormsModule],
 })
 export class HomeComponent implements OnInit {
+  // Economic filters form
+  form = this.fb.group({
+    monthlyCostLight: [0, [Validators.min(0)]],
+    monthlyCostTruck: [0, [Validators.min(0)]],
+    avgProductiveServiceRevenue: [0, [Validators.min(0)]],
+  });
+
   metrics: DashboardMetrics = {
     vehiclesInField: 0,
     serviceNotes: {
@@ -45,10 +54,14 @@ export class HomeComponent implements OnInit {
     inspectionSuccessRate: 0,
   };
 
-  vehiclesBreakdown = { light: 12, trucks: 12 };
+  vehiclesBreakdown = { light: 6, trucks: 6 };
   uninspectedBreakdown = { notFound: 9, customerBlocked: 3 };
 
+  constructor(private readonly fb: FormBuilder) {}
+
   ngOnInit(): void {
+    this.restoreEconomicForm();
+    this.autoPersistEconomicForm();
     this.loadMockData();
   }
 
@@ -62,7 +75,7 @@ export class HomeComponent implements OnInit {
     const uninspected = 15;
 
     this.metrics = {
-      vehiclesInField: 24,
+      vehiclesInField: 12,
       serviceNotes: {
         dispatched: dispatched,
         executed: executed,
@@ -75,7 +88,7 @@ export class HomeComponent implements OnInit {
       executionRate: executionRate,
       averageExecutionTime: '2h 35min',
       uninspectedRate: Math.round((uninspected / executed) * 100),
-      activeTeams: 24,
+      activeTeams: 12,
       inspectionSuccessRate: Math.round(
         ((executed - uninspected) / executed) * 100
       ),
@@ -106,5 +119,77 @@ export class HomeComponent implements OnInit {
     return this.metrics.serviceNotes.executionPace === 'on-track'
       ? 'arrow-up'
       : 'arrow-down';
+  }
+
+  // Derived economic values
+  get dailyCostLight(): number {
+    const value = this.form.value.monthlyCostLight ?? 0;
+    return (Number(value) || 0) / 21;
+  }
+
+  get dailyCostTruck(): number {
+    const value = this.form.value.monthlyCostTruck ?? 0;
+    return (Number(value) || 0) / 21;
+  }
+
+  get productiveServicesQty(): number {
+    return this.metrics?.serviceNotes?.executed ?? 0;
+  }
+
+  get teamsLight(): number {
+    return this.vehiclesBreakdown?.light ?? 0;
+  }
+
+  get teamsTruck(): number {
+    return this.vehiclesBreakdown?.trucks ?? 0;
+  }
+
+  get teamsInFieldQty(): number {
+    return (this.teamsLight || 0) + (this.teamsTruck || 0);
+  }
+
+  get weightedDailyTeamCost(): number {
+    const totalTeams = this.teamsInFieldQty || 1;
+    return (
+      (this.teamsLight * this.dailyCostLight +
+        this.teamsTruck * this.dailyCostTruck) /
+      totalTeams
+    );
+  }
+
+  get dailyFinancialResult(): number {
+    const avgRevenue = Number(this.form.value.avgProductiveServiceRevenue) || 0;
+    const revenue = (this.productiveServicesQty || 0) * avgRevenue;
+    const cost = (this.teamsInFieldQty || 0) * this.weightedDailyTeamCost;
+    return revenue - cost;
+  }
+
+  private restoreEconomicForm(): void {
+    try {
+      const raw = localStorage.getItem('homeEconomicForm');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      this.form.patchValue(
+        {
+          monthlyCostLight: Number(parsed.monthlyCostLight) || 0,
+          monthlyCostTruck: Number(parsed.monthlyCostTruck) || 0,
+          avgProductiveServiceRevenue:
+            Number(parsed.avgProductiveServiceRevenue) || 0,
+        },
+        { emitEvent: false }
+      );
+    } catch {
+      // ignore parse errors
+    }
+  }
+
+  private autoPersistEconomicForm(): void {
+    this.form.valueChanges.pipe(debounceTime(300)).subscribe((value) => {
+      try {
+        localStorage.setItem('homeEconomicForm', JSON.stringify(value));
+      } catch {
+        // ignore storage errors
+      }
+    });
   }
 }

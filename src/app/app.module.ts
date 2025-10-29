@@ -2,11 +2,13 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
+import localePt from '@angular/common/locales/pt';
 import {
   LucideAngularModule,
   House,
@@ -58,6 +60,9 @@ import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
 import { CreateContactComponent } from './pages/create-contact/create-contact.component';
 import { RootUserGuard } from './guards/root-user.guard';
+
+// Register Brazilian Portuguese locale for number/date pipes
+registerLocaleData(localePt);
 
 @NgModule({
   declarations: [
@@ -467,6 +472,9 @@ import { RootUserGuard } from './guards/root-user.guard';
       }
     ),
   ],
-  providers: [provideHttpClient(withInterceptorsFromDi())],
+  providers: [
+    provideHttpClient(withInterceptorsFromDi()),
+    { provide: LOCALE_ID, useValue: 'pt-BR' },
+  ],
 })
 export class AppModule {}
