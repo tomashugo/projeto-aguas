@@ -11,9 +11,18 @@ export class DashboardDateService {
     private readonly router: Router
   ) {
     const urlDate = this.route.snapshot.queryParamMap.get('date');
-    const initial = this.isValidDate(urlDate)
+    let initial: string | null = this.isValidDate(urlDate)
       ? (urlDate as string)
-      : this.formatToday();
+      : null;
+    if (!initial) {
+      try {
+        const saved = localStorage.getItem('dashboardDate');
+        if (this.isValidDate(saved)) initial = saved as string;
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (!initial) initial = this.formatToday();
     this.date$.next(initial);
   }
 
