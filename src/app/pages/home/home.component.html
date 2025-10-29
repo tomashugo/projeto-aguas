@@ -1,6 +1,14 @@
 <div class="px-4 py-10 sm:px-6 lg:px-8 bg-slate-100 min-h-screen">
   <div>
     <div>
+      <!-- Temporary info while backend does not support historical date -->
+      <div
+        *ngIf="isHistoricalDate && !enableHistoricalDashboard"
+        class="mb-3 rounded-md border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-300"
+        role="status"
+      >
+        Dados históricos ainda não disponíveis; exibindo dados de hoje.
+      </div>
       <nav class="hidden sm:flex" aria-label="Breadcrumb">
         <ol role="list" class="flex items-center space-x-4">
           <li>
@@ -23,10 +31,24 @@
           Visão Geral Executiva
         </h2>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Indicadores operacionais em tempo real
+          Indicadores operacionais em tempo real —
+          <span aria-label="Dia selecionado">{{
+            selectedDateBr || "Hoje"
+          }}</span>
         </p>
       </div>
-      <div class="mt-4 md:mt-0 md:ml-4">
+      <div class="mt-4 md:mt-0 md:ml-4 flex items-center gap-3">
+        <!-- Date selector -->
+        <div>
+          <label for="dashboard-date" class="sr-only">Data</label>
+          <input
+            id="dashboard-date"
+            type="date"
+            class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100"
+            [value]="selectedDate"
+            (change)="onDateChanged($any($event.target).value)"
+          />
+        </div>
         <!-- Root users: contract select -->
         <div *ngIf="isRootUser; else nonRootContract" class="w-full md:w-80">
           <label for="dashboard-contract-select" class="sr-only"
@@ -63,7 +85,7 @@
         class="rounded-lg bg-white p-4 shadow dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
       >
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-medium text-gray-900 dark:text-white">
+          <h3 class="text-base font-bold text-gray-900 dark:text-white">
             Parâmetros Econômicos
           </h3>
           <button
@@ -163,7 +185,7 @@
     </div>
     <div class="mt-10">
       <div>
-        <h3 class="text-base font-normal text-gray-900 dark:text-white">
+        <h3 class="text-base font-bold text-gray-900 dark:text-white">
           Indicadores Principais
         </h3>
         <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -457,7 +479,7 @@
 
       <!-- Indicadores Adicionais -->
       <div class="mt-10">
-        <h3 class="text-base font-normal text-gray-900 dark:text-white">
+        <h3 class="text-base font-bold text-gray-900 dark:text-white">
           Indicadores Complementares
         </h3>
         <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">

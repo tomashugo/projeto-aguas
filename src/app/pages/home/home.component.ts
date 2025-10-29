@@ -7,6 +7,7 @@ import { CurrencyBrDirective } from '../../ui/currency/currency-br.directive';
 import { ContractService } from '../../services/contract/contract.service';
 import { UserService } from '../../services/user/user.service';
 import { ContractModel } from '../../interfaces/contract-model';
+import { DashboardDateService } from '../../services/dashboard-date.service';
 
 interface DashboardMetrics {
   vehiclesInField: number;
@@ -40,6 +41,8 @@ interface DashboardMetrics {
 export class HomeComponent implements OnInit {
   isParamsCollapsed = false;
   isRootUser = false;
+  selectedDate: string = '';
+  readonly enableHistoricalDashboard = false;
 
   // Contract selection state
   contractData: ContractModel[] = [];
@@ -76,7 +79,8 @@ export class HomeComponent implements OnInit {
   constructor(
     private readonly fb: FormBuilder,
     private readonly contractService: ContractService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    private readonly dashboardDate: DashboardDateService
   ) {}
 
   ngOnInit(): void {
@@ -84,6 +88,14 @@ export class HomeComponent implements OnInit {
     this.restoreCollapseState();
     this.autoPersistEconomicForm();
     this.initializeContractSelection();
+    // Date filter wiring
+    this.dashboardDate.selectedDate$.subscribe((d) => {
+      this.selectedDate = d;
+      // whenever date changes, refetch metrics when backend supports it
+      if (this.selectedContractId) {
+        this.reloadDashboardMetrics(this.selectedContractId);
+      }
+    });
   }
 
   private loadMockData(): void {
@@ -175,8 +187,13 @@ export class HomeComponent implements OnInit {
       // Enrich header later if full contract arrives via userService stream
       this.userService.accountData$.subscribe((acc) => {
         const accContract = acc?.contract;
-        const accContractId: string | null = accContract?.id || acc?.contractId || null;
-        if (accContract && accContractId && accContractId === this.selectedContractId) {
+        const accContractId: string | null =
+          accContract?.id || acc?.contractId || null;
+        if (
+          accContract &&
+          accContractId &&
+          accContractId === this.selectedContractId
+        ) {
           this.currentContract = accContract as ContractModel;
         }
       });
@@ -217,6 +234,26 @@ export class HomeComponent implements OnInit {
   private reloadDashboardMetrics(contractId: string): void {
     // Stub: when endpoints are ready, replace mock with real request using contractId
     // this.dashboardService.getMetrics(contractId).subscribe(metrics => this.metrics = metrics);
+  }
+
+  onDateChanged(value: string): void {
+    this.dashboardDate.setDate(value);
+  }
+
+  get selectedDateBr(): string {
+    // display as DD/MM/YYYY
+    const [y, m, d] = (this.selectedDate || '').split('-');
+    if (!y || !m || !d) return '';
+    return `${d}/${m}/${y}`;
+  }
+
+  get isHistoricalDate(): boolean {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    const d = String(today.getDate()).padStart(2, '0');
+    const todayStr = `${y}-${m}-${d}`;
+    return this.selectedDate && this.selectedDate !== todayStr;
   }
 
   formatPercentage(value: number): string {
