@@ -9,6 +9,7 @@ import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { SkillService } from 'src/app/services/skill/skill.service';
 import { TeamService } from 'src/app/services/team/team.service';
+import { UserService } from 'src/app/services/user/user.service';
 import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
 import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
@@ -31,6 +32,7 @@ export class CreateTeamComponent implements OnInit {
   history = window.history;
   contractData: ContractModel[] = [];
   skillData: SkillModel[] = [];
+  isRootUser = false;
 
   // Autocomplete properties
   contractSearchTerm: string = '';
@@ -70,27 +72,121 @@ export class CreateTeamComponent implements OnInit {
     private contractService: ContractService,
     private skillService: SkillService,
     private teamService: TeamService,
+    private userService: UserService,
     public router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-        // Initialize filtered list
-        this.filteredContracts = this.contractData;
-      },
-    });
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+          // Initialize filtered list
+          this.filteredContracts = this.contractData;
+        },
+      });
+    } else {
+      // Para usuários não-root, usar informações do contrato nos dados da conta
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        // Pré-preencher o contractId no model
+        this.model.contractId = accountData.contractId;
+        this.selectedContractId = accountData.contractId;
+
+        // Se houver informações completas do contrato nos dados da conta, usá-las
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+          this.contractSearchTerm =
+            accountData.contract.number +
+            ' - ' +
+            accountData.contract.contractor;
+        } else {
+          // Buscar detalhes do contrato para exibir "number - contractor"
+          this.contractService.getById(accountData.contractId).subscribe({
+            next: (res: any) => {
+              const contract = res.contract;
+              if (contract) {
+                this.contractData.push(contract);
+                this.contractSearchTerm =
+                  contract.number + ' - ' + contract.contractor;
+              } else {
+                // Fallback mínimo caso API não traga o contrato
+                this.contractData.push({
+                  id: accountData.contractId,
+                  number: accountData.contractId,
+                  contractor: accountData.contractId,
+                  cnpj: '',
+                  cpf: '',
+                  alias: '',
+                  startValidity: '',
+                  endValidity: '',
+                  statusText: '',
+                  planId: '',
+                  plan: {} as any,
+                  createdAt: '',
+                  updatedAt: '',
+                });
+                this.contractSearchTerm =
+                  accountData.contractId + ' - ' + accountData.contractId;
+              }
+              this.filteredContracts = this.contractData;
+            },
+            error: () => {
+              // Fallback mínimo em caso de erro
+              this.contractData.push({
+                id: accountData.contractId,
+                number: accountData.contractId,
+                contractor: accountData.contractId,
+                cnpj: '',
+                cpf: '',
+                alias: '',
+                startValidity: '',
+                endValidity: '',
+                statusText: '',
+                planId: '',
+                plan: {} as any,
+                createdAt: '',
+                updatedAt: '',
+              });
+              this.contractSearchTerm =
+                accountData.contractId + ' - ' + accountData.contractId;
+              this.filteredContracts = this.contractData;
+            },
+          });
+        }
+        // Initialize filtered list (para o caso com dados na conta)
+        if (this.contractData.length) {
+          this.filteredContracts = this.contractData;
+        }
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta',
+        };
+        this.showToastMessage();
+      }
+    }
 
     await this.skillService.list().subscribe({
       next: (res: any) => {
         res.skills.forEach((item: SkillModel) => {
           this.skillData.push(item);
         });
-        // Initialize filtered list to empty since no contract is selected yet
-        this.filteredSkills = [];
+        // Se não for root e já temos um contractId selecionado, filtrar skills
+        if (!this.isRootUser && this.selectedContractId) {
+          this.filteredSkills = this.skillData.filter(
+            (skill) => skill.contractId === this.selectedContractId
+          );
+        } else {
+          // Initialize filtered list to empty since no contract is selected yet
+          this.filteredSkills = [];
+        }
       },
     });
   }
@@ -142,6 +238,8 @@ export class CreateTeamComponent implements OnInit {
   // Check if contract is valid
   isContractValid(): boolean {
     if (!this.contractSearchTerm) return false; // Invalid if empty (required field)
+    // Para usuários não-root o contrato vem pré-selecionado e desabilitado
+    if (!this.isRootUser) return true;
     return this.contractData.some(
       (contract) =>
         (contract.number + ' - ' + contract.contractor).toLowerCase() ===

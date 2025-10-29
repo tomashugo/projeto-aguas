@@ -6,6 +6,7 @@ import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { SkillService } from 'src/app/services/skill/skill.service';
+import { UserService } from 'src/app/services/user/user.service';
 import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
 import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
@@ -27,6 +28,7 @@ export class EditSkillComponent implements OnInit {
   history = window.history;
   contractData: ContractModel[] = [];
   skillId: string = '';
+  isRootUser = false;
 
   model = {
     name: '',
@@ -53,6 +55,7 @@ export class EditSkillComponent implements OnInit {
   constructor(
     private contractService: ContractService,
     private skillService: SkillService,
+    private userService: UserService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
@@ -60,13 +63,51 @@ export class EditSkillComponent implements OnInit {
   async ngOnInit(): Promise<void> {
     this.skillId = this.route.snapshot.paramMap.get('id') || '';
 
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-      },
-    });
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+        },
+        error: (err) => {
+          console.error('Erro ao carregar contratos:', err);
+        },
+      });
+    } else {
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+        } else {
+          this.contractData.push({
+            id: accountData.contractId,
+            number: accountData.contractId,
+            contractor: accountData.contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: {} as any,
+            createdAt: '',
+            updatedAt: '',
+          });
+        }
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta',
+        };
+        this.showToastMessage();
+      }
+    }
 
     this.skillService.getById(this.skillId).subscribe({
       next: (res: any) => {
