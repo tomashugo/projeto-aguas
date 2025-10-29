@@ -12,6 +12,7 @@ import { ToastMessage } from '../../interfaces/toast-message';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
+import { UserService } from '../../services/user/user.service';
 
 @Component({
   selector: 'app-edit-service-type',
@@ -32,6 +33,7 @@ export class EditServiceTypeComponent implements OnInit {
   contractData: ContractModel[] = [];
   skillData: SkillModel[] = [];
   serviceTypeId: string = '';
+  isRootUser = false;
 
   // Autocomplete properties for contract
   contractSearchTerm: string = '';
@@ -75,6 +77,7 @@ export class EditServiceTypeComponent implements OnInit {
     private serviceTypeService: ServiceTypeService,
     private contractService: ContractService,
     private skillService: SkillService,
+    private userService: UserService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
@@ -83,16 +86,53 @@ export class EditServiceTypeComponent implements OnInit {
     // Get service type ID from route params
     this.serviceTypeId = this.route.snapshot.paramMap.get('id') || '';
 
-    // Load contracts
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-        // Initialize filtered list
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      // Load contracts
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+          // Initialize filtered list
+          this.filteredContracts = this.contractData;
+        },
+      });
+    } else {
+      // Non-root: restrict contract options to user's contract
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+        } else {
+          this.contractData.push({
+            id: accountData.contractId,
+            number: accountData.contractId,
+            contractor: accountData.contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: {} as any,
+            createdAt: '',
+            updatedAt: '',
+          });
+        }
         this.filteredContracts = this.contractData;
-      },
-    });
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta',
+        };
+        this.showToastMessage();
+      }
+    }
 
     // Load skills
     await this.skillService.list().subscribe({
@@ -100,7 +140,7 @@ export class EditServiceTypeComponent implements OnInit {
         res.skills.forEach((item: SkillModel) => {
           this.skillData.push(item);
         });
-        // Initialize filtered list to empty since no contract is selected yet
+        // Initialize filtered list to empty; will be set after data loads
         this.filteredSkills = [];
       },
     });
@@ -140,7 +180,7 @@ export class EditServiceTypeComponent implements OnInit {
 
         // Filter skills by selected contract
         this.filteredSkills = this.skillData.filter(
-          (skill) => skill.contractId === this.selectedContractId
+          (skill) => skill.contractId === this.model.contractId
         );
       },
       error: (err) => {

@@ -12,6 +12,7 @@ import { ToastMessage } from '../../interfaces/toast-message';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
 import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
+import { UserService } from '../../services/user/user.service';
 
 @Component({
   selector: 'app-create-service-type',
@@ -31,6 +32,7 @@ export class CreateServiceTypeComponent implements OnInit {
   history = window.history;
   contractData: ContractModel[] = [];
   skillData: SkillModel[] = [];
+  isRootUser = false;
 
   // Autocomplete properties for contract
   contractSearchTerm: string = '';
@@ -74,27 +76,114 @@ export class CreateServiceTypeComponent implements OnInit {
     private serviceTypeService: ServiceTypeService,
     private contractService: ContractService,
     private skillService: SkillService,
+    private userService: UserService,
     public router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-        // Initialize filtered list
-        this.filteredContracts = this.contractData;
-      },
-    });
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+          // Initialize filtered list
+          this.filteredContracts = this.contractData;
+        },
+      });
+    } else {
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        this.model.contractId = accountData.contractId;
+        this.selectedContractId = accountData.contractId;
+
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+          this.contractSearchTerm =
+            accountData.contract.number +
+            ' - ' +
+            accountData.contract.contractor;
+          this.filteredContracts = this.contractData;
+        } else {
+          this.contractService.getById(accountData.contractId).subscribe({
+            next: (res: any) => {
+              const contract = res.contract;
+              if (contract) {
+                this.contractData.push(contract);
+                this.contractSearchTerm =
+                  contract.number + ' - ' + contract.contractor;
+              } else {
+                this.contractData.push({
+                  id: accountData.contractId,
+                  number: accountData.contractId,
+                  contractor: accountData.contractId,
+                  cnpj: '',
+                  cpf: '',
+                  alias: '',
+                  startValidity: '',
+                  endValidity: '',
+                  statusText: '',
+                  planId: '',
+                  plan: {} as any,
+                  createdAt: '',
+                  updatedAt: '',
+                });
+                this.contractSearchTerm =
+                  accountData.contractId + ' - ' + accountData.contractId;
+              }
+              this.filteredContracts = this.contractData;
+            },
+            error: () => {
+              this.contractData.push({
+                id: accountData.contractId,
+                number: accountData.contractId,
+                contractor: accountData.contractId,
+                cnpj: '',
+                cpf: '',
+                alias: '',
+                startValidity: '',
+                endValidity: '',
+                statusText: '',
+                planId: '',
+                plan: {} as any,
+                createdAt: '',
+                updatedAt: '',
+              });
+              this.contractSearchTerm =
+                accountData.contractId + ' - ' + accountData.contractId;
+              this.filteredContracts = this.contractData;
+            },
+          });
+        }
+        if (this.contractData.length) {
+          this.filteredContracts = this.contractData;
+        }
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta',
+        };
+        this.showToastMessage();
+      }
+    }
 
     await this.skillService.list().subscribe({
       next: (res: any) => {
         res.skills.forEach((item: SkillModel) => {
           this.skillData.push(item);
         });
-        // Initialize filtered list to empty since no contract is selected yet
-        this.filteredSkills = [];
+        if (!this.isRootUser && this.selectedContractId) {
+          this.filteredSkills = this.skillData.filter(
+            (skill) => skill.contractId === this.selectedContractId
+          );
+        } else {
+          // Initialize filtered list to empty since no contract is selected yet
+          this.filteredSkills = [];
+        }
       },
     });
   }
