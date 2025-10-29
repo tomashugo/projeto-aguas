@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs';
@@ -34,6 +35,7 @@ interface DashboardMetrics {
   imports: [
     CommonModule,
     LucideAngularModule,
+    FormsModule,
     ReactiveFormsModule,
     CurrencyBrDirective,
   ],
