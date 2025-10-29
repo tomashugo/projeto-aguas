@@ -9,6 +9,7 @@ import { BusinessPartnerService } from '../../services/business-partner/business
 import { ContractModel } from '../../interfaces/contract-model';
 import { BusinessPartnerModel } from '../../interfaces/business-partner-model';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { UserService } from '../../services/user/user.service';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
 import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
@@ -31,7 +32,9 @@ export class EditConsumerUnitComponent implements OnInit {
   history = window.history;
   contractData: ContractModel[] = [];
   businessPartnerData: BusinessPartnerModel[] = [];
+  filteredBusinessPartners: BusinessPartnerModel[] = [];
   consumerUnitId: string = '';
+  isRootUser = false;
 
   model = {
     installation: '',
@@ -65,6 +68,7 @@ export class EditConsumerUnitComponent implements OnInit {
     private consumerUnitService: ConsumerUnitService,
     private contractService: ContractService,
     private businessPartnerService: BusinessPartnerService,
+    private userService: UserService,
     private route: ActivatedRoute,
     public router: Router
   ) {}
@@ -73,14 +77,44 @@ export class EditConsumerUnitComponent implements OnInit {
     // Get consumer unit ID from route params
     this.consumerUnitId = this.route.snapshot.paramMap.get('id') || '';
 
-    // Load contracts
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-      },
-    });
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      // Load contracts for root users
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+        },
+      });
+    } else {
+      // For non-root, use contract info from account data
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+        } else {
+          this.contractData.push({
+            id: accountData.contractId,
+            number: accountData.contractId,
+            contractor: accountData.contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: {} as any,
+            createdAt: '',
+            updatedAt: '',
+          });
+        }
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+      }
+    }
 
     // Load business partners
     await this.businessPartnerService.list().subscribe({
@@ -88,6 +122,7 @@ export class EditConsumerUnitComponent implements OnInit {
         res.businessPartners.forEach((item: BusinessPartnerModel) => {
           this.businessPartnerData.push(item);
         });
+        this.filteredBusinessPartners = this.businessPartnerData;
       },
     });
 
@@ -103,12 +138,39 @@ export class EditConsumerUnitComponent implements OnInit {
         this.model.meter = consumerUnit.meter || '';
         this.model.contractId = consumerUnit.contractId;
         this.model.partnerId = consumerUnit.partnerId || '';
+
+        // After model is set, filter partners by contract
+        this.filterPartnersByContract(this.model.contractId);
       },
       error: (err) => {
         console.error('Error loading consumer unit:', err);
         this.router.navigate(['/consumer-units']);
       },
     });
+  }
+
+  filterPartnersByContract(contractId: string): void {
+    if (contractId) {
+      this.filteredBusinessPartners = this.businessPartnerData.filter(
+        (p) => p.contractId === contractId
+      );
+      // If current partner is not part of filtered list, clear it
+      if (
+        this.model.partnerId &&
+        !this.filteredBusinessPartners.some(
+          (p) => p.id === this.model.partnerId
+        )
+      ) {
+        this.model.partnerId = '';
+      }
+    } else {
+      this.filteredBusinessPartners = [];
+      this.model.partnerId = '';
+    }
+  }
+
+  onContractChange(): void {
+    this.filterPartnersByContract(this.model.contractId);
   }
 
   showToastMessage() {

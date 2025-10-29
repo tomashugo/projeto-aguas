@@ -10,6 +10,7 @@ import { ConsumerUnitData } from '../../interfaces/consumer-unit-data';
 import { ContractModel } from '../../interfaces/contract-model';
 import { BusinessPartnerModel } from '../../interfaces/business-partner-model';
 import { ToastMessage } from '../../interfaces/toast-message';
+import { UserService } from '../../services/user/user.service';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
@@ -32,6 +33,8 @@ export class CreateConsumerUnitComponent implements OnInit {
   history = window.history;
   contractData: ContractModel[] = [];
   businessPartnerData: BusinessPartnerModel[] = [];
+  filteredBusinessPartners: BusinessPartnerModel[] = [];
+  isRootUser = false;
 
   model = {
     installation: '',
@@ -65,25 +68,79 @@ export class CreateConsumerUnitComponent implements OnInit {
     private consumerUnitService: ConsumerUnitService,
     private contractService: ContractService,
     private businessPartnerService: BusinessPartnerService,
+    private userService: UserService,
     public router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-      },
-    });
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+        },
+      });
+    } else {
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        // Pre-select contract for non-root users
+        this.model.contractId = accountData.contractId;
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+        } else {
+          // Minimal contract entry so the select shows at least an option
+          this.contractData.push({
+            id: accountData.contractId,
+            number: accountData.contractId,
+            contractor: accountData.contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: {} as any,
+            createdAt: '',
+            updatedAt: '',
+          });
+        }
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+      }
+    }
 
     await this.businessPartnerService.list().subscribe({
       next: (res: any) => {
         res.businessPartners.forEach((item: BusinessPartnerModel) => {
           this.businessPartnerData.push(item);
         });
+        // Initialize filtered partners: if non-root, filter by preselected contract
+        if (!this.isRootUser && this.model.contractId) {
+          this.filteredBusinessPartners = this.businessPartnerData.filter(
+            (p) => p.contractId === this.model.contractId
+          );
+        } else {
+          this.filteredBusinessPartners = this.businessPartnerData;
+        }
       },
     });
+  }
+
+  onContractChange(): void {
+    if (this.model.contractId) {
+      this.filteredBusinessPartners = this.businessPartnerData.filter(
+        (p) => p.contractId === this.model.contractId
+      );
+      // Reset partner when contract changes
+      this.model.partnerId = '';
+    } else {
+      this.filteredBusinessPartners = [];
+      this.model.partnerId = '';
+    }
   }
 
   showToastMessage() {
