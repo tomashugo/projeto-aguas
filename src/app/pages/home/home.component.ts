@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs';
+import { CurrencyBrDirective } from '../../ui/currency/currency-br.directive';
 
 interface DashboardMetrics {
   vehiclesInField: number;
@@ -26,7 +27,12 @@ interface DashboardMetrics {
 @Component({
   templateUrl: './home.component.html',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    ReactiveFormsModule,
+    CurrencyBrDirective,
+  ],
 })
 export class HomeComponent implements OnInit {
   isParamsCollapsed = false;
