@@ -29,6 +29,7 @@ interface DashboardMetrics {
   imports: [CommonModule, LucideAngularModule, ReactiveFormsModule],
 })
 export class HomeComponent implements OnInit {
+  isParamsCollapsed = false;
   // Economic filters form
   form = this.fb.group({
     monthlyCostLight: [0, [Validators.min(0)]],
@@ -61,6 +62,7 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.restoreEconomicForm();
+    this.restoreCollapseState();
     this.autoPersistEconomicForm();
     this.loadMockData();
   }
@@ -162,6 +164,27 @@ export class HomeComponent implements OnInit {
     const revenue = (this.productiveServicesQty || 0) * avgRevenue;
     const cost = (this.teamsInFieldQty || 0) * this.weightedDailyTeamCost;
     return revenue - cost;
+  }
+
+  toggleParamsCollapsed(): void {
+    this.isParamsCollapsed = !this.isParamsCollapsed;
+    try {
+      localStorage.setItem(
+        'homeEconomicParamsCollapsed',
+        String(this.isParamsCollapsed)
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  private restoreCollapseState(): void {
+    try {
+      const raw = localStorage.getItem('homeEconomicParamsCollapsed');
+      this.isParamsCollapsed = raw === 'true';
+    } catch {
+      this.isParamsCollapsed = false;
+    }
   }
 
   private restoreEconomicForm(): void {

@@ -33,10 +33,26 @@
       <div
         class="rounded-lg bg-white p-4 shadow dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
       >
-        <h3 class="text-base font-medium text-gray-900 dark:text-white">
-          Parâmetros Econômicos
-        </h3>
-        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-medium text-gray-900 dark:text-white">
+            Parâmetros Econômicos
+          </h3>
+          <button
+            type="button"
+            (click)="toggleParamsCollapsed()"
+            [attr.aria-expanded]="!isParamsCollapsed"
+            class="rounded-md px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/40"
+          >
+            {{
+              isParamsCollapsed ? "Mostrar parâmetros" : "Esconder parâmetros"
+            }}
+          </button>
+        </div>
+        <div
+          [id]="'econ-inputs'"
+          *ngIf="!isParamsCollapsed"
+          class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3"
+        >
           <label class="block">
             <span class="text-sm text-gray-600 dark:text-gray-300"
               >Custo mensal Equipe Leve (R$)</span
