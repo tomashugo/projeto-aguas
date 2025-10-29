@@ -119,22 +119,64 @@
                 class="block text-sm/6 font-medium text-gray-900 dark:text-white"
                 >Contrato *</label
               >
-              <div class="mt-2">
-                <select
-                  id="contractId"
-                  name="contractId"
-                  autocomplete="contractId"
-                  [(ngModel)]="model.contractId"
+              <div class="mt-2 relative">
+                <input
+                  id="contractSearch"
+                  type="text"
+                  name="contractSearch"
+                  [(ngModel)]="contractSearchTerm"
+                  (input)="filterContracts()"
+                  (focus)="onContractFocus()"
+                  (blur)="onContractBlur()"
+                  placeholder="Digite para buscar contrato..."
                   required
-                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+
+                <!-- Badge de validação -->
+                @if (contractSearchTerm && !showContractDropdown) {
+                <span
+                  [class]="
+                    isContractValid()
+                      ? 'absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center rounded-md border border-green-300 bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 shadow-sm dark:bg-green-900/20 dark:text-green-400 dark:border-green-700'
+                      : 'absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center rounded-md border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 shadow-sm dark:bg-red-900/20 dark:text-red-400 dark:border-red-700'
+                  "
                 >
-                  <option value="">Escolher contrato</option>
-                  @for (item of contractData;track item.id) {
-                  <option value="{{ item.id }}">
-                    {{ item.number }} - {{ item.contractor }}
-                  </option>
-                  }
-                </select>
+                  {{ isContractValid() ? "✓ Válido" : "✗ Inválido" }}
+                </span>
+                }
+
+                <!-- Dropdown de sugestões -->
+                @if (showContractDropdown && filteredContracts.length > 0) {
+                <div
+                  class="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 rounded-md shadow-lg max-h-60 overflow-auto outline outline-1 outline-gray-300 dark:outline-gray-700"
+                >
+                  <ul class="py-1">
+                    @for (contract of filteredContracts; track contract.id) {
+                    <li
+                      (click)="selectContract(contract)"
+                      class="px-3 py-2 hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer text-sm text-gray-900 dark:text-white"
+                    >
+                      {{ contract.number }} - {{ contract.contractor }}
+                    </li>
+                    }
+                  </ul>
+                </div>
+                }
+
+                <!-- Mensagem quando não há resultados -->
+                @if (showContractDropdown && filteredContracts.length === 0 &&
+                contractSearchTerm) {
+                <div
+                  class="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 rounded-md shadow-lg outline outline-1 outline-gray-300 dark:outline-gray-700"
+                >
+                  <div
+                    class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    Nenhum contrato encontrado
+                  </div>
+                </div>
+                }
               </div>
             </div>
 
@@ -144,19 +186,72 @@
                 class="block text-sm/6 font-medium text-gray-900 dark:text-white"
                 >Skill</label
               >
-              <div class="mt-2">
-                <select
-                  id="skillId"
-                  name="skillId"
-                  autocomplete="skillId"
-                  [(ngModel)]="model.skillId"
-                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+              <div class="mt-2 relative">
+                <input
+                  id="skillSearch"
+                  type="text"
+                  name="skillSearch"
+                  [(ngModel)]="skillSearchTerm"
+                  (input)="filterSkills()"
+                  (focus)="onSkillFocus()"
+                  (blur)="onSkillBlur()"
+                  [disabled]="isSkillFieldDisabled()"
+                  [placeholder]="
+                    isSkillFieldDisabled()
+                      ? 'Selecione um contrato primeiro...'
+                      : 'Digite para buscar skill...'
+                  "
+                  [class]="
+                    isSkillFieldDisabled()
+                      ? 'block w-full rounded-md bg-gray-100 px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 cursor-not-allowed focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-gray-700/50 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500'
+                      : 'block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500'
+                  "
+                />
+
+                <!-- Badge de validação -->
+                @if (skillSearchTerm && !showSkillDropdown) {
+                <span
+                  [class]="
+                    isSkillValid()
+                      ? 'absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center rounded-md border border-green-300 bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-700 shadow-sm dark:bg-green-900/20 dark:text-green-400 dark:border-green-700'
+                      : 'absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center rounded-md border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 shadow-sm dark:bg-red-900/20 dark:text-red-400 dark:border-red-700'
+                  "
                 >
-                  <option value="">Escolher skill (opcional)</option>
-                  @for (item of skillData;track item.id) {
-                  <option value="{{ item.id }}">{{ item.name }}</option>
-                  }
-                </select>
+                  {{ isSkillValid() ? "✓ Válido" : "✗ Inválido" }}
+                </span>
+                }
+
+                <!-- Dropdown de sugestões -->
+                @if (showSkillDropdown && filteredSkills.length > 0) {
+                <div
+                  class="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 rounded-md shadow-lg max-h-60 overflow-auto outline outline-1 outline-gray-300 dark:outline-gray-700"
+                >
+                  <ul class="py-1">
+                    @for (skill of filteredSkills; track skill.id) {
+                    <li
+                      (click)="selectSkill(skill)"
+                      class="px-3 py-2 hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer text-sm text-gray-900 dark:text-white"
+                    >
+                      {{ skill.name }} - {{ skill.contract.number }}
+                    </li>
+                    }
+                  </ul>
+                </div>
+                }
+
+                <!-- Mensagem quando não há resultados -->
+                @if (showSkillDropdown && filteredSkills.length === 0 &&
+                skillSearchTerm) {
+                <div
+                  class="absolute z-10 mt-1 w-full bg-white dark:bg-gray-800 rounded-md shadow-lg outline outline-1 outline-gray-300 dark:outline-gray-700"
+                >
+                  <div
+                    class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    Nenhuma skill encontrada
+                  </div>
+                </div>
+                }
               </div>
             </div>
           </div>

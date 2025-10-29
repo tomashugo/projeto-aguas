@@ -29,7 +29,7 @@ export class LeftMenuComponent implements OnInit {
     if (isRoot) {
       this.router.navigate(['/contracts']);
     } else {
-      this.router.navigate(['/contacts']);
+      this.router.navigate(['/business-partners']);
     }
   }
 

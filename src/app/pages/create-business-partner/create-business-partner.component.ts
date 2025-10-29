@@ -7,6 +7,7 @@ import { ContractModel } from 'src/app/interfaces/contract-model';
 import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { BusinessPartnerService } from 'src/app/services/business-partner/business-partner.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
+import { UserService } from 'src/app/services/user/user.service';
 import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
 import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
 import { ToastMessageComponent } from 'src/app/ui/toast-message/toast-message.component';
@@ -42,6 +43,7 @@ export class CreateBusinessPartnerComponent implements OnInit {
   history = window.history;
 
   contractData: ContractModel[] = [];
+  isRootUser = false;
 
   model = {
     name: '',
@@ -75,17 +77,64 @@ export class CreateBusinessPartnerComponent implements OnInit {
   constructor(
     private businessPartnerService: BusinessPartnerService,
     private contractService: ContractService,
+    private userService: UserService,
     public router: Router
   ) {}
 
   async ngOnInit(): Promise<void> {
-    await this.contractService.list().subscribe({
-      next: (res: any) => {
-        res.contracts.forEach((item: ContractModel) => {
-          this.contractData.push(item);
-        });
-      },
-    });
+    this.isRootUser = this.userService.isRootUser();
+
+    if (this.isRootUser) {
+      // Para usuários root, carregar lista de contratos
+      await this.contractService.list().subscribe({
+        next: (res: any) => {
+          res.contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+        },
+        error: (err) => {
+          console.error('Erro ao carregar contratos:', err);
+        },
+      });
+    } else {
+      // Para usuários não-root, usar informações do contrato nos dados da conta
+      const accountData = this.userService.getAccountData();
+      if (accountData && accountData.contractId) {
+        // Pré-preencher o contractId no model
+        this.model.contractId = accountData.contractId;
+
+        // Se houver informações completas do contrato nos dados da conta, usá-las
+        if (accountData.contract) {
+          this.contractData.push(accountData.contract);
+        } else {
+          // Caso contrário, criar um objeto mínimo com o contractId
+          // O select mostrará apenas o ID se não houver mais informações
+          this.contractData.push({
+            id: accountData.contractId,
+            number: accountData.contractId,
+            contractor: accountData.contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: {} as any,
+            createdAt: '',
+            updatedAt: '',
+          });
+        }
+      } else {
+        console.error('ContractId não encontrado nos dados da conta');
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'ContractId não encontrado nos dados da conta',
+        };
+        this.showToastMessage();
+      }
+    }
   }
 
   showToastMessage() {
