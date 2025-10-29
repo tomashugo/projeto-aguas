@@ -86,6 +86,7 @@ export class HomeComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    console.log('[Home] ngOnInit');
     this.restoreEconomicForm();
     this.restoreCollapseState();
     this.autoPersistEconomicForm();
@@ -134,17 +135,32 @@ export class HomeComponent implements OnInit {
   private initializeContractSelection(): void {
     this.isRootUser = this.userService.isRootUser();
 
+    // Preselect from localStorage as early feedback while contracts load
+    const preSaved = this.safeGetSavedContractId();
+    if (preSaved) {
+      this.selectedContractId = String(preSaved);
+    }
+
     if (this.isRootUser) {
       this.contractService.list().subscribe({
         next: (res: any) => {
           const contracts: ContractModel[] = res.contracts || [];
           this.contractData = contracts;
 
+          // Decide seleção inicial com prioridade: selectedContractId (pré-carregado) > saved > fallback > primeiro da lista
           const saved = this.safeGetSavedContractId();
+          const savedNumber = this.safeGetSavedContractNumber();
           const fallback =
             this.userService.getAccountData()?.contractId || null;
-          const initialId = this.pickValidContractId(saved, fallback);
+          const currentPre = this.selectedContractId;
+          const initialId = this.pickValidContractId(
+            currentPre || saved,
+            fallback,
+            savedNumber
+          );
+
           if (initialId) {
+            // aplicar sem disparar persistência
             this.onContractChanged(initialId, /*skipPersist*/ true);
           }
           this.loadMockData();
@@ -159,7 +175,9 @@ export class HomeComponent implements OnInit {
       const contractObj: any = accountData?.contract;
       const contractId: string | null =
         (contractObj?.id != null ? String(contractObj.id) : null) ||
-        (accountData?.contractId != null ? String(accountData.contractId) : null) ||
+        (accountData?.contractId != null
+          ? String(accountData.contractId)
+          : null) ||
         null;
 
       if (contractId) {
@@ -208,36 +226,77 @@ export class HomeComponent implements OnInit {
 
   private safeGetSavedContractId(): string | null {
     try {
-      return localStorage.getItem('dashboardSelectedContractId');
+      const raw = localStorage.getItem('dashboardSelectedContractId');
+      return raw != null ? String(raw).trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private safeGetSavedContractNumber(): string | null {
+    try {
+      const raw = localStorage.getItem('dashboardSelectedContractNumber');
+      return raw != null ? String(raw).trim() : null;
     } catch {
       return null;
     }
   }
 
   private pickValidContractId(
-    saved: string | null,
-    fallback: string | null
+    savedId: string | null,
+    fallbackId: string | null,
+    savedNumber?: string | null
   ): string | null {
     const ids = new Set(this.contractData.map((c) => String(c.id)));
-    const savedStr = saved != null ? String(saved) : null;
-    const fallbackStr = fallback != null ? String(fallback) : null;
-    if (savedStr && ids.has(savedStr)) return savedStr;
-    if (fallbackStr && ids.has(fallbackStr)) return fallbackStr;
+    const savedIdStr = savedId != null ? String(savedId) : null;
+    const fallbackIdStr = fallbackId != null ? String(fallbackId) : null;
+    if (savedIdStr && ids.has(savedIdStr)) return savedIdStr;
+    if (fallbackIdStr && ids.has(fallbackIdStr)) return fallbackIdStr;
+    if (savedNumber) {
+      const byNumber = this.contractData.find(
+        (c) => String(c.number) === String(savedNumber)
+      );
+      if (byNumber) return String(byNumber.id);
+    }
     return this.contractData.length ? String(this.contractData[0].id) : null;
   }
 
   onContractChanged(id: string, skipPersist = false): void {
     const idStr = String(id);
-    this.selectedContractId = idStr;
-    this.currentContract = this.contractData.find((c) => String(c.id) === idStr);
-    if (!skipPersist) {
+    if (!idStr) {
+      return;
+    }
+    // Resolver por id, ou por number caso id não corresponda
+    let found = this.contractData.find((c) => String(c.id) === idStr);
+    if (!found) {
+      found = this.contractData.find((c) => String(c.number) === idStr);
+    }
+    if (found) {
+      this.selectedContractId = String(found.id);
+      this.currentContract = found;
+    } else {
+      this.selectedContractId = idStr;
+      this.currentContract = this.contractData.find(
+        (c) => String(c.id) === idStr
+      );
+    }
+
+    if (!skipPersist && this.currentContract) {
       try {
-        localStorage.setItem('dashboardSelectedContractId', idStr);
+        const persistId = this.selectedContractId || idStr;
+        const persistNumber = this.currentContract?.number || '';
+        localStorage.setItem('dashboardSelectedContractId', persistId);
+        if (persistNumber) {
+          localStorage.setItem(
+            'dashboardSelectedContractNumber',
+            String(persistNumber)
+          );
+        }
       } catch {
         // ignore storage errors
       }
     }
-    this.reloadDashboardMetrics(idStr);
+    this.reloadDashboardMetrics(this.selectedContractId || idStr);
   }
 
   private reloadDashboardMetrics(contractId: string): void {
@@ -262,7 +321,7 @@ export class HomeComponent implements OnInit {
     const m = String(today.getMonth() + 1).padStart(2, '0');
     const d = String(today.getDate()).padStart(2, '0');
     const todayStr = `${y}-${m}-${d}`;
-    return this.selectedDate && this.selectedDate !== todayStr;
+    return !!this.selectedDate && this.selectedDate !== todayStr;
   }
 
   formatPercentage(value: number): string {

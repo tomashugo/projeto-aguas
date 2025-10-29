@@ -61,7 +61,7 @@
             (ngModelChange)="onContractChanged($event)"
           >
             <option value="" disabled>Selecione um contrato</option>
-            <option *ngFor="let c of contractData" [value]="c.id">
+            <option *ngFor="let c of contractData" [ngValue]="c.id + ''">
               {{ c.number }} - {{ c.contractor }}
             </option>
           </select>
