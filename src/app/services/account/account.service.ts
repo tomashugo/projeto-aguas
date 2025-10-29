@@ -15,6 +15,13 @@ export interface AccountModel {
   updatedAt: string;
 }
 
+/**
+ * Interface para criação de conta de usuário.
+ * IMPORTANTE: Todos os campos aqui devem estar presentes no CreateAccountComponent.
+ * Se um campo for adicionado/removido aqui, verificar:
+ * - CreateAccountComponent (formulário e FormGroup)
+ * - EditAccountComponent (pode diferir em campos opcionais)
+ */
 export interface CreateAccountData {
   name: string;
   email: string;

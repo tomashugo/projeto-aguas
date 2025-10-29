@@ -19,6 +19,17 @@ export interface ContractModel {
   contractor: string;
 }
 
+/**
+ * Componente para edição de contas de usuário.
+ *
+ * IMPORTANTE: Manter consistência com CreateAccountComponent.
+ * Os campos do formulário devem corresponder, exceto:
+ * - password e passwordConfirmation são opcionais aqui e obrigatórios no create
+ * - campos readonly ou desabilitados podem diferir
+ *
+ * Campos aceitos pelo UpdateAccountData (account.service.ts):
+ * - name, email, password (opcional), root, userType, contractId
+ */
 @Component({
   selector: 'app-edit-account',
   templateUrl: './edit-account.component.html',

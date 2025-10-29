@@ -9,6 +9,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { AccountService } from '../../services/account/account.service';
 import { ContractService } from '../../services/contract/contract.service';
+import { UserType } from '../../interfaces/user-type';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 
@@ -18,6 +19,17 @@ export interface ContractModel {
   contractor: string;
 }
 
+/**
+ * Componente para criação de contas de usuário.
+ *
+ * IMPORTANTE: Manter consistência com EditAccountComponent.
+ * Os campos do formulário devem corresponder, exceto:
+ * - password e passwordConfirmation são obrigatórios aqui e opcionais no edit
+ * - campos readonly ou desabilitados podem diferir
+ *
+ * Campos obrigatórios do CreateAccountData (account.service.ts):
+ * - name, email, password, passwordConfirmation, root, userType, contractId
+ */
 @Component({
   selector: 'app-create-account',
   templateUrl: './create-account.component.html',
@@ -34,6 +46,7 @@ export class CreateAccountComponent implements OnInit {
   createAccountForm: FormGroup;
   contracts: ContractModel[] = [];
   loading = false;
+  userTypes = UserType;
 
   constructor(
     private fb: FormBuilder,
@@ -47,6 +60,7 @@ export class CreateAccountComponent implements OnInit {
       password: ['', [Validators.required, Validators.minLength(6)]],
       passwordConfirmation: ['', [Validators.required]],
       root: [false],
+      userType: [UserType.ADMIN, [Validators.required]],
       contractId: ['', [Validators.required]],
     });
   }
