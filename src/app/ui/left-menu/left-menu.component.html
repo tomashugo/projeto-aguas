@@ -46,6 +46,28 @@
             <li>
               <a
                 data-target="#"
+                [routerLink]="['/control-center']"
+                [ngClass]="
+                  route.startsWith('/control-center')
+                    ? 'bg-indigo-700 text-white'
+                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
+                "
+                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+              >
+                <div>
+                  <i-lucide
+                    name="activity"
+                    [size]="27"
+                    color="#CDDBFE"
+                    [strokeWidth]="1.5"
+                  ></i-lucide>
+                </div>
+                Centro de Controle
+              </a>
+            </li>
+            <li>
+              <a
+                data-target="#"
                 [routerLink]="['/base']"
                 [ngClass]="
                   route.startsWith('/base')

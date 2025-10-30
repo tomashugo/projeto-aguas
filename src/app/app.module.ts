@@ -146,6 +146,13 @@ registerLocaleData(localePt);
             ),
         },
         {
+          path: 'control-center',
+          loadComponent: () =>
+            import('./pages/control-center/control-center.component').then(
+              (m) => m.ControlCenterComponent
+            ),
+        },
+        {
           path: 'base',
           loadComponent: () =>
             import('./pages/base/base.component').then((m) => m.BaseComponent),

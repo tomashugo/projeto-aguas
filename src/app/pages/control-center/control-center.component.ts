@@ -1,0 +1,210 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { GoogleMapsModule } from '@angular/google-maps';
+import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
+import { UserService } from '../../services/user/user.service';
+import { GoogleMapsLoaderService } from '../../services/google-maps-loader/google-maps-loader.service';
+import { TeamService } from '../../services/team/team.service';
+import { TeamModel } from '../../interfaces/team-model';
+
+@Component({
+  standalone: true,
+  templateUrl: './control-center.component.html',
+  imports: [CommonModule, GoogleMapsModule],
+})
+export class ControlCenterComponent implements OnInit {
+  isMapReady = false;
+  mapCenter: google.maps.LatLngLiteral = { lat: -23.55052, lng: -46.633308 };
+  zoom = 12;
+
+  baskets: any[] = [];
+  dispatchedTodayBaskets: any[] = [];
+  teams: TeamModel[] = [];
+  teamById = new Map<string, TeamModel>();
+
+  constructor(
+    private readonly basketSvc: ServiceBasketService,
+    private readonly userSvc: UserService,
+    private readonly googleMapsLoader: GoogleMapsLoaderService,
+    private readonly teamService: TeamService
+  ) {}
+
+  ngOnInit(): void {
+    // Garantir que o script do Google Maps esteja carregado antes de renderizar
+    this.googleMapsLoader
+      .load()
+      .then(() => {
+        this.isMapReady = true;
+        this.load();
+      })
+      .catch(() => {
+        this.isMapReady = false;
+      });
+  }
+
+  private load(): void {
+    const account = this.userSvc.getAccountData?.();
+    const contractId: string | undefined = account?.contractId
+      ? String(account.contractId)
+      : undefined;
+
+    // Carrega equipes para enriquecer nome/placa quando não vierem na cesta
+    this.teamService.list().subscribe({
+      next: (res: any) => {
+        let all: TeamModel[] = res?.teams || [];
+        if (contractId) {
+          all = all.filter((t) => String(t.contractId) === String(contractId));
+        }
+        this.teams = all;
+        this.teamById.clear();
+        this.teams.forEach((t) => this.teamById.set(String(t.id), t));
+      },
+      error: () => {
+        this.teams = [];
+        this.teamById.clear();
+      },
+    });
+
+    this.basketSvc.listServiceBaskets(contractId).subscribe({
+      next: (res: any) => {
+        const all: any[] = res?.serviceBaskets || [];
+        const todayStr = this.getTodayDateString();
+        const today = new Date(todayStr);
+
+        const onlyToday = all.filter((b) => {
+          const d = b?.plannedDate ? new Date(b.plannedDate) : null;
+          if (!d) return false;
+          return (
+            d.getFullYear() === today.getFullYear() &&
+            d.getMonth() === today.getMonth() &&
+            d.getDate() === today.getDate()
+          );
+        });
+
+        const dispatched = onlyToday.filter((b) =>
+          Boolean(b?.accountId != null || b?.account?.id != null)
+        );
+
+        this.baskets = onlyToday;
+        // Ordena ordens dentro de cada cesta por sequência
+        this.dispatchedTodayBaskets = dispatched.map((b) => ({
+          ...b,
+          orders: this.getSortedOrders(Array.isArray(b?.orders) ? b.orders : []),
+        }));
+
+        // Optionally center map to first team/location if available
+        const first = dispatched[0];
+        const center = first?.startLocation || first?.center || null;
+        if (center && Number(center.lat) && Number(center.lng)) {
+          this.mapCenter = { lat: Number(center.lat), lng: Number(center.lng) };
+        }
+      },
+      error: () => {
+        this.baskets = [];
+        this.dispatchedTodayBaskets = [];
+      },
+    });
+  }
+
+  getOrderSequence(order: any): number | null {
+    if (!order) return null;
+    const candidates = [
+      order?.seq,
+      order?.sequence,
+      order?.sequenceNumber,
+      order?.position,
+      order?.routeSeq,
+    ];
+    const chosen = candidates.find((v) => v !== undefined && v !== null);
+    const n = Number(chosen);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  getOrderBadgeClass(order: any): string {
+    const name: string = order?.status?.name || '';
+    const base =
+      'flex-1 flex items-center justify-center rounded-md h-6 text-xs font-semibold ring-1 ring-inset min-w-0';
+    if (name === 'Finalizado') {
+      return (
+        base +
+        ' bg-green-600 text-white ring-green-600/20 dark:bg-green-600 dark:text-white dark:ring-green-400/30'
+      );
+    }
+    if (name === 'Não Inspecionado') {
+      return (
+        base +
+        ' bg-amber-500 text-white ring-amber-600/20 dark:bg-amber-500 dark:text-white dark:ring-amber-400/30'
+      );
+    }
+    // Aberta ou outros
+    return (
+      base +
+      ' bg-slate-200 text-slate-800 ring-slate-300/80 dark:bg-slate-500 dark:text-white dark:ring-slate-500/30'
+    );
+  }
+
+  getTeamName(basket: any): string {
+    const inlineName = basket?.team?.identifier || basket?.team?.name;
+    if (inlineName) return inlineName;
+    const teamId = basket?.teamId || basket?.team?.id;
+    if (teamId != null) {
+      const t = this.teamById.get(String(teamId));
+      if (t?.identifier) return t.identifier;
+    }
+    return '—';
+  }
+
+  getVehiclePlate(basket: any): string {
+    const inlinePlate =
+      basket?.team?.vehiclePlate || basket?.vehiclePlate || basket?.team?.carPlate;
+    if (inlinePlate) return inlinePlate;
+    const teamId = basket?.teamId || basket?.team?.id;
+    if (teamId != null) {
+      const t = this.teamById.get(String(teamId));
+      const plate = (t as any)?.carPlate || (t as any)?.vehiclePlate || (t as any)?.vehicle?.plate;
+      if (plate) return plate;
+    }
+    return '—';
+  }
+
+  getAccountName(basket: any): string {
+    // Primeiro tenta pegar o nome do objeto account que pode vir na resposta
+    const accountName = basket?.account?.name;
+    if (accountName) return accountName;
+    
+    // Se não tiver account.name, mas tiver accountId, ainda mostra traço
+    // (não vamos fazer chamada adicional para buscar, pois pode ser pesado)
+    if (basket?.accountId || basket?.account?.id) {
+      return '—';
+    }
+    
+    return '—';
+  }
+
+  getSortedOrders(orders: any[]): any[] {
+    const seqOf = (o: any): number => {
+      const direct = Number(o?.seq);
+      if (Number.isFinite(direct)) return direct;
+      return this.getOrderSequence(o) ?? Number.MAX_SAFE_INTEGER;
+    };
+    return [...orders].sort((a, b) => seqOf(a) - seqOf(b));
+  }
+
+  private getTodayDateString(): string {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    const d = String(today.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  get todayBr(): string {
+    const t = new Date();
+    const d = String(t.getDate()).padStart(2, '0');
+    const m = String(t.getMonth() + 1).padStart(2, '0');
+    const y = t.getFullYear();
+    return `${d}/${m}/${y}`;
+  }
+}
+
+
