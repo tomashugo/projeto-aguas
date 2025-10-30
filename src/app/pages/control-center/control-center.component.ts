@@ -21,6 +21,10 @@ export class ControlCenterComponent implements OnInit {
   dispatchedTodayBaskets: any[] = [];
   teams: TeamModel[] = [];
   teamById = new Map<string, TeamModel>();
+  
+  selectedOrder: any = null;
+  selectedBasket: any = null;
+  isModalOpen = false;
 
   constructor(
     private readonly basketSvc: ServiceBasketService,
@@ -204,6 +208,41 @@ export class ControlCenterComponent implements OnInit {
     const m = String(t.getMonth() + 1).padStart(2, '0');
     const y = t.getFullYear();
     return `${d}/${m}/${y}`;
+  }
+
+  openOrderModal(order: any, basket: any): void {
+    this.selectedOrder = order;
+    this.selectedBasket = basket;
+    this.isModalOpen = true;
+  }
+
+  closeOrderModal(): void {
+    this.isModalOpen = false;
+    this.selectedOrder = null;
+    this.selectedBasket = null;
+  }
+
+  getTeamNameFromBasket(basket: any): string {
+    return this.getTeamName(basket);
+  }
+
+  formatDate(dateString: string | null): string {
+    if (!dateString) return '—';
+    try {
+      const date = new Date(dateString);
+      const d = String(date.getDate()).padStart(2, '0');
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const y = date.getFullYear();
+      return `${d}/${m}/${y}`;
+    } catch {
+      return dateString;
+    }
+  }
+
+  formatDateTime(dateString: string | null, timeString: string | null): string {
+    const date = this.formatDate(dateString);
+    if (!timeString || date === '—') return date;
+    return `${date} ${timeString}`;
   }
 }
 

@@ -1,25 +1,41 @@
 <div class="flex flex-col gap-5 p-6">
-  <div class="flex items-end justify-between bg-gradient-to-r from-orange-50 via-indigo-50 to-white dark:from-slate-800/40 dark:to-slate-900/40 rounded-lg px-4 py-3 ring-1 ring-orange-200/50 dark:ring-slate-700">
+  <div
+    class="flex items-end justify-between bg-gradient-to-r from-orange-50 via-indigo-50 to-white dark:from-slate-800/40 dark:to-slate-900/40 rounded-lg px-4 py-3 ring-1 ring-orange-200/50 dark:ring-slate-700"
+  >
     <div>
       <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">
-        <span class="text-orange-600 dark:text-orange-400">Centro</span> de Controle
+        <span class="text-orange-600 dark:text-orange-400">Centro</span> de
+        Controle
       </h1>
-      <p class="text-slate-500 dark:text-slate-400 text-sm">Serviços do dia {{ todayBr }}</p>
+      <p class="text-slate-500 dark:text-slate-400 text-sm">
+        Serviços do dia {{ todayBr }}
+      </p>
     </div>
     <div class="flex items-center gap-4 text-xs">
-      <span class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
-        <span class="inline-block w-3 h-3 rounded-sm bg-green-600"></span> Finalizado
+      <span
+        class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300"
+      >
+        <span class="inline-block w-3 h-3 rounded-sm bg-green-600"></span>
+        Finalizado
       </span>
-      <span class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
-        <span class="inline-block w-3 h-3 rounded-sm bg-amber-500"></span> Não Inspecionado
+      <span
+        class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300"
+      >
+        <span class="inline-block w-3 h-3 rounded-sm bg-amber-500"></span> Não
+        Inspecionado
       </span>
-      <span class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300">
-        <span class="inline-block w-3 h-3 rounded-sm bg-slate-300"></span> Aberta
+      <span
+        class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300"
+      >
+        <span class="inline-block w-3 h-3 rounded-sm bg-slate-300"></span>
+        Aberta
       </span>
     </div>
   </div>
 
-  <div class="rounded-lg overflow-hidden shadow ring-1 ring-orange-200/30 dark:ring-slate-700">
+  <div
+    class="rounded-lg overflow-hidden shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
+  >
     <google-map
       *ngIf="isMapReady"
       [height]="'45vh'"
@@ -29,29 +45,69 @@
     ></google-map>
   </div>
 
-  <div class="rounded-lg bg-white dark:bg-slate-900 shadow ring-1 ring-orange-200/30 dark:ring-slate-700">
+  <div
+    class="rounded-lg bg-white dark:bg-slate-900 shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
+  >
     <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
-        <thead class="sticky top-0 bg-gradient-to-r from-orange-500/10 via-orange-400/5 to-indigo-50/80 dark:from-slate-800/70 dark:to-slate-800/70 backdrop-blur">
+        <thead
+          class="sticky top-0 bg-gradient-to-r from-orange-500/10 via-orange-400/5 to-indigo-50/80 dark:from-slate-800/70 dark:to-slate-800/70 backdrop-blur"
+        >
           <tr class="text-slate-700 dark:text-slate-300">
-            <th class="text-left p-3 font-semibold text-orange-700 dark:text-orange-300">Operador</th>
-            <th class="text-left p-3 font-semibold text-orange-700 dark:text-orange-300">Equipe</th>
-            <th class="text-left p-3 font-semibold text-orange-700 dark:text-orange-300">Placa</th>
-            <th class="text-left p-3 font-semibold text-slate-700 dark:text-slate-300">Serviços</th>
+            <th
+              class="text-left p-3 font-semibold text-orange-700 dark:text-orange-300"
+            >
+              Operador
+            </th>
+            <th
+              class="text-left p-3 font-semibold text-orange-700 dark:text-orange-300"
+            >
+              Equipe
+            </th>
+            <th
+              class="text-left p-3 font-semibold text-orange-700 dark:text-orange-300"
+            >
+              Placa
+            </th>
+            <th
+              class="text-left p-3 font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Serviços
+            </th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          <tr *ngFor="let basket of dispatchedTodayBaskets" class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60">
-            <td class="p-3 whitespace-nowrap text-slate-900 dark:text-slate-100 font-medium">{{ getAccountName(basket) }}</td>
-            <td class="p-3 whitespace-nowrap text-slate-900 dark:text-slate-100">{{ getTeamName(basket) }}</td>
-            <td class="p-3 whitespace-nowrap text-slate-700 dark:text-slate-300">{{ getVehiclePlate(basket) }}</td>
+          <tr
+            *ngFor="let basket of dispatchedTodayBaskets"
+            class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60"
+          >
+            <td
+              class="p-3 whitespace-nowrap text-slate-900 dark:text-slate-100 font-medium"
+            >
+              {{ getAccountName(basket) }}
+            </td>
+            <td
+              class="p-3 whitespace-nowrap text-slate-900 dark:text-slate-100"
+            >
+              {{ getTeamName(basket) }}
+            </td>
+            <td
+              class="p-3 whitespace-nowrap text-slate-700 dark:text-slate-300"
+            >
+              {{ getVehiclePlate(basket) }}
+            </td>
             <td class="p-3">
-              <div class="flex gap-1.5">
+              <div class="flex gap-1.5 flex-wrap">
                 <span
-                  *ngFor="let o of (basket.orders || []); let i = index"
-                  [class]="getOrderBadgeClass(o)"
+                  *ngFor="let o of basket.orders || []; let i = index"
+                  [class]="
+                    getOrderBadgeClass(o) +
+                    ' cursor-pointer hover:opacity-80 transition-opacity'
+                  "
+                  (click)="openOrderModal(o, basket)"
+                  title="Clique para ver detalhes"
                 >
-                  {{ o?.number || '-' }}
+                  {{ o?.number || "-" }}
                 </span>
               </div>
             </td>
@@ -60,6 +116,247 @@
       </table>
     </div>
   </div>
+
+  <!-- Modal de Detalhes da Nota de Serviço -->
+  <div
+    *ngIf="isModalOpen"
+    class="fixed inset-0 z-50 overflow-y-auto"
+    aria-labelledby="modal-title"
+    role="dialog"
+    aria-modal="true"
+    (click)="closeOrderModal()"
+  >
+    <!-- Backdrop -->
+    <div
+      class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+    ></div>
+
+    <!-- Modal -->
+    <div
+      class="flex min-h-full items-center justify-center p-4 text-center sm:p-0"
+    >
+      <div
+        class="relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl"
+        (click)="$event.stopPropagation()"
+      >
+        <!-- Header -->
+        <div
+          class="bg-gradient-to-r from-orange-500 to-indigo-500 px-4 py-5 sm:px-6"
+        >
+          <div class="flex items-center justify-between">
+            <h3
+              class="text-lg font-semibold leading-6 text-white"
+              id="modal-title"
+            >
+              Detalhes da Nota de Serviço
+            </h3>
+            <button
+              type="button"
+              (click)="closeOrderModal()"
+              class="rounded-md bg-white/10 p-1.5 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-orange-500"
+            >
+              <span class="sr-only">Fechar</span>
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="px-4 py-5 sm:p-6" *ngIf="selectedOrder">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+            <!-- Número -->
+            <div class="sm:col-span-2">
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Número
+              </dt>
+              <dd
+                class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100"
+              >
+                {{ selectedOrder?.number || "—" }}
+              </dd>
+            </div>
+
+            <!-- Status -->
+            <div>
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Status
+              </dt>
+              <dd class="mt-1">
+                <span [class]="getOrderBadgeClass(selectedOrder)">
+                  {{ selectedOrder?.status?.name || "—" }}
+                </span>
+              </dd>
+            </div>
+
+            <!-- Tipo de Serviço -->
+            <div>
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Tipo de Serviço
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ selectedOrder?.serviceType?.name || "—" }}
+              </dd>
+            </div>
+
+            <!-- Equipe -->
+            <div>
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Equipe
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ getTeamNameFromBasket(selectedBasket) }}
+              </dd>
+            </div>
+
+            <!-- Data e Hora de Fechamento -->
+            <div>
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Data e Hora de Fechamento
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{
+                  formatDateTime(
+                    selectedOrder?.closedAt,
+                    selectedOrder?.closedHour
+                  )
+                }}
+              </dd>
+            </div>
+
+            <!-- Contrato -->
+            <div *ngIf="selectedOrder?.contract" class="sm:col-span-2">
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Contrato
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ selectedOrder?.contract?.number || "—" }} -
+                {{ selectedOrder?.contract?.contractor || "—" }}
+              </dd>
+            </div>
+
+            <!-- Unidade Consumidora -->
+            <div *ngIf="selectedOrder?.consumerUnit" class="sm:col-span-2">
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Unidade Consumidora
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ selectedOrder?.consumerUnit?.installation || "—" }}
+              </dd>
+            </div>
+
+            <!-- Origem -->
+            <div *ngIf="selectedOrder?.origin" class="sm:col-span-2">
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Origem
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ selectedOrder?.origin }}
+              </dd>
+            </div>
+
+            <!-- Nota/Observações -->
+            <div *ngIf="selectedOrder?.note" class="sm:col-span-2">
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Observações
+              </dt>
+              <dd
+                class="mt-1 text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap"
+              >
+                {{ selectedOrder?.note }}
+              </dd>
+            </div>
+
+            <!-- Anexos -->
+            <div
+              *ngIf="
+                selectedOrder?.attachments &&
+                selectedOrder.attachments.length > 0
+              "
+              class="sm:col-span-2"
+            >
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Anexos
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                <ul class="list-disc list-inside space-y-1">
+                  <li *ngFor="let attachment of selectedOrder.attachments">
+                    {{ attachment }}
+                  </li>
+                </ul>
+              </dd>
+            </div>
+
+            <!-- Data de Criação -->
+            <div>
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Criado Em
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ formatDate(selectedOrder?.createdAt) }}
+              </dd>
+            </div>
+
+            <!-- Data de Atualização -->
+            <div>
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Atualizado Em
+              </dt>
+              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
+                {{ formatDate(selectedOrder?.updatedAt) }}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Footer -->
+        <div
+          class="bg-slate-50 dark:bg-slate-900/50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6"
+        >
+          <button
+            type="button"
+            (click)="closeOrderModal()"
+            class="inline-flex w-full justify-center rounded-md bg-orange-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 sm:ml-3 sm:w-auto"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-
-
