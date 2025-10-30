@@ -17,6 +17,8 @@ import { DashboardDateService } from '../../services/dashboard-date.service';
 import { TeamService } from '../../services/team/team.service';
 import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
 import { TeamModel } from '../../interfaces/team-model';
+import { SkillService } from '../../services/skill/skill.service';
+import { SkillModel } from '../../interfaces/skill-model';
 
 interface DashboardMetrics {
   vehiclesInField: number;
@@ -78,6 +80,7 @@ export class HomeComponent implements OnInit {
   serviceBaskets: any[] = [];
   allocatedTeamIds: Set<string> = new Set();
   skillsEconomicData: SkillEconomicData[] = [];
+  skillsMap: Map<string, SkillModel> = new Map();
 
   // Economic filters form - dynamic based on skills
   form = this.fb.group({
@@ -102,7 +105,7 @@ export class HomeComponent implements OnInit {
     inspectionSuccessRate: 0,
   };
 
-  vehiclesBreakdown = { light: 6, trucks: 6 };
+  vehiclesBreakdown = { light: 0, trucks: 0 };
   uninspectedBreakdown = { notFound: 9, customerBlocked: 3 };
 
   constructor(
@@ -111,7 +114,8 @@ export class HomeComponent implements OnInit {
     private readonly userService: UserService,
     private readonly dashboardDate: DashboardDateService,
     private readonly teamService: TeamService,
-    private readonly serviceBasketService: ServiceBasketService
+    private readonly serviceBasketService: ServiceBasketService,
+    private readonly skillService: SkillService
   ) {}
 
   ngOnInit(): void {
@@ -143,8 +147,9 @@ export class HomeComponent implements OnInit {
     const isOnTrack = pacePercentage >= 80;
     const uninspected = 15;
 
+    // vehiclesInField will be calculated dynamically, initialize to 0
     this.metrics = {
-      vehiclesInField: 12,
+      vehiclesInField: 0,
       serviceNotes: {
         dispatched: dispatched,
         executed: executed,
@@ -335,6 +340,7 @@ export class HomeComponent implements OnInit {
   private reloadDashboardMetrics(contractId: string): void {
     // Load teams and service baskets for economic parameters
     if (contractId) {
+      this.loadSkillsData(contractId);
       this.loadTeamsData(contractId);
       this.loadServiceBasketsData(contractId);
     }
@@ -402,10 +408,10 @@ export class HomeComponent implements OnInit {
 
         this.serviceBaskets = allBaskets;
 
-        // Extract allocated team IDs
+        // Extract allocated team IDs (handle both teamId and team.id structures)
         this.allocatedTeamIds = new Set(
           allBaskets
-            .map((basket) => basket.teamId)
+            .map((basket) => basket.teamId || basket.team?.id)
             .filter((id) => id != null)
             .map((id) => String(id))
         );
@@ -417,6 +423,49 @@ export class HomeComponent implements OnInit {
         this.serviceBaskets = [];
         this.allocatedTeamIds = new Set();
         this.processEconomicData();
+      },
+    });
+  }
+
+  private loadSkillsData(contractId: string): void {
+    this.skillService.list().subscribe({
+      next: (res: any) => {
+        let allSkills: SkillModel[] = res.skills || [];
+
+        // Filter by contractId
+        if (this.isRootUser) {
+          // Root user: filter by selectedContractId
+          allSkills = allSkills.filter(
+            (skill) => String(skill.contractId) === String(contractId)
+          );
+        } else {
+          // Non-root user: already filtered by backend, but double-check
+          allSkills = allSkills.filter(
+            (skill) => String(skill.contractId) === String(contractId)
+          );
+        }
+
+        // Store skills in Map keyed by skillId for fast lookup
+        this.skillsMap = new Map();
+        allSkills.forEach((skill) => {
+          this.skillsMap.set(String(skill.id), skill);
+          console.log(
+            `[Home] Loaded skill from API: ${skill.name} (ID: ${skill.id}, Cost: R$ ${skill.monthlyCost})`
+          );
+        });
+
+        console.log(
+          `[Home] Skills loaded from API: ${this.skillsMap.size} skills`
+        );
+
+        // Reprocess economic data now that skills are loaded
+        if (this.teams.length > 0) {
+          this.processEconomicData();
+        }
+      },
+      error: (error) => {
+        console.error('Error loading skills:', error);
+        this.skillsMap = new Map();
       },
     });
   }
@@ -433,8 +482,12 @@ export class HomeComponent implements OnInit {
     // Group teams by skill
     const skillMap = new Map<string, SkillEconomicData>();
 
+    console.log(
+      `[Home] Processing economic data - Teams: ${this.teams.length}, Skills loaded: ${this.skillsMap.size}`
+    );
+
     this.teams.forEach((team) => {
-      if (!team.skillId || !team.skill) {
+      if (!team.skillId) {
         return;
       }
 
@@ -442,10 +495,35 @@ export class HomeComponent implements OnInit {
       const isAllocated = this.allocatedTeamIds.has(String(team.id));
 
       if (!skillMap.has(skillId)) {
+        // Use skill data from skillsMap (source of truth)
+        const skill = this.skillsMap.get(skillId);
+
+        // Fallback to team.skill if not found in skillsMap
+        let skillName = 'Unknown';
+        let monthlyCost = 0;
+
+        if (skill) {
+          skillName = skill.name || 'Unknown';
+          monthlyCost = Number(skill.monthlyCost) || 0;
+          console.log(
+            `[Home] ✓ Using skill from API (SkillService): "${skillName}" - Cost: R$ ${monthlyCost}`
+          );
+        } else if (team.skill) {
+          skillName = team.skill.name || 'Unknown';
+          monthlyCost = Number(team.skill.monthlyCost) || 0;
+          console.warn(
+            `Skill ${skillId} not found in skills list, using team.skill data as fallback`
+          );
+        } else {
+          console.warn(
+            `Skill ${skillId} not found in skills list and team.skill is null`
+          );
+        }
+
         skillMap.set(skillId, {
           skillId: skillId,
-          skillName: team.skill.name || 'Unknown',
-          monthlyCost: Number(team.skill.monthlyCost) || 0,
+          skillName: skillName,
+          monthlyCost: monthlyCost,
           totalTeams: 0,
           allocatedTeams: 0,
           unallocatedTeams: 0,
@@ -467,6 +545,67 @@ export class HomeComponent implements OnInit {
 
     // Rebuild form controls based on skills
     this.buildSkillCostControls();
+
+    // Calculate vehicle breakdown from allocated teams
+    this.calculateVehiclesBreakdown();
+  }
+
+  /**
+   * Determines if a team uses a light vehicle based on skill name
+   * Default: "Serviços Leves" or "Leiturista" = light vehicles, others = trucks
+   */
+  private isLightVehicle(team: TeamModel): boolean {
+    if (!team.skillId) {
+      // If no skill, default to truck (conservative approach)
+      return false;
+    }
+
+    // Get skill from skillsMap or team.skill
+    const skill = this.skillsMap.get(String(team.skillId)) || team.skill;
+    if (!skill || !skill.name) {
+      // If no skill name, default to truck
+      return false;
+    }
+
+    const skillName = skill.name.toLowerCase().trim();
+    // Skills named "Serviços Leves" or "Leiturista" are light vehicles
+    const lightVehicleSkills = ['serviços leves', 'leiturista'];
+    return lightVehicleSkills.some((lightSkill) =>
+      skillName.includes(lightSkill)
+    );
+  }
+
+  /**
+   * Calculates vehicle breakdown from allocated teams (teams with service baskets)
+   */
+  private calculateVehiclesBreakdown(): void {
+    let lightCount = 0;
+    let truckCount = 0;
+
+    // Iterate through allocated team IDs and find corresponding teams
+    this.allocatedTeamIds.forEach((teamIdStr) => {
+      const team = this.teams.find((t) => String(t.id) === teamIdStr);
+      if (!team) {
+        // Team not found in teams array, skip
+        return;
+      }
+
+      if (this.isLightVehicle(team)) {
+        lightCount++;
+      } else {
+        truckCount++;
+      }
+    });
+
+    // Update breakdown
+    this.vehiclesBreakdown = {
+      light: lightCount,
+      trucks: truckCount,
+    };
+
+    // Update metrics to reflect calculated values
+    this.metrics.vehiclesInField = lightCount + truckCount;
+    this.metrics.activeTeams = this.teamsInFieldQty;
   }
 
   private buildSkillCostControls(): void {
@@ -475,7 +614,7 @@ export class HomeComponent implements OnInit {
       key.startsWith('skillCost_')
     );
     skillControlKeys.forEach((key) => {
-      this.form.removeControl(key);
+      (this.form as any).removeControl(key);
     });
 
     // Add controls for each skill
@@ -483,7 +622,11 @@ export class HomeComponent implements OnInit {
       const controlName = `skillCost_${skillData.skillId}`;
       const monthlyCost = skillData.monthlyCost || 0;
 
-      this.form.addControl(
+      console.log(
+        `[Home] Creating form control for "${skillData.skillName}": ${controlName} = R$ ${monthlyCost}`
+      );
+
+      (this.form as any).addControl(
         controlName,
         new FormControl(monthlyCost, [Validators.min(0)])
       );

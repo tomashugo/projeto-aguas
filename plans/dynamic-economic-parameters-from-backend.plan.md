@@ -15,7 +15,7 @@ Replace static economic parameter inputs with dynamic skill-based inputs loaded 
 ### 2. Load Teams Data
 
 - Create method `loadTeamsData(contractId: string)` that:
-- Calls `teamService.list()` 
+- Calls `teamService.list()`
 - If root user: filters teams by `selectedContractId` from dashboard header
 - If non-root: uses `contractId` beadaccount data
 - Processes teams to extract unique skills with their monthly costs and counts
@@ -80,7 +80,7 @@ Replace static economic parameter inputs with dynamic skill-based inputs loaded 
 ## Files Modified
 
 - `src/app/pages/home/home.component.ts` - Added data loading, processing, and dynamic form logic
-span>`src/app/pages/home/home.component.html` - Replaced static inputs with dynamic skill-based inputs
+  span>`src/app/pages/home/home.component.html` - Replaced static inputs with dynamic skill-based inputs
 
 ## Technical Considerations
 
