@@ -234,6 +234,40 @@
             </dd>
           </div>
 
+          <!-- Card: Veículos Ociosos -->
+          <div
+            class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
+          >
+            <dt>
+              <div class="absolute rounded-md bg-red-500 p-3">
+                <lucide-angular
+                  name="circle-slash"
+                  color="white"
+                  class="my-icon"
+                ></lucide-angular>
+              </div>
+              <p
+                class="ml-16 truncate text-sm font-medium text-gray-500 dark:text-gray-400"
+              >
+                Veículos Ociosos
+              </p>
+            </dt>
+            <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {{ metrics.idleVehicles }}
+              </p>
+              <div
+                class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
+              >
+                <div class="text-sm">
+                  <span class="text-gray-500 dark:text-gray-400"
+                    >Sem cesta de serviço</span
+                  >
+                </div>
+              </div>
+            </dd>
+          </div>
+
           <!-- Card: Notas de Serviço Despachadas vs Executadas -->
           <div
             class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
@@ -279,6 +313,83 @@
                     }}
                     ({{ metrics.serviceNotes.pacePercentage }}%)
                   </span>
+                </div>
+              </div>
+            </dd>
+          </div>
+
+          <!-- Card: Notas Não Despachadas -->
+          <div
+            class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
+          >
+            <dt>
+              <div class="absolute rounded-md bg-orange-500 p-3">
+                <lucide-angular
+                  name="file-minus"
+                  color="white"
+                  class="my-icon"
+                ></lucide-angular>
+              </div>
+              <p
+                class="ml-16 truncate text-sm font-medium text-gray-500 dark:text-gray-400"
+              >
+                Notas Não Despachadas
+              </p>
+            </dt>
+            <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {{ metrics.undispatchedNotes }}
+              </p>
+              <div
+                class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
+              >
+                <div class="text-sm">
+                  <span class="text-gray-500 dark:text-gray-400"
+                    >Aguardando despacho</span
+                  >
+                </div>
+              </div>
+            </dd>
+          </div>
+
+          <!-- Card: Taxa de Execução -->
+          <div
+            class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
+          >
+            <dt>
+              <div class="absolute rounded-md bg-teal-500 p-3">
+                <lucide-angular
+                  name="check-circle"
+                  color="white"
+                  class="my-icon"
+                ></lucide-angular>
+              </div>
+              <p
+                class="ml-16 truncate text-sm font-medium text-gray-500 dark:text-gray-400"
+              >
+                Taxa de Execução
+              </p>
+            </dt>
+            <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
+              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
+                {{ formatPercentage(metrics.executionRate) }}
+              </p>
+              <p
+                class="ml-2 flex items-baseline text-sm font-semibold text-green-600 dark:text-green-400"
+              >
+                <lucide-angular
+                  name="arrow-up"
+                  color="#0e9f6e"
+                  class="size-5 shrink-0 self-center text-green-500 dark:text-green-400"
+                ></lucide-angular>
+              </p>
+              <div
+                class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
+              >
+                <div class="text-sm">
+                  <span class="text-gray-500 dark:text-gray-400"
+                    >Das notas despachadas</span
+                  >
                 </div>
               </div>
             </dd>
@@ -411,117 +522,6 @@
                 <div class="text-sm">
                   <span class="text-gray-500 dark:text-gray-400"
                     >Distância média por equipe</span
-                  >
-                </div>
-              </div>
-            </dd>
-          </div>
-
-          <!-- Card: Taxa de Execução -->
-          <div
-            class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
-          >
-            <dt>
-              <div class="absolute rounded-md bg-teal-500 p-3">
-                <lucide-angular
-                  name="check-circle"
-                  color="white"
-                  class="my-icon"
-                ></lucide-angular>
-              </div>
-              <p
-                class="ml-16 truncate text-sm font-medium text-gray-500 dark:text-gray-400"
-              >
-                Taxa de Execução
-              </p>
-            </dt>
-            <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
-                {{ formatPercentage(metrics.executionRate) }}
-              </p>
-              <p
-                class="ml-2 flex items-baseline text-sm font-semibold text-green-600 dark:text-green-400"
-              >
-                <lucide-angular
-                  name="arrow-up"
-                  color="#0e9f6e"
-                  class="size-5 shrink-0 self-center text-green-500 dark:text-green-400"
-                ></lucide-angular>
-              </p>
-              <div
-                class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
-              >
-                <div class="text-sm">
-                  <span class="text-gray-500 dark:text-gray-400"
-                    >Das notas despachadas</span
-                  >
-                </div>
-              </div>
-            </dd>
-          </div>
-
-          <!-- Card: Notas Não Despachadas -->
-          <div
-            class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
-          >
-            <dt>
-              <div class="absolute rounded-md bg-orange-500 p-3">
-                <lucide-angular
-                  name="file-minus"
-                  color="white"
-                  class="my-icon"
-                ></lucide-angular>
-              </div>
-              <p
-                class="ml-16 truncate text-sm font-medium text-gray-500 dark:text-gray-400"
-              >
-                Notas Não Despachadas
-              </p>
-            </dt>
-            <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
-                {{ metrics.undispatchedNotes }}
-              </p>
-              <div
-                class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
-              >
-                <div class="text-sm">
-                  <span class="text-gray-500 dark:text-gray-400"
-                    >Aguardando despacho</span
-                  >
-                </div>
-              </div>
-            </dd>
-          </div>
-
-          <!-- Card: Veículos Ociosos -->
-          <div
-            class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6 dark:bg-gray-800/75 dark:ring-1 dark:ring-inset dark:ring-white/10"
-          >
-            <dt>
-              <div class="absolute rounded-md bg-red-500 p-3">
-                <lucide-angular
-                  name="circle-slash"
-                  color="white"
-                  class="my-icon"
-                ></lucide-angular>
-              </div>
-              <p
-                class="ml-16 truncate text-sm font-medium text-gray-500 dark:text-gray-400"
-              >
-                Veículos Ociosos
-              </p>
-            </dt>
-            <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-              <p class="text-2xl font-semibold text-gray-900 dark:text-white">
-                {{ metrics.idleVehicles }}
-              </p>
-              <div
-                class="absolute inset-x-0 bottom-0 bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-700/20"
-              >
-                <div class="text-sm">
-                  <span class="text-gray-500 dark:text-gray-400"
-                    >Sem cesta de serviço</span
                   >
                 </div>
               </div>
