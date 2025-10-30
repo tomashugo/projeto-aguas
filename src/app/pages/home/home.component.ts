@@ -200,6 +200,10 @@ export class HomeComponent implements OnInit {
       undispatchedNotes: this.undispatchedNotesQty,
       idleVehicles: this.idleVehiclesQty,
     };
+
+    // Keep average first service time updated
+    this.metrics.averageFirstServiceTime =
+      this.computeAverageFirstServiceTime();
   }
 
   // --- Contract selection & metrics reload wiring ---
@@ -381,6 +385,56 @@ export class HomeComponent implements OnInit {
     // this.dashboardService.getMetrics(contractId).subscribe(metrics => this.metrics = metrics);
   }
 
+  // Helpers for "Primeiro Serviço (Média)"
+  private getOrderSequence(order: any): number | null {
+    if (!order) return null;
+    const candidates = [
+      order?.seq,
+      order?.sequence,
+      order?.sequenceNumber,
+      order?.position,
+      order?.routeSeq,
+    ];
+    const chosen = candidates.find((v) => v !== undefined && v !== null);
+    const n = Number(chosen);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  private toMinutesOfDayUtcMinus3(isoString: string): number {
+    const d = new Date(isoString);
+    const utcH = d.getUTCHours();
+    const utcM = d.getUTCMinutes();
+    let minutes = (utcH - 3) * 60 + utcM; // shift to UTC-3 (São Paulo)
+    const DAY = 24 * 60;
+    minutes = ((minutes % DAY) + DAY) % DAY; // normalize 0..1439
+    return minutes;
+  }
+
+  private formatMinutesAsHHmm(totalMinutes: number): string {
+    const h = Math.floor(totalMinutes / 60);
+    const m = Math.round(totalMinutes % 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  private computeAverageFirstServiceTime(): string {
+    const minutes: number[] = [];
+    this.serviceBaskets.forEach((basket) => {
+      const orders: any[] = Array.isArray(basket?.orders) ? basket.orders : [];
+      orders.forEach((order) => {
+        const seq = this.getOrderSequence(order);
+        const isFirst = seq === 1;
+        const isFinished = order?.status?.name === 'Finalizado';
+        const closedAt: string | null = order?.closedAt ?? null;
+        if (isFirst && isFinished && closedAt) {
+          minutes.push(this.toMinutesOfDayUtcMinus3(closedAt));
+        }
+      });
+    });
+    if (minutes.length === 0) return '-';
+    const avg = minutes.reduce((a, b) => a + b, 0) / minutes.length;
+    return this.formatMinutesAsHHmm(avg);
+  }
+
   private loadTeamsData(contractId: string): void {
     this.teamService.list().subscribe({
       next: (res: any) => {
@@ -462,6 +516,8 @@ export class HomeComponent implements OnInit {
         this.processEconomicData();
         // Update metrics after baskets are loaded
         this.updateMetricsFromData();
+        this.metrics.averageFirstServiceTime =
+          this.computeAverageFirstServiceTime();
       },
       error: (error) => {
         console.error('Error loading service baskets:', error);
@@ -470,6 +526,7 @@ export class HomeComponent implements OnInit {
         this.processEconomicData();
         // Update metrics even on error
         this.updateMetricsFromData();
+        this.metrics.averageFirstServiceTime = '-';
       },
     });
   }
