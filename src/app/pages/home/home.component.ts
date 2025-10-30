@@ -452,6 +452,33 @@ export class HomeComponent implements OnInit {
     return avgKm;
   }
 
+  private formatMinutesVerbose(totalMinutes: number): string {
+    if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) return '-';
+    const minutesRounded = Math.round(totalMinutes);
+    const hours = Math.floor(minutesRounded / 60);
+    const minutes = minutesRounded % 60;
+    if (hours > 0 && minutes > 0) return `${hours}h ${minutes}min`;
+    if (hours > 0) return `${hours}h`;
+    return `${minutes}min`;
+  }
+
+  private computeAverageExecutionTime(): string {
+    const minutesList: number[] = [];
+    this.serviceBaskets.forEach((basket) => {
+      const orders: any[] = Array.isArray(basket?.orders) ? basket.orders : [];
+      orders.forEach((order) => {
+        const timeSpent = Number(order?.timeSpent);
+        if (Number.isFinite(timeSpent) && timeSpent > 0) {
+          minutesList.push(timeSpent);
+        }
+      });
+    });
+
+    if (minutesList.length === 0) return '-';
+    const avg = minutesList.reduce((a, b) => a + b, 0) / minutesList.length;
+    return this.formatMinutesVerbose(avg);
+  }
+
   private loadTeamsData(contractId: string): void {
     this.teamService.list().subscribe({
       next: (res: any) => {
@@ -536,6 +563,7 @@ export class HomeComponent implements OnInit {
         this.metrics.averageFirstServiceTime =
           this.computeAverageFirstServiceTime();
         this.metrics.averageKmPerTeam = this.computeAverageKmPerTeam();
+        this.metrics.averageExecutionTime = this.computeAverageExecutionTime();
       },
       error: (error) => {
         console.error('Error loading service baskets:', error);
@@ -546,6 +574,7 @@ export class HomeComponent implements OnInit {
         this.updateMetricsFromData();
         this.metrics.averageFirstServiceTime = '-';
         this.metrics.averageKmPerTeam = 0;
+        this.metrics.averageExecutionTime = '-';
       },
     });
   }
