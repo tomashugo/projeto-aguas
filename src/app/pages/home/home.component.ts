@@ -199,6 +199,7 @@ export class HomeComponent implements OnInit {
           : 0,
       undispatchedNotes: this.undispatchedNotesQty,
       idleVehicles: this.idleVehiclesQty,
+      averageKmPerTeam: this.computeAverageKmPerTeam(),
     };
 
     // Keep average first service time updated
@@ -435,6 +436,22 @@ export class HomeComponent implements OnInit {
     return this.formatMinutesAsHHmm(avg);
   }
 
+  private computeAverageKmPerTeam(): number {
+    // Consider only dispatched baskets (turn started)
+    const dispatched = this.serviceBaskets.filter(
+      (basket) => basket?.accountId != null || basket?.account?.id != null
+    );
+
+    const kms: number[] = dispatched
+      .map((basket) => Number(basket?.distance))
+      .filter((meters) => Number.isFinite(meters) && meters >= 0)
+      .map((meters) => meters / 1000);
+
+    if (kms.length === 0) return 0;
+    const avgKm = kms.reduce((sum, v) => sum + v, 0) / kms.length;
+    return avgKm;
+  }
+
   private loadTeamsData(contractId: string): void {
     this.teamService.list().subscribe({
       next: (res: any) => {
@@ -518,6 +535,7 @@ export class HomeComponent implements OnInit {
         this.updateMetricsFromData();
         this.metrics.averageFirstServiceTime =
           this.computeAverageFirstServiceTime();
+        this.metrics.averageKmPerTeam = this.computeAverageKmPerTeam();
       },
       error: (error) => {
         console.error('Error loading service baskets:', error);
@@ -527,6 +545,7 @@ export class HomeComponent implements OnInit {
         // Update metrics even on error
         this.updateMetricsFromData();
         this.metrics.averageFirstServiceTime = '-';
+        this.metrics.averageKmPerTeam = 0;
       },
     });
   }
