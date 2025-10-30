@@ -34,6 +34,7 @@ export class CreateSkillComponent implements OnInit {
   model = {
     name: '',
     contractId: '',
+    monthlyCost: null as number | null,
   };
 
   showToast = false;
@@ -119,8 +120,8 @@ export class CreateSkillComponent implements OnInit {
 
   onSubmit(form: any) {
     if (form.valid) {
-      const { name, contractId } = this.model;
-      this.skillService.create({ name, contractId }).subscribe({
+      const { name, contractId, monthlyCost } = this.model;
+      this.skillService.create({ name, contractId, monthlyCost }).subscribe({
         next: () => {
           this.toastMessage = this.successMessage;
           this.showToastMessage();

@@ -33,6 +33,7 @@ export class EditSkillComponent implements OnInit {
   model = {
     name: '',
     contractId: '',
+    monthlyCost: null as number | null,
   };
 
   showToast = false;
@@ -114,6 +115,7 @@ export class EditSkillComponent implements OnInit {
         const skill = res.skill;
         this.model.name = skill.name;
         this.model.contractId = skill.contractId;
+        this.model.monthlyCost = skill.monthlyCost ?? null;
       },
       error: (err) => {
         console.error('Error loading skill:', err);
@@ -131,21 +133,23 @@ export class EditSkillComponent implements OnInit {
 
   onSubmit(form: any) {
     if (form.valid) {
-      const { name, contractId } = this.model;
-      this.skillService.update(this.skillId, { name, contractId }).subscribe({
-        next: () => {
-          this.toastMessage = this.successMessage;
-          this.showToastMessage();
-          setTimeout(() => {
-            this.router.navigate(['/skills']);
-          }, 2000);
-        },
-        error: (err) => {
-          this.toastMessage = this.errorMessage;
-          this.errorMessage.message = err.error.error;
-          this.showToastMessage();
-        },
-      });
+      const { name, contractId, monthlyCost } = this.model;
+      this.skillService
+        .update(this.skillId, { name, contractId, monthlyCost })
+        .subscribe({
+          next: () => {
+            this.toastMessage = this.successMessage;
+            this.showToastMessage();
+            setTimeout(() => {
+              this.router.navigate(['/skills']);
+            }, 2000);
+          },
+          error: (err) => {
+            this.toastMessage = this.errorMessage;
+            this.errorMessage.message = err.error.error;
+            this.showToastMessage();
+          },
+        });
     }
   }
 }
