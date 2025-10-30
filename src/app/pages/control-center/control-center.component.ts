@@ -6,6 +6,7 @@ import { UserService } from '../../services/user/user.service';
 import { GoogleMapsLoaderService } from '../../services/google-maps-loader/google-maps-loader.service';
 import { TeamService } from '../../services/team/team.service';
 import { TeamModel } from '../../interfaces/team-model';
+import { OrderService } from '../../services/order/order.service';
 
 @Component({
   standalone: true,
@@ -30,7 +31,8 @@ export class ControlCenterComponent implements OnInit {
     private readonly basketSvc: ServiceBasketService,
     private readonly userSvc: UserService,
     private readonly googleMapsLoader: GoogleMapsLoaderService,
-    private readonly teamService: TeamService
+    private readonly teamService: TeamService,
+    private readonly orderService: OrderService
   ) {}
 
   ngOnInit(): void {
@@ -214,6 +216,25 @@ export class ControlCenterComponent implements OnInit {
     this.selectedOrder = order;
     this.selectedBasket = basket;
     this.isModalOpen = true;
+    
+    // Buscar detalhes completos da ordem se tiver ID
+    if (order?.id) {
+      this.orderService.getById(order.id).subscribe({
+        next: (res: any) => {
+          if (res?.order) {
+            // Mesclar os dados completos com os dados que já temos
+            this.selectedOrder = {
+              ...this.selectedOrder,
+              ...res.order,
+            };
+          }
+        },
+        error: (err) => {
+          console.error('Erro ao buscar detalhes da ordem:', err);
+          // Continua mostrando os dados parciais que já temos
+        },
+      });
+    }
   }
 
   closeOrderModal(): void {

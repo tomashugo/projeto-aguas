@@ -282,6 +282,42 @@
               </dd>
             </div>
 
+            <!-- Trabalho Realizado (workDone) -->
+            <div
+              *ngIf="selectedOrder?.workDone || selectedOrder?.workDone === ''"
+              class="sm:col-span-2"
+            >
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Trabalho Realizado
+              </dt>
+              <dd
+                class="mt-1 text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap"
+              >
+                {{ selectedOrder?.workDone || "—" }}
+              </dd>
+            </div>
+
+            <!-- Materiais (materials) -->
+            <div
+              *ngIf="
+                selectedOrder?.materials || selectedOrder?.materials === ''
+              "
+              class="sm:col-span-2"
+            >
+              <dt
+                class="text-sm font-medium text-slate-500 dark:text-slate-400"
+              >
+                Materiais
+              </dt>
+              <dd
+                class="mt-1 text-sm text-slate-900 dark:text-slate-100 whitespace-pre-wrap"
+              >
+                {{ selectedOrder?.materials || "—" }}
+              </dd>
+            </div>
+
             <!-- Nota/Observações -->
             <div *ngIf="selectedOrder?.note" class="sm:col-span-2">
               <dt
