@@ -2,13 +2,21 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  Validators,
+  FormControl,
+} from '@angular/forms';
 import { debounceTime } from 'rxjs';
 import { CurrencyBrDirective } from '../../ui/currency/currency-br.directive';
 import { ContractService } from '../../services/contract/contract.service';
 import { UserService } from '../../services/user/user.service';
 import { ContractModel } from '../../interfaces/contract-model';
 import { DashboardDateService } from '../../services/dashboard-date.service';
+import { TeamService } from '../../services/team/team.service';
+import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
+import { TeamModel } from '../../interfaces/team-model';
 
 interface DashboardMetrics {
   vehiclesInField: number;
@@ -27,6 +35,20 @@ interface DashboardMetrics {
   uninspectedRate: number;
   activeTeams: number;
   inspectionSuccessRate: number;
+}
+
+interface SkillEconomicData {
+  skillId: string;
+  skillName: string;
+  monthlyCost: number;
+  totalTeams: number;
+  allocatedTeams: number;
+  unallocatedTeams: number;
+}
+
+interface TeamWithAllocation {
+  team: TeamModel;
+  isAllocated: boolean;
 }
 
 @Component({
@@ -50,10 +72,15 @@ export class HomeComponent implements OnInit {
   contractData: ContractModel[] = [];
   selectedContractId: string | null = null;
   currentContract?: ContractModel;
-  // Economic filters form
+
+  // Team and service basket data
+  teams: TeamModel[] = [];
+  serviceBaskets: any[] = [];
+  allocatedTeamIds: Set<string> = new Set();
+  skillsEconomicData: SkillEconomicData[] = [];
+
+  // Economic filters form - dynamic based on skills
   form = this.fb.group({
-    monthlyCostLight: [0, [Validators.min(0)]],
-    monthlyCostTruck: [0, [Validators.min(0)]],
     avgProductiveServiceRevenue: [0, [Validators.min(0)]],
   });
 
@@ -82,14 +109,20 @@ export class HomeComponent implements OnInit {
     private readonly fb: FormBuilder,
     private readonly contractService: ContractService,
     private readonly userService: UserService,
-    private readonly dashboardDate: DashboardDateService
+    private readonly dashboardDate: DashboardDateService,
+    private readonly teamService: TeamService,
+    private readonly serviceBasketService: ServiceBasketService
   ) {}
 
   ngOnInit(): void {
     console.log('[Home] ngOnInit');
-    this.restoreEconomicForm();
     this.restoreCollapseState();
-    this.autoPersistEconomicForm();
+    this.restoreAvgRevenueForm();
+    this.autoPersistAvgRevenueForm();
+
+    // Initialize selectedDate from service
+    this.selectedDate = this.dashboardDate.selectedDate;
+
     this.initializeContractSelection();
     // Date filter wiring
     this.dashboardDate.selectedDate$.subscribe((d) => {
@@ -300,12 +333,193 @@ export class HomeComponent implements OnInit {
   }
 
   private reloadDashboardMetrics(contractId: string): void {
+    // Load teams and service baskets for economic parameters
+    if (contractId) {
+      this.loadTeamsData(contractId);
+      this.loadServiceBasketsData(contractId);
+    }
     // Stub: when endpoints are ready, replace mock with real request using contractId
     // this.dashboardService.getMetrics(contractId).subscribe(metrics => this.metrics = metrics);
   }
 
+  private loadTeamsData(contractId: string): void {
+    this.teamService.list().subscribe({
+      next: (res: any) => {
+        let allTeams: TeamModel[] = res.teams || [];
+
+        // Filter by contractId
+        if (this.isRootUser) {
+          // Root user: filter by selectedContractId
+          allTeams = allTeams.filter(
+            (team) => String(team.contractId) === String(contractId)
+          );
+        } else {
+          // Non-root user: already filtered by backend, but double-check
+          allTeams = allTeams.filter(
+            (team) => String(team.contractId) === String(contractId)
+          );
+        }
+
+        this.teams = allTeams;
+        this.processEconomicData();
+      },
+      error: (error) => {
+        console.error('Error loading teams:', error);
+        this.teams = [];
+        this.processEconomicData();
+      },
+    });
+  }
+
+  private loadServiceBasketsData(contractId: string): void {
+    const contractIdParam = this.isRootUser ? undefined : contractId;
+
+    this.serviceBasketService.listServiceBaskets(contractIdParam).subscribe({
+      next: (res: any) => {
+        let allBaskets: any[] = res.serviceBaskets || [];
+
+        // Filter by contractId if root user
+        if (this.isRootUser) {
+          allBaskets = allBaskets.filter(
+            (basket) => String(basket.contractId) === String(contractId)
+          );
+        }
+
+        // Filter by selectedDate (format: YYYY-MM-DD)
+        const selectedDateStr = this.selectedDate || this.getTodayDateString();
+        allBaskets = allBaskets.filter((basket) => {
+          if (!basket.plannedDate) return false;
+          const basketDate = new Date(basket.plannedDate);
+          const selectedDate = new Date(selectedDateStr);
+
+          // Compare dates (ignore time)
+          return (
+            basketDate.getFullYear() === selectedDate.getFullYear() &&
+            basketDate.getMonth() === selectedDate.getMonth() &&
+            basketDate.getDate() === selectedDate.getDate()
+          );
+        });
+
+        this.serviceBaskets = allBaskets;
+
+        // Extract allocated team IDs
+        this.allocatedTeamIds = new Set(
+          allBaskets
+            .map((basket) => basket.teamId)
+            .filter((id) => id != null)
+            .map((id) => String(id))
+        );
+
+        this.processEconomicData();
+      },
+      error: (error) => {
+        console.error('Error loading service baskets:', error);
+        this.serviceBaskets = [];
+        this.allocatedTeamIds = new Set();
+        this.processEconomicData();
+      },
+    });
+  }
+
+  private getTodayDateString(): string {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    const d = String(today.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  private processEconomicData(): void {
+    // Group teams by skill
+    const skillMap = new Map<string, SkillEconomicData>();
+
+    this.teams.forEach((team) => {
+      if (!team.skillId || !team.skill) {
+        return;
+      }
+
+      const skillId = String(team.skillId);
+      const isAllocated = this.allocatedTeamIds.has(String(team.id));
+
+      if (!skillMap.has(skillId)) {
+        skillMap.set(skillId, {
+          skillId: skillId,
+          skillName: team.skill.name || 'Unknown',
+          monthlyCost: Number(team.skill.monthlyCost) || 0,
+          totalTeams: 0,
+          allocatedTeams: 0,
+          unallocatedTeams: 0,
+        });
+      }
+
+      const skillData = skillMap.get(skillId)!;
+      skillData.totalTeams++;
+
+      if (isAllocated) {
+        skillData.allocatedTeams++;
+      } else {
+        skillData.unallocatedTeams++;
+      }
+    });
+
+    // Convert map to array
+    this.skillsEconomicData = Array.from(skillMap.values());
+
+    // Rebuild form controls based on skills
+    this.buildSkillCostControls();
+  }
+
+  private buildSkillCostControls(): void {
+    // Remove existing skill cost controls
+    const skillControlKeys = Object.keys(this.form.controls).filter((key) =>
+      key.startsWith('skillCost_')
+    );
+    skillControlKeys.forEach((key) => {
+      this.form.removeControl(key);
+    });
+
+    // Add controls for each skill
+    this.skillsEconomicData.forEach((skillData) => {
+      const controlName = `skillCost_${skillData.skillId}`;
+      const monthlyCost = skillData.monthlyCost || 0;
+
+      this.form.addControl(
+        controlName,
+        new FormControl(monthlyCost, [Validators.min(0)])
+      );
+    });
+  }
+
+  getSkillControlName(skillId: string): string {
+    return `skillCost_${skillId}`;
+  }
+
+  getSkillMonthlyCost(skillId: string): number {
+    const controlName = this.getSkillControlName(skillId);
+    const control = this.form.get(controlName);
+    return Number(control?.value) || 0;
+  }
+
+  getSkillDailyCost(skillId: string): number {
+    const monthlyCost = this.getSkillMonthlyCost(skillId);
+    return monthlyCost / 21;
+  }
+
+  trackBySkillId(index: number, skill: SkillEconomicData): string {
+    return skill.skillId;
+  }
+
+  getSkillFormControl(skillId: string): FormControl {
+    const controlName = this.getSkillControlName(skillId);
+    return this.form.get(controlName) as FormControl;
+  }
+
   onDateChanged(value: string): void {
     this.dashboardDate.setDate(value);
+    // Reload service baskets when date changes to recalculate allocations
+    if (this.selectedContractId) {
+      this.loadServiceBasketsData(this.selectedContractId);
+    }
   }
 
   get selectedDateBr(): string {
@@ -351,46 +565,68 @@ export class HomeComponent implements OnInit {
   }
 
   // Derived economic values
-  get dailyCostLight(): number {
-    const value = this.form.value.monthlyCostLight ?? 0;
-    return (Number(value) || 0) / 21;
-  }
-
-  get dailyCostTruck(): number {
-    const value = this.form.value.monthlyCostTruck ?? 0;
-    return (Number(value) || 0) / 21;
-  }
-
   get productiveServicesQty(): number {
+    // Por enquanto usar valor mockado
     return this.metrics?.serviceNotes?.executed ?? 0;
   }
 
-  get teamsLight(): number {
-    return this.vehiclesBreakdown?.light ?? 0;
-  }
-
-  get teamsTruck(): number {
-    return this.vehiclesBreakdown?.trucks ?? 0;
-  }
-
   get teamsInFieldQty(): number {
-    return (this.teamsLight || 0) + (this.teamsTruck || 0);
+    // Retorna apenas equipes alocadas (com cesta de serviço)
+    return this.skillsEconomicData.reduce(
+      (sum, skill) => sum + skill.allocatedTeams,
+      0
+    );
+  }
+
+  get unallocatedTeamsQty(): number {
+    // Retorna equipes não alocadas
+    return this.skillsEconomicData.reduce(
+      (sum, skill) => sum + skill.unallocatedTeams,
+      0
+    );
+  }
+
+  get allocatedTeamsDailyCost(): number {
+    // Custo diário das equipes alocadas (com cesta de serviço)
+    let totalCost = 0;
+
+    this.skillsEconomicData.forEach((skill) => {
+      const dailyCost = this.getSkillDailyCost(skill.skillId);
+      totalCost += skill.allocatedTeams * dailyCost;
+    });
+
+    return totalCost;
+  }
+
+  get unallocatedTeamsDailyCost(): number {
+    // Custo diário das equipes não alocadas (sem cesta de serviço)
+    let totalCost = 0;
+
+    this.skillsEconomicData.forEach((skill) => {
+      const dailyCost = this.getSkillDailyCost(skill.skillId);
+      totalCost += skill.unallocatedTeams * dailyCost;
+    });
+
+    return totalCost;
   }
 
   get weightedDailyTeamCost(): number {
-    const totalTeams = this.teamsInFieldQty || 1;
-    return (
-      (this.teamsLight * this.dailyCostLight +
-        this.teamsTruck * this.dailyCostTruck) /
-      totalTeams
-    );
+    // Custo diário médio ponderado das equipes alocadas
+    const totalTeams = this.teamsInFieldQty;
+    if (totalTeams === 0) return 0;
+
+    return this.allocatedTeamsDailyCost / totalTeams;
   }
 
   get dailyFinancialResult(): number {
     const avgRevenue = Number(this.form.value.avgProductiveServiceRevenue) || 0;
     const revenue = (this.productiveServicesQty || 0) * avgRevenue;
-    const cost = (this.teamsInFieldQty || 0) * this.weightedDailyTeamCost;
-    return revenue - cost;
+
+    // Custo das equipes alocadas + custo diário da operação (equipes não alocadas)
+    const allocatedCost = this.allocatedTeamsDailyCost;
+    const unallocatedCost = this.unallocatedTeamsDailyCost;
+
+    return revenue - allocatedCost - unallocatedCost;
   }
 
   toggleParamsCollapsed(): void {
@@ -414,15 +650,13 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  private restoreEconomicForm(): void {
+  private restoreAvgRevenueForm(): void {
     try {
       const raw = localStorage.getItem('homeEconomicForm');
       if (!raw) return;
       const parsed = JSON.parse(raw);
       this.form.patchValue(
         {
-          monthlyCostLight: Number(parsed.monthlyCostLight) || 0,
-          monthlyCostTruck: Number(parsed.monthlyCostTruck) || 0,
           avgProductiveServiceRevenue:
             Number(parsed.avgProductiveServiceRevenue) || 0,
         },
@@ -433,13 +667,18 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  private autoPersistEconomicForm(): void {
-    this.form.valueChanges.pipe(debounceTime(300)).subscribe((value) => {
-      try {
-        localStorage.setItem('homeEconomicForm', JSON.stringify(value));
-      } catch {
-        // ignore storage errors
-      }
-    });
+  private autoPersistAvgRevenueForm(): void {
+    // Persist only avgProductiveServiceRevenue, not skill costs (they come from backend)
+    this.form
+      .get('avgProductiveServiceRevenue')
+      ?.valueChanges.pipe(debounceTime(300))
+      .subscribe((value) => {
+        try {
+          const currentForm = { avgProductiveServiceRevenue: value };
+          localStorage.setItem('homeEconomicForm', JSON.stringify(currentForm));
+        } catch {
+          // ignore storage errors
+        }
+      });
   }
 }

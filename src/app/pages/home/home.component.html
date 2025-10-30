@@ -104,9 +104,13 @@
           *ngIf="!isParamsCollapsed"
           class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3"
         >
-          <label class="block">
+          <!-- Dynamic skill cost inputs -->
+          <label
+            *ngFor="let skill of skillsEconomicData; trackBy: trackBySkillId"
+            class="block"
+          >
             <span class="text-sm text-gray-600 dark:text-gray-300"
-              >Custo mensal Equipe Leve</span
+              >Custo mensal {{ skill.skillName }}</span
             >
             <div class="relative mt-1">
               <span
@@ -117,31 +121,12 @@
                 currencyBr
                 min="0"
                 class="block w-full rounded-md border border-gray-300 bg-white pl-8 pr-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100"
-                [formControl]="form.controls.monthlyCostLight"
+                [formControl]="getSkillFormControl(skill.skillId)"
               />
             </div>
             <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Custo diário: {{ dailyCostLight | number : "1.2-2" }}
-            </div>
-          </label>
-          <label class="block">
-            <span class="text-sm text-gray-600 dark:text-gray-300"
-              >Custo mensal Caminhão</span
-            >
-            <div class="relative mt-1">
-              <span
-                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400"
-                >R$</span
-              >
-              <input
-                currencyBr
-                min="0"
-                class="block w-full rounded-md border border-gray-300 bg-white pl-8 pr-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100"
-                [formControl]="form.controls.monthlyCostTruck"
-              />
-            </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Custo diário: {{ dailyCostTruck | number : "1.2-2" }}
+              Custo diário:
+              {{ getSkillDailyCost(skill.skillId) | number : "1.2-2" }}
             </div>
           </label>
           <label class="block">
@@ -177,8 +162,8 @@
           </div>
           <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
             Fórmula: Serviços produtivos ({{ productiveServicesQty }}) x Retorno
-            médio - Equipes ({{ teamsInFieldQty }}) x Custo diário médio
-            ponderado
+            médio - Custo equipes alocadas ({{ teamsInFieldQty }}) - Custo
+            equipes não alocadas ({{ unallocatedTeamsQty }})
           </div>
         </div>
       </div>
