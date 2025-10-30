@@ -67,7 +67,7 @@ interface TeamWithAllocation {
   ],
 })
 export class HomeComponent implements OnInit {
-  isParamsCollapsed = false;
+  isParamsCollapsed = true;
   isRootUser = false;
   selectedDate: string = '';
   readonly enableHistoricalDashboard = false;
@@ -172,11 +172,11 @@ export class HomeComponent implements OnInit {
     // Calculate metrics from actual service basket data
     const dispatched = this.dispatchedNotesQty;
     const executed = this.executedNotesQty;
+    const notInspected = this.notInspectedNotesQty;
     const executionRate =
       dispatched > 0 ? Math.round((executed / dispatched) * 100) : 0;
     const pacePercentage = executionRate; // Use execution rate as pace percentage
     const isOnTrack = pacePercentage >= 80;
-    const uninspected = 15;
 
     // Update metrics with calculated values
     this.metrics = {
@@ -188,11 +188,14 @@ export class HomeComponent implements OnInit {
         pacePercentage: pacePercentage,
       },
       executionRate: executionRate,
+      // Percentual sobre total de notas despachadas do dia
       uninspectedRate:
-        executed > 0 ? Math.round((uninspected / executed) * 100) : 0,
+        dispatched > 0 ? Math.round((notInspected / dispatched) * 100) : 0,
+      // Quantidade absoluta mostrada no card
+      uninspectedFinished: notInspected,
       inspectionSuccessRate:
         executed > 0
-          ? Math.round(((executed - uninspected) / executed) * 100)
+          ? Math.round(((executed - notInspected) / executed) * 100)
           : 0,
       undispatchedNotes: this.undispatchedNotesQty,
       idleVehicles: this.idleVehiclesQty,
@@ -841,6 +844,24 @@ export class HomeComponent implements OnInit {
       if (hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
         basket.orders.forEach((order: any) => {
           if (order.status && order.status.name === 'Finalizado') {
+            count++;
+          }
+        });
+      }
+    });
+    return count;
+  }
+
+  get notInspectedNotesQty(): number {
+    // Count orders with status 'Não Inspecionado' from dispatched baskets
+    let count = 0;
+    this.serviceBaskets.forEach((basket) => {
+      const hasStartedShift =
+        basket.accountId != null ||
+        (basket.account && basket.account.id != null);
+      if (hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
+        basket.orders.forEach((order: any) => {
+          if (order.status && order.status.name === 'Não Inspecionado') {
             count++;
           }
         });
