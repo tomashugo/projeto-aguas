@@ -399,11 +399,19 @@ export class HomeComponent implements OnInit {
           const selectedDate = new Date(selectedDateStr);
 
           // Compare dates (ignore time)
-          return (
+          const isSameDay =
             basketDate.getFullYear() === selectedDate.getFullYear() &&
             basketDate.getMonth() === selectedDate.getMonth() &&
-            basketDate.getDate() === selectedDate.getDate()
-          );
+            basketDate.getDate() === selectedDate.getDate();
+
+          if (!isSameDay) return false;
+
+          // Only consider baskets where someone actually started the shift
+          // Consider non-null accountId or account object with id
+          const hasStartedShift =
+            basket.accountId != null || (basket.account && basket.account.id != null);
+
+          return !!hasStartedShift;
         });
 
         this.serviceBaskets = allBaskets;
