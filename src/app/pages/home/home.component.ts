@@ -193,10 +193,11 @@ export class HomeComponent implements OnInit {
         dispatched > 0 ? Math.round((notInspected / dispatched) * 100) : 0,
       // Quantidade absoluta mostrada no card
       uninspectedFinished: notInspected,
+      // Taxa de Sucesso da Inspeção = 100% - Taxa Não Inspecionadas
       inspectionSuccessRate:
-        executed > 0
-          ? Math.round(((executed - notInspected) / executed) * 100)
-          : 0,
+        dispatched > 0
+          ? 100 - Math.round((notInspected / dispatched) * 100)
+          : 100,
       undispatchedNotes: this.undispatchedNotesQty,
       idleVehicles: this.idleVehiclesQty,
       averageKmPerTeam: this.computeAverageKmPerTeam(),
