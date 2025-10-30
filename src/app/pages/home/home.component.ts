@@ -37,6 +37,8 @@ interface DashboardMetrics {
   uninspectedRate: number;
   activeTeams: number;
   inspectionSuccessRate: number;
+  undispatchedNotes: number;
+  idleVehicles: number;
 }
 
 interface SkillEconomicData {
@@ -103,6 +105,8 @@ export class HomeComponent implements OnInit {
     uninspectedRate: 0,
     activeTeams: 0,
     inspectionSuccessRate: 0,
+    undispatchedNotes: 0,
+    idleVehicles: 0,
   };
 
   vehiclesBreakdown = { light: 0, trucks: 0 };
@@ -139,33 +143,59 @@ export class HomeComponent implements OnInit {
   }
 
   private loadMockData(): void {
-    // Dados mockados realistas
-    const dispatched = 142;
-    const executed = 118;
-    const executionRate = Math.round((executed / dispatched) * 100);
-    const pacePercentage = 83; // 83% do esperado
-    const isOnTrack = pacePercentage >= 80;
+    // Initialize metrics with default values
     const uninspected = 15;
 
     // vehiclesInField will be calculated dynamically, initialize to 0
     this.metrics = {
       vehiclesInField: 0,
       serviceNotes: {
+        dispatched: 0,
+        executed: 0,
+        executionPace: 'on-track',
+        pacePercentage: 0,
+      },
+      uninspectedFinished: uninspected,
+      averageFirstServiceTime: '07:45',
+      averageKmPerTeam: 87.5,
+      executionRate: 0,
+      averageExecutionTime: '2h 35min',
+      uninspectedRate: 0,
+      activeTeams: 12,
+      inspectionSuccessRate: 0,
+      undispatchedNotes: 0,
+      idleVehicles: 0,
+    };
+  }
+
+  private updateMetricsFromData(): void {
+    // Calculate metrics from actual service basket data
+    const dispatched = this.dispatchedNotesQty;
+    const executed = this.executedNotesQty;
+    const executionRate =
+      dispatched > 0 ? Math.round((executed / dispatched) * 100) : 0;
+    const pacePercentage = executionRate; // Use execution rate as pace percentage
+    const isOnTrack = pacePercentage >= 80;
+    const uninspected = 15;
+
+    // Update metrics with calculated values
+    this.metrics = {
+      ...this.metrics,
+      serviceNotes: {
         dispatched: dispatched,
         executed: executed,
         executionPace: isOnTrack ? 'on-track' : 'behind',
         pacePercentage: pacePercentage,
       },
-      uninspectedFinished: uninspected,
-      averageFirstServiceTime: '07:45',
-      averageKmPerTeam: 87.5,
       executionRate: executionRate,
-      averageExecutionTime: '2h 35min',
-      uninspectedRate: Math.round((uninspected / executed) * 100),
-      activeTeams: 12,
-      inspectionSuccessRate: Math.round(
-        ((executed - uninspected) / executed) * 100
-      ),
+      uninspectedRate:
+        executed > 0 ? Math.round((uninspected / executed) * 100) : 0,
+      inspectionSuccessRate:
+        executed > 0
+          ? Math.round(((executed - uninspected) / executed) * 100)
+          : 0,
+      undispatchedNotes: this.undispatchedNotesQty,
+      idleVehicles: this.idleVehiclesQty,
     };
   }
 
@@ -404,33 +434,39 @@ export class HomeComponent implements OnInit {
             basketDate.getMonth() === selectedDate.getMonth() &&
             basketDate.getDate() === selectedDate.getDate();
 
-          if (!isSameDay) return false;
+          return isSameDay;
+        });
 
-          // Only consider baskets where someone actually started the shift
-          // Consider non-null accountId or account object with id
+        // Store ALL baskets for the selected date
+        this.serviceBaskets = allBaskets;
+
+        // Filter dispatched baskets (where shift was started)
+        const dispatchedBaskets = allBaskets.filter((basket) => {
           const hasStartedShift =
-            basket.accountId != null || (basket.account && basket.account.id != null);
-
+            basket.accountId != null ||
+            (basket.account && basket.account.id != null);
           return !!hasStartedShift;
         });
 
-        this.serviceBaskets = allBaskets;
-
-        // Extract allocated team IDs (handle both teamId and team.id structures)
+        // Extract allocated team IDs from dispatched baskets only
         this.allocatedTeamIds = new Set(
-          allBaskets
+          dispatchedBaskets
             .map((basket) => basket.teamId || basket.team?.id)
             .filter((id) => id != null)
             .map((id) => String(id))
         );
 
         this.processEconomicData();
+        // Update metrics after baskets are loaded
+        this.updateMetricsFromData();
       },
       error: (error) => {
         console.error('Error loading service baskets:', error);
         this.serviceBaskets = [];
         this.allocatedTeamIds = new Set();
         this.processEconomicData();
+        // Update metrics even on error
+        this.updateMetricsFromData();
       },
     });
   }
@@ -778,6 +814,58 @@ export class HomeComponent implements OnInit {
     const unallocatedCost = this.unallocatedTeamsDailyCost;
 
     return revenue - allocatedCost - unallocatedCost;
+  }
+
+  // Service Notes Calculations
+  get dispatchedNotesQty(): number {
+    // Count orders from baskets where shift was started (accountId != null)
+    let count = 0;
+    this.serviceBaskets.forEach((basket) => {
+      const hasStartedShift =
+        basket.accountId != null ||
+        (basket.account && basket.account.id != null);
+      if (hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
+        count += basket.orders.length;
+      }
+    });
+    return count;
+  }
+
+  get executedNotesQty(): number {
+    // Count orders with status 'Finalizado' from dispatched baskets
+    let count = 0;
+    this.serviceBaskets.forEach((basket) => {
+      const hasStartedShift =
+        basket.accountId != null ||
+        (basket.account && basket.account.id != null);
+      if (hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
+        basket.orders.forEach((order: any) => {
+          if (order.status && order.status.name === 'Finalizado') {
+            count++;
+          }
+        });
+      }
+    });
+    return count;
+  }
+
+  get undispatchedNotesQty(): number {
+    // Count orders from baskets where no shift was started (accountId === null)
+    let count = 0;
+    this.serviceBaskets.forEach((basket) => {
+      const hasStartedShift =
+        basket.accountId != null ||
+        (basket.account && basket.account.id != null);
+      if (!hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
+        count += basket.orders.length;
+      }
+    });
+    return count;
+  }
+
+  get idleVehiclesQty(): number {
+    // Total teams minus teams with active service baskets
+    return this.teams.length - this.allocatedTeamIds.size;
   }
 
   toggleParamsCollapsed(): void {
