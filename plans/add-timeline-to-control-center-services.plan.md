@@ -26,7 +26,14 @@ Implementação de uma linha do tempo (timeline) horizontal na coluna "Serviços
 - Labels de hora posicionados acima da linha da timeline com espaçamento adequado
 - Responsivo com scroll horizontal quando necessário
 
-### 4. Interatividade
+### 4. Linha do Horário Atual
+- Linha vertical vermelha indica a posição temporal atual na timeline
+- Visibilidade condicional: só aparece quando horário está entre 08:30h e 17:30h
+- Label mostra a hora atual (formato HH:mm) acima da linha
+- Posicionamento correto: linha aparece apenas nas células do tbody, não no header
+- Z-index ajustado para garantir que header fique acima da linha
+
+### 5. Interatividade
 - Clique nos marcadores abre modal de detalhes da ordem
 - Tooltip mostra número da ordem e horário calculado
 - Efeitos de hover nos marcadores
@@ -37,11 +44,14 @@ Implementação de uma linha do tempo (timeline) horizontal na coluna "Serviços
 - `getTimelineMarkers()`: Gera array de marcadores com posição e hora
 - `getTimelineHourMarkers()`: Retorna marcações da régua horária
 - `getTimelineMarkerColorClass()`: Retorna classes de cor baseadas no status
+- `getCurrentTimePosition()`: Calcula posição percentual do horário atual na timeline
+- `getCurrentTimeLabel()`: Retorna a hora atual formatada (HH:mm)
+- `shouldShowCurrentTimeMarker()`: Verifica se deve exibir a linha do horário atual
 
 ## Arquivos Modificados
 - `src/app/pages/control-center/control-center.component.ts`
 - `src/app/pages/control-center/control-center.component.html`
 
 ## Versão
-1.12.3 - 1.12.4 (feature - nova funcionalidade de timeline com melhorias de espaçamento)
+1.12.3 - 1.12.5 (feature - nova funcionalidade de timeline com linha do horário atual)
 

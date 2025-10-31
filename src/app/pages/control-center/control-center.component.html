@@ -82,10 +82,14 @@
       </div>
     </div>
 
-    <div *ngIf="dispatchedTodayBaskets.length > 0" class="overflow-x-auto">
-      <table class="min-w-full text-sm">
+    <div
+      *ngIf="dispatchedTodayBaskets.length > 0"
+      class="overflow-x-auto relative"
+    >
+      <table class="min-w-full text-sm relative">
         <thead
           class="sticky top-0 bg-gradient-to-r from-orange-500/10 via-orange-400/5 to-indigo-50/80 dark:from-slate-800/70 dark:to-slate-800/70 backdrop-blur"
+          style="z-index: 50; position: relative"
         >
           <tr class="text-slate-700 dark:text-slate-300">
             <th
@@ -105,6 +109,7 @@
             </th>
             <th
               class="text-left p-3 font-semibold text-slate-700 dark:text-slate-300"
+              style="overflow: hidden; position: relative"
             >
               Serviços
             </th>
@@ -145,7 +150,32 @@
             >
               {{ getVehiclePlate(basket) }}
             </td>
-            <td class="p-3 align-middle">
+            <td class="p-3 align-middle relative overflow-hidden">
+              <!-- Current Time Marker (Vertical line spanning entire row height, only in tbody) -->
+              <div
+                *ngIf="
+                  shouldShowCurrentTimeMarker() &&
+                  getCurrentTimePosition() !== null &&
+                  (basket.orders || []).length > 0
+                "
+                class="absolute left-0 right-0 pointer-events-none"
+                style="top: 0; bottom: 0; z-index: 10"
+              >
+                <div
+                  class="absolute top-0 bottom-0 w-0.5 bg-red-500 dark:bg-red-400 shadow-sm"
+                  [style.left.%]="getCurrentTimePosition()!"
+                ></div>
+                <!-- Time label above timeline (only show on first row to avoid duplicates) -->
+                <div
+                  *ngIf="dispatchedTodayBaskets.indexOf(basket) === 0"
+                  class="absolute -top-7 left-1/2 -translate-x-1/2 bg-red-500 dark:bg-red-400 text-white text-xs font-semibold px-1.5 py-0.5 rounded shadow-lg whitespace-nowrap"
+                  [style.left.%]="getCurrentTimePosition()!"
+                  style="z-index: 20"
+                >
+                  {{ getCurrentTimeLabel() }}
+                </div>
+              </div>
+
               <!-- Timeline Container -->
               <div
                 *ngIf="(basket.orders || []).length > 0"

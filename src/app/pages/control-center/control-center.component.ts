@@ -342,6 +342,39 @@ export class ControlCenterComponent implements OnInit {
     return hours;
   }
 
+  getCurrentTimePosition(): number | null {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    const currentTotalMinutes = currentHour * 60 + currentMinute;
+    
+    // Período de trabalho: 08:30h (510 min) até 17:30h (1050 min)
+    const workStartMinutes = 8 * 60 + 30; // 510
+    const workEndMinutes = 17 * 60 + 30; // 1050
+    
+    // Se estiver antes do início do turno ou depois do fim, não mostra
+    if (currentTotalMinutes < workStartMinutes || currentTotalMinutes > workEndMinutes) {
+      return null;
+    }
+    
+    // Calcula a posição percentual (0% = 08:30h, 100% = 17:30h)
+    const minutesSinceStart = currentTotalMinutes - workStartMinutes;
+    const positionPercent = (minutesSinceStart / 540) * 100; // 540 minutos = 9 horas
+    
+    return Math.min(100, Math.max(0, positionPercent));
+  }
+
+  getCurrentTimeLabel(): string {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  }
+
+  shouldShowCurrentTimeMarker(): boolean {
+    return this.getCurrentTimePosition() !== null;
+  }
+
   private getTodayDateString(): string {
     const today = new Date();
     const y = today.getFullYear();
