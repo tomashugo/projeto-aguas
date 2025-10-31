@@ -36,26 +36,29 @@
   <div
     class="rounded-lg overflow-hidden shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
   >
+    @if (isMapReady) {
     <google-map
-      *ngIf="isMapReady"
       [height]="'45vh'"
       [width]="'100%'"
       [center]="mapCenter"
       [zoom]="zoom"
     >
+      @for (marker of markers; track $index) {
       <map-marker
-        *ngFor="let marker of markers; let i = index"
         [position]="marker.position"
         [options]="marker"
         (mapClick)="openOrderModal(marker.order, marker.basket)"
       ></map-marker>
+      }
     </google-map>
+    }
   </div>
 
   <div
     class="rounded-lg bg-white dark:bg-slate-900 shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
   >
-    <div *ngIf="dispatchedTodayBaskets.length === 0" class="p-12 text-center">
+    @if (dispatchedTodayBaskets.length === 0) {
+    <div class="p-12 text-center">
       <div class="mx-auto max-w-md">
         <svg
           class="mx-auto h-12 w-12 text-slate-400 dark:text-slate-500"
@@ -81,11 +84,8 @@
         </p>
       </div>
     </div>
-
-    <div
-      *ngIf="dispatchedTodayBaskets.length > 0"
-      class="overflow-x-auto relative"
-    >
+    } @if (dispatchedTodayBaskets.length > 0) {
+    <div class="overflow-x-auto relative" style="overflow-y: visible">
       <table class="min-w-full text-sm relative">
         <thead
           class="sticky top-0 bg-gradient-to-r from-orange-500/10 via-orange-400/5 to-indigo-50/80 dark:from-slate-800/70 dark:to-slate-800/70 backdrop-blur"
@@ -125,8 +125,8 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          @for (basket of dispatchedTodayBaskets; track $index) {
           <tr
-            *ngFor="let basket of dispatchedTodayBaskets"
             [class]="
               isBasketAllocated(basket)
                 ? 'odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60'
@@ -158,16 +158,13 @@
               {{ getVehiclePlate(basket) }}
             </td>
             <td
-              class="p-3 align-middle relative overflow-hidden"
-              style="width: 55%"
+              class="p-3 align-middle relative"
+              style="width: 55%; overflow: visible; z-index: 1"
             >
               <!-- Current Time Marker (Vertical line spanning entire row height, only in tbody) -->
+              @if (shouldShowCurrentTimeMarker() && getCurrentTimePosition() !==
+              null && (basket.orders || []).length > 0) {
               <div
-                *ngIf="
-                  shouldShowCurrentTimeMarker() &&
-                  getCurrentTimePosition() !== null &&
-                  (basket.orders || []).length > 0
-                "
                 class="absolute left-0 right-0 pointer-events-none"
                 style="top: 0; bottom: 0; z-index: 10"
               >
@@ -176,25 +173,26 @@
                   [style.left.%]="getCurrentTimePosition()!"
                 ></div>
                 <!-- Time label above timeline (only show on first row to avoid duplicates) -->
+                @if (dispatchedTodayBaskets.indexOf(basket) === 0) {
                 <div
-                  *ngIf="dispatchedTodayBaskets.indexOf(basket) === 0"
                   class="absolute -top-7 left-1/2 -translate-x-1/2 bg-red-500 dark:bg-red-400 text-white text-xs font-semibold px-1.5 py-0.5 rounded shadow-lg whitespace-nowrap"
                   [style.left.%]="getCurrentTimePosition()!"
                   style="z-index: 20"
                 >
                   {{ getCurrentTimeLabel() }}
                 </div>
+                }
               </div>
+              }
 
               <!-- Timeline Container -->
-              <div
-                *ngIf="(basket.orders || []).length > 0"
-                class="relative w-full min-w-[600px] py-3"
-              >
+              @if ((basket.orders || []).length > 0) {
+              <div class="relative w-full min-w-[600px] py-3">
                 <!-- Hour Markers (Labels above timeline) -->
-                <div class="absolute -top-4 left-0 right-0 h-4">
+                <div class="absolute -top-4 left-1 right-1 h-4">
+                  @for (hourMarker of getTimelineHourMarkers(); track
+                  hourMarker.label) {
                   <div
-                    *ngFor="let hourMarker of getTimelineHourMarkers()"
                     class="absolute -translate-x-1/2"
                     [style.left.%]="hourMarker.position"
                   >
@@ -204,6 +202,7 @@
                       {{ hourMarker.label }}
                     </span>
                   </div>
+                  }
                 </div>
 
                 <!-- Timeline Rail (Background line) - Centralizada verticalmente -->
@@ -212,18 +211,19 @@
                   style="margin-top: 0; margin-bottom: 0"
                 >
                   <!-- Hour Tick Marks -->
+                  @for (hourMarker of getTimelineHourMarkers(); track
+                  hourMarker.label) {
                   <div
-                    *ngFor="let hourMarker of getTimelineHourMarkers()"
                     class="absolute top-0 bottom-0 w-px bg-slate-300 dark:bg-slate-600 -translate-x-1/2"
                     [style.left.%]="hourMarker.position"
                   ></div>
+                  }
 
                   <!-- Order Markers -->
+                  @for (marker of getTimelineMarkers(basket.orders || []); track
+                  marker.order?.id || $index) {
                   <div
-                    *ngFor="
-                      let marker of getTimelineMarkers(basket.orders || [])
-                    "
-                    class="absolute -translate-x-1/2 cursor-pointer group"
+                    class="absolute -translate-x-1/2 cursor-pointer group z-100"
                     [style.left.%]="marker.position"
                     (click)="openOrderModal(marker.order, basket)"
                     [title]="
@@ -241,20 +241,34 @@
 
                     <!-- Order Number Label (Above marker) -->
                     <div
-                      class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                      class="absolute bottom-full mb-1 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
                       [class]="getOrderBadgeClass(marker.order)"
+                      [ngStyle]="{
+                        left:
+                          marker.position < 10
+                            ? '0px'
+                            : marker.position > 90
+                            ? 'auto'
+                            : '50%',
+                        right: marker.position > 90 ? '0px' : 'auto',
+                        transform:
+                          marker.position < 10
+                            ? 'translateX(0)'
+                            : marker.position > 90
+                            ? 'translateX(-100%)'
+                            : 'translateX(-50%)',
+                        'z-index': '9999'
+                      }"
                     >
                       {{ marker.order?.number || "-" }}
                     </div>
                   </div>
+                  }
                 </div>
               </div>
-              <div
-                *ngIf="(basket.orders || []).length === 0"
-                class="text-sm text-slate-500 dark:text-slate-400"
-              >
-                —
-              </div>
+              } @if ((basket.orders || []).length === 0) {
+              <div class="text-sm text-slate-500 dark:text-slate-400">—</div>
+              }
             </td>
             <td class="p-3 whitespace-nowrap" style="width: 6%">
               <button
@@ -286,14 +300,16 @@
               </button>
             </td>
           </tr>
+          }
         </tbody>
       </table>
     </div>
+    }
   </div>
 
   <!-- Modal de Detalhes da Nota de Serviço -->
+  @if (isModalOpen) {
   <div
-    *ngIf="isModalOpen"
     class="fixed inset-0 z-50 overflow-y-auto"
     aria-labelledby="modal-title"
     role="dialog"
@@ -348,7 +364,8 @@
         </div>
 
         <!-- Content -->
-        <div class="px-4 py-5 sm:p-6" *ngIf="selectedOrder">
+        @if (selectedOrder) {
+        <div class="px-4 py-5 sm:p-6">
           <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
             <!-- Número -->
             <div class="sm:col-span-2">
@@ -420,7 +437,8 @@
             </div>
 
             <!-- Contrato -->
-            <div *ngIf="selectedOrder?.contract" class="sm:col-span-2">
+            @if (selectedOrder?.contract) {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -431,9 +449,11 @@
                 {{ selectedOrder?.contract?.contractor || "—" }}
               </dd>
             </div>
+            }
 
             <!-- Unidade Consumidora -->
-            <div *ngIf="selectedOrder?.consumerUnit" class="sm:col-span-2">
+            @if (selectedOrder?.consumerUnit) {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -443,9 +463,11 @@
                 {{ selectedOrder?.consumerUnit?.installation || "—" }}
               </dd>
             </div>
+            }
 
             <!-- Origem -->
-            <div *ngIf="selectedOrder?.origin" class="sm:col-span-2">
+            @if (selectedOrder?.origin) {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -455,12 +477,11 @@
                 {{ selectedOrder?.origin }}
               </dd>
             </div>
+            }
 
             <!-- Trabalho Realizado (workDone) -->
-            <div
-              *ngIf="selectedOrder?.workDone || selectedOrder?.workDone === ''"
-              class="sm:col-span-2"
-            >
+            @if (selectedOrder?.workDone || selectedOrder?.workDone === '') {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -472,14 +493,11 @@
                 {{ selectedOrder?.workDone || "—" }}
               </dd>
             </div>
+            }
 
             <!-- Materiais (materials) -->
-            <div
-              *ngIf="
-                selectedOrder?.materials || selectedOrder?.materials === ''
-              "
-              class="sm:col-span-2"
-            >
+            @if (selectedOrder?.materials || selectedOrder?.materials === '') {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -491,9 +509,11 @@
                 {{ selectedOrder?.materials || "—" }}
               </dd>
             </div>
+            }
 
             <!-- Nota/Observações -->
-            <div *ngIf="selectedOrder?.note" class="sm:col-span-2">
+            @if (selectedOrder?.note) {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -505,15 +525,12 @@
                 {{ selectedOrder?.note }}
               </dd>
             </div>
+            }
 
             <!-- Anexos -->
-            <div
-              *ngIf="
-                selectedOrder?.attachments &&
-                selectedOrder.attachments.length > 0
-              "
-              class="sm:col-span-2"
-            >
+            @if (selectedOrder?.attachments && selectedOrder.attachments.length
+            > 0) {
+            <div class="sm:col-span-2">
               <dt
                 class="text-sm font-medium text-slate-500 dark:text-slate-400"
               >
@@ -521,12 +538,15 @@
               </dt>
               <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
                 <ul class="list-disc list-inside space-y-1">
-                  <li *ngFor="let attachment of selectedOrder.attachments">
+                  @for (attachment of selectedOrder.attachments; track $index) {
+                  <li>
                     {{ attachment }}
                   </li>
+                  }
                 </ul>
               </dd>
             </div>
+            }
 
             <!-- Data de Criação -->
             <div>
@@ -553,6 +573,7 @@
             </div>
           </dl>
         </div>
+        }
 
         <!-- Footer -->
         <div
@@ -569,4 +590,5 @@
       </div>
     </div>
   </div>
+  }
 </div>
