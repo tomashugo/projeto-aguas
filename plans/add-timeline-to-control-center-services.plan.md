@@ -1,0 +1,46 @@
+# Adicionar Timeline Horizontal na Coluna Serviços do Centro de Controle
+
+## Resumo
+Implementação de uma linha do tempo (timeline) horizontal na coluna "Serviços" do Centro de Controle, mostrando uma régua horária de 08:30h a 17:30h com marcadores distribuídos uniformemente baseado na sequência das ordens.
+
+## Funcionalidades Implementadas
+
+### 1. Timeline Horizontal
+- Régua horária visual mostrando período de trabalho: 08:30h - 17:30h (9 horas)
+- Marcações de hora principais: 08:30, 10:00, 12:00, 14:00, 16:00, 17:30
+- Distribuição uniforme: primeira ordem às 08:30h, última às 17:30h
+- Ordens intermediárias distribuídas linearmente baseado na sequência
+
+### 2. Marcadores de Serviços
+- Marcadores circulares coloridos baseados no status:
+  - Verde: Finalizado
+  - Laranja: Não Inspecionado
+  - Cinza: Aberta
+- Posicionamento preciso baseado na sequência das ordens
+- Labels de número da ordem aparecem no hover
+
+### 3. Alinhamento Visual
+- Timeline alinhada verticalmente com o texto das outras colunas
+- Altura de linha aumentada (h-16) para acomodar labels de hora
+- Labels de hora posicionados acima da linha da timeline
+- Responsivo com scroll horizontal quando necessário
+
+### 4. Interatividade
+- Clique nos marcadores abre modal de detalhes da ordem
+- Tooltip mostra número da ordem e horário calculado
+- Efeitos de hover nos marcadores
+
+## Métodos Adicionados
+- `getTimelinePosition()`: Calcula posição percentual na timeline baseado na sequência
+- `formatTimelineHour()`: Converte posição percentual para formato HH:mm
+- `getTimelineMarkers()`: Gera array de marcadores com posição e hora
+- `getTimelineHourMarkers()`: Retorna marcações da régua horária
+- `getTimelineMarkerColorClass()`: Retorna classes de cor baseadas no status
+
+## Arquivos Modificados
+- `src/app/pages/control-center/control-center.component.ts`
+- `src/app/pages/control-center/control-center.component.html`
+
+## Versão
+1.12.3 (feature - nova funcionalidade de timeline)
+

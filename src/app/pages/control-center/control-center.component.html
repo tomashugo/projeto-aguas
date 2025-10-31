@@ -123,6 +123,7 @@
                 ? 'odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60'
                 : 'odd:bg-amber-50/30 even:bg-amber-50/20 hover:bg-amber-50/40 dark:odd:bg-amber-900/10 dark:even:bg-amber-900/5 dark:hover:bg-amber-900/15 border-l-4 border-amber-400')
             "
+            class="h-16"
           >
             <td
               class="p-3 whitespace-nowrap"
@@ -144,19 +145,62 @@
             >
               {{ getVehiclePlate(basket) }}
             </td>
-            <td class="p-3">
-              <div class="flex gap-1.5 flex-wrap">
-                <span
-                  *ngFor="let o of basket.orders || []; let i = index"
-                  [class]="
-                    getOrderBadgeClass(o) +
-                    ' cursor-pointer hover:opacity-80 transition-opacity'
-                  "
-                  (click)="openOrderModal(o, basket)"
-                  title="Clique para ver detalhes"
-                >
-                  {{ o?.number || "-" }}
-                </span>
+            <td class="p-3 align-middle">
+              <!-- Timeline Container -->
+              <div
+                *ngIf="(basket.orders || []).length > 0"
+                class="relative w-full min-w-[600px] py-2"
+              >
+                <!-- Hour Markers (Labels above timeline) -->
+                <div class="absolute -top-6 left-0 right-0 h-4">
+                  <div
+                    *ngFor="let hourMarker of getTimelineHourMarkers()"
+                    class="absolute -translate-x-1/2"
+                    [style.left.%]="hourMarker.position"
+                  >
+                    <span
+                      class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap"
+                    >
+                      {{ hourMarker.label }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Timeline Rail (Background line) - Centralizada verticalmente -->
+                <div class="relative h-2 bg-slate-200 dark:bg-slate-700 rounded-full" style="margin-top: 0; margin-bottom: 0;">
+                  <!-- Hour Tick Marks -->
+                  <div
+                    *ngFor="let hourMarker of getTimelineHourMarkers()"
+                    class="absolute top-0 bottom-0 w-px bg-slate-300 dark:bg-slate-600 -translate-x-1/2"
+                    [style.left.%]="hourMarker.position"
+                  ></div>
+
+                  <!-- Order Markers -->
+                  <div
+                    *ngFor="let marker of getTimelineMarkers(basket.orders || [])"
+                    class="absolute -translate-x-1/2 cursor-pointer group"
+                    [style.left.%]="marker.position"
+                    (click)="openOrderModal(marker.order, basket)"
+                    [title]="'Nota: ' + (marker.order?.number || '-') + ' às ' + marker.hour"
+                  >
+                    <!-- Marker Point -->
+                    <div
+                      class="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800 shadow-sm transition-transform group-hover:scale-125"
+                      [ngClass]="getTimelineMarkerColorClass(marker.order)"
+                    ></div>
+
+                    <!-- Order Number Label (Above marker) -->
+                    <div
+                      class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 rounded text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+                      [class]="getOrderBadgeClass(marker.order)"
+                    >
+                      {{ marker.order?.number || "-" }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="(basket.orders || []).length === 0" class="text-sm text-slate-500 dark:text-slate-400">
+                —
               </div>
             </td>
             <td class="p-3 whitespace-nowrap">

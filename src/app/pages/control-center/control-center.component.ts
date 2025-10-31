@@ -209,6 +209,18 @@ export class ControlCenterComponent implements OnInit {
     );
   }
 
+  getTimelineMarkerColorClass(order: any): string {
+    const name: string = order?.status?.name || '';
+    if (name === 'Finalizado') {
+      return 'bg-green-600 dark:bg-green-600';
+    }
+    if (name === 'Não Inspecionado') {
+      return 'bg-amber-500 dark:bg-amber-500';
+    }
+    // Aberta ou outros
+    return 'bg-slate-400 dark:bg-slate-500';
+  }
+
   getTeamName(basket: any): string {
     const inlineName = basket?.team?.identifier || basket?.team?.name;
     if (inlineName) return inlineName;
@@ -264,6 +276,70 @@ export class ControlCenterComponent implements OnInit {
       return this.getOrderSequence(o) ?? Number.MAX_SAFE_INTEGER;
     };
     return [...orders].sort((a, b) => seqOf(a) - seqOf(b));
+  }
+
+  // Timeline methods
+  getTimelinePosition(order: any, orders: any[]): number {
+    if (!orders || orders.length === 0) return 0;
+    
+    const sorted = this.getSortedOrders(orders);
+    
+    // Se houver apenas uma ordem, posiciona no meio (12:00h)
+    if (sorted.length === 1) {
+      return (210 / 540) * 100; // 12:00h = 210 minutos desde 08:30h
+    }
+
+    const orderSeq = this.getOrderSequence(order) ?? Number.MAX_SAFE_INTEGER;
+    
+    // Encontra o índice da ordem na lista ordenada
+    const index = sorted.findIndex((o) => {
+      const oSeq = this.getOrderSequence(o) ?? Number.MAX_SAFE_INTEGER;
+      return oSeq === orderSeq;
+    });
+
+    if (index === -1) return 0;
+    
+    // Calcula posição percentual: primeira ordem = 0%, última = 100%
+    // Período: 08:30h (0%) até 17:30h (100%)
+    if (index === 0) return 0;
+    if (index === sorted.length - 1) return 100;
+    
+    return (index / (sorted.length - 1)) * 100;
+  }
+
+  formatTimelineHour(positionPercent: number): string {
+    // Converte posição percentual (0-100%) para formato HH:mm
+    // 0% = 08:30h (510 minutos), 100% = 17:30h (1050 minutos)
+    // 540 minutos = 9 horas de trabalho
+    const minutesFromStart = (positionPercent / 100) * 540; // minutos desde 08:30
+    const totalMinutes = 510 + minutesFromStart; // 510 = 08:30h em minutos desde meia-noite
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = Math.floor(totalMinutes % 60);
+    return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+  }
+
+  getTimelineMarkers(orders: any[]): Array<{ order: any; position: number; hour: string }> {
+    if (!orders || orders.length === 0) return [];
+    
+    const sorted = this.getSortedOrders(orders);
+    return sorted.map((order) => {
+      const position = this.getTimelinePosition(order, sorted);
+      const hour = this.formatTimelineHour(position);
+      return { order, position, hour };
+    });
+  }
+
+  getTimelineHourMarkers(): Array<{ label: string; position: number }> {
+    // Marcações principais: 08:30, 10:00, 12:00, 14:00, 16:00, 17:30
+    const hours = [
+      { label: '08:30', position: 0 },
+      { label: '10:00', position: (90 / 540) * 100 }, // 90 min / 540 min
+      { label: '12:00', position: (210 / 540) * 100 }, // 210 min / 540 min
+      { label: '14:00', position: (330 / 540) * 100 }, // 330 min / 540 min
+      { label: '16:00', position: (450 / 540) * 100 }, // 450 min / 540 min
+      { label: '17:30', position: 100 },
+    ];
+    return hours;
   }
 
   private getTodayDateString(): string {
