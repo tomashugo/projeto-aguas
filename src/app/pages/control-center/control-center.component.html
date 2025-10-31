@@ -89,7 +89,6 @@
       <table class="min-w-full text-sm relative">
         <thead
           class="sticky top-0 bg-gradient-to-r from-orange-500/10 via-orange-400/5 to-indigo-50/80 dark:from-slate-800/70 dark:to-slate-800/70 backdrop-blur"
-          style="z-index: 50; position: relative"
         >
           <tr class="text-slate-700 dark:text-slate-300">
             <th
@@ -159,25 +158,25 @@
             </td>
             <td
               class="p-3 align-middle relative"
-              style="width: 55%; overflow: visible; z-index: 1"
+              style="width: 55%; overflow: visible"
             >
               <!-- Current Time Marker (Vertical line spanning entire row height, only in tbody) -->
               @if (shouldShowCurrentTimeMarker() && getCurrentTimePosition() !==
               null && (basket.orders || []).length > 0) {
               <div
                 class="absolute left-0 right-0 pointer-events-none"
-                style="top: 0; bottom: 0; z-index: 10"
+                style="top: 12px; bottom: 0;"
               >
                 <div
-                  class="absolute top-0 bottom-0 w-0.5 bg-red-500 dark:bg-red-400 shadow-sm"
+                  class="absolute w-0.5 bg-red-500 dark:bg-red-400 shadow-sm"
                   [style.left.%]="getCurrentTimePosition()!"
+                  style="top: 0; bottom: 0;"
                 ></div>
                 <!-- Time label above timeline (only show on first row to avoid duplicates) -->
                 @if (dispatchedTodayBaskets.indexOf(basket) === 0) {
                 <div
                   class="absolute -top-7 left-1/2 -translate-x-1/2 bg-red-500 dark:bg-red-400 text-white text-xs font-semibold px-1.5 py-0.5 rounded shadow-lg whitespace-nowrap"
                   [style.left.%]="getCurrentTimePosition()!"
-                  style="z-index: 20"
                 >
                   {{ getCurrentTimeLabel() }}
                 </div>
