@@ -18,7 +18,11 @@ export class ControlCenterComponent implements OnInit {
   mapCenter: google.maps.LatLngLiteral = { lat: -23.55052, lng: -46.633308 };
   zoom = 12;
   markers: Array<
-    google.maps.MarkerOptions & { position: google.maps.LatLngLiteral }
+    google.maps.MarkerOptions & {
+      position: google.maps.LatLngLiteral;
+      order: any;
+      basket: any;
+    }
   > = [];
   infoWindows: google.maps.InfoWindow[] = [];
 
@@ -364,6 +368,8 @@ export class ControlCenterComponent implements OnInit {
       const position: google.maps.LatLngLiteral = { lat, lng };
       const marker: google.maps.MarkerOptions & {
         position: google.maps.LatLngLiteral;
+        order: any;
+        basket: any;
       } = {
         position,
         icon: {
@@ -375,6 +381,8 @@ export class ControlCenterComponent implements OnInit {
           strokeColor: '#ffffff',
         },
         title: `Nota: ${order.number || '-'}`,
+        order,
+        basket,
       };
 
       this.markers.push(marker);

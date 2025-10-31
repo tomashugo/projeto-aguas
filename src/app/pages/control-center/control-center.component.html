@@ -44,9 +44,10 @@
       [zoom]="zoom"
     >
       <map-marker
-        *ngFor="let marker of markers"
+        *ngFor="let marker of markers; let i = index"
         [position]="marker.position"
         [options]="marker"
+        (mapClick)="openOrderModal(marker.order, marker.basket)"
       ></map-marker>
     </google-map>
   </div>
