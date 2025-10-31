@@ -33,6 +33,43 @@
     </div>
   </div>
 
+  <!-- Barra de Progresso de Notas Executadas -->
+  <div class="w-full h-12 bg-slate-200 dark:bg-slate-700 rounded-lg overflow-hidden relative shadow-sm ring-1 ring-slate-300/50 dark:ring-slate-600/50">
+    <!-- Parte verde: Notas executadas -->
+    <div
+      class="h-full bg-green-600 dark:bg-green-500 transition-all duration-500 ease-out absolute left-0 top-0"
+      [style.width.%]="getCompletedOrdersPercentage()"
+    ></div>
+    <!-- Parte cinza hachurada: Entre executadas e percentual esperado (75%) -->
+    @if (getHatchedPercentage() > 0) {
+    <div
+      class="h-full absolute top-0 transition-all duration-500 ease-out bg-slate-300 dark:bg-slate-600"
+      [style.left.%]="getCompletedOrdersPercentage()"
+      [style.width.%]="getHatchedPercentage()"
+      style="background-image: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 8px,
+        rgba(0, 0, 0, 0.1) 8px,
+        rgba(0, 0, 0, 0.1) 16px
+      );"
+    ></div>
+    }
+    <!-- Parte cinza lisa: Após o percentual esperado -->
+    @if (getRemainingPercentage() > 0) {
+    <div
+      class="h-full bg-slate-300 dark:bg-slate-600 absolute top-0 transition-all duration-500 ease-out"
+      [style.left.%]="getCompletedOrdersPercentage() + getHatchedPercentage()"
+      [style.width.%]="getRemainingPercentage()"
+    ></div>
+    }
+    <div class="absolute inset-0 flex items-center justify-center">
+      <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 drop-shadow-sm">
+        {{ getCompletedOrdersPercentage() }}% executadas
+      </span>
+    </div>
+  </div>
+
   <div
     class="rounded-lg overflow-hidden shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
     style="position: relative; z-index: 1;"

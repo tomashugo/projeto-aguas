@@ -654,6 +654,51 @@ export class ControlCenterComponent
     return this.getTeamName(basket);
   }
 
+  // Percentual esperado de execução (parametrizável no futuro)
+  private readonly EXPECTED_PERCENTAGE = 75;
+
+  getCompletedOrdersPercentage(): number {
+    let totalOrders = 0;
+    let completedOrders = 0;
+
+    // Iterar sobre todas as cestas do dia
+    const basketsToCheck =
+      this.baskets.length > 0 ? this.baskets : this.dispatchedTodayBaskets;
+
+    basketsToCheck.forEach((basket: any) => {
+      const orders = Array.isArray(basket?.orders) ? basket.orders : [];
+
+      orders.forEach((order: any) => {
+        totalOrders++;
+        const statusName = order?.status?.name || '';
+        if (statusName === 'Finalizado') {
+          completedOrders++;
+        }
+      });
+    });
+
+    if (totalOrders === 0) {
+      return 0;
+    }
+
+    const percentage = (completedOrders / totalOrders) * 100;
+    return Math.round(percentage);
+  }
+
+  getHatchedPercentage(): number {
+    const completed = this.getCompletedOrdersPercentage();
+    if (completed >= this.EXPECTED_PERCENTAGE) {
+      return 0; // Não precisa mostrar hachurado se já passou do esperado
+    }
+    // Retorna quanto de hachurado mostrar (do percentual completado até o esperado)
+    return this.EXPECTED_PERCENTAGE - completed;
+  }
+
+  getRemainingPercentage(): number {
+    const completed = this.getCompletedOrdersPercentage();
+    return 100 - completed - this.getHatchedPercentage();
+  }
+
   formatDate(dateString: string | null): string {
     if (!dateString) return '—';
     try {
