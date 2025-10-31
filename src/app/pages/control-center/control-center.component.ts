@@ -1,6 +1,16 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  AfterViewInit,
+  AfterViewChecked,
+  ElementRef,
+  Renderer2,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { GoogleMapsModule } from '@angular/google-maps';
+import { GoogleMapsModule, GoogleMap } from '@angular/google-maps';
 import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
 import { UserService } from '../../services/user/user.service';
 import { GoogleMapsLoaderService } from '../../services/google-maps-loader/google-maps-loader.service';
@@ -13,7 +23,12 @@ import { OrderService } from '../../services/order/order.service';
   templateUrl: './control-center.component.html',
   imports: [CommonModule, GoogleMapsModule],
 })
-export class ControlCenterComponent implements OnInit, OnDestroy {
+export class ControlCenterComponent
+  implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked
+{
+  @ViewChild(GoogleMap) googleMap!: GoogleMap;
+  @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLElement>;
+
   isMapReady = false;
   mapCenter: google.maps.LatLngLiteral = { lat: -23.55052, lng: -46.633308 };
   zoom = 12;
@@ -36,13 +51,19 @@ export class ControlCenterComponent implements OnInit, OnDestroy {
   isModalOpen = false;
 
   private refreshInterval: any = null;
+  private modalElement: HTMLElement | null = null;
+
+  private shouldMoveModalToBody = false;
+  private fullscreenElementBeforeModal: Element | null = null;
 
   constructor(
     private readonly basketSvc: ServiceBasketService,
     private readonly userSvc: UserService,
     private readonly googleMapsLoader: GoogleMapsLoaderService,
     private readonly teamService: TeamService,
-    private readonly orderService: OrderService
+    private readonly orderService: OrderService,
+    private readonly renderer: Renderer2,
+    private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -66,11 +87,44 @@ export class ControlCenterComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngAfterViewInit(): void {
+    // Não é mais necessário configurar controle de z-index
+  }
+
+  ngAfterViewChecked(): void {
+    // Tentar mover o modal para o body se necessário
+    if (this.shouldMoveModalToBody && this.isModalOpen) {
+      // Verificar se há fullscreen ativo
+      const hasFullscreen = !!(
+        document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement ||
+        (document as any).msFullscreenElement
+      );
+
+      // Se há fullscreen ou se ainda não moveu, tentar mover
+      if (hasFullscreen || !this.modalElement) {
+        if (this.moveModalToBody()) {
+          this.shouldMoveModalToBody = false;
+        }
+      }
+    }
+  }
+
   ngOnDestroy(): void {
     // Limpar intervalo quando o componente for destruído
     if (this.refreshInterval) {
       clearInterval(this.refreshInterval);
       this.refreshInterval = null;
+    }
+
+    // Garantir que o modal seja removido do body se ainda estiver lá
+    if (
+      this.modalElement &&
+      this.modalElement.parentElement === document.body
+    ) {
+      this.renderer.removeChild(document.body, this.modalElement);
+      this.modalElement = null;
     }
   }
 
@@ -412,9 +466,50 @@ export class ControlCenterComponent implements OnInit, OnDestroy {
   }
 
   openOrderModal(order: any, basket: any): void {
+    // Salvar referência do fullscreen antes de abrir o modal
+    this.fullscreenElementBeforeModal =
+      document.fullscreenElement ||
+      (document as any).webkitFullscreenElement ||
+      (document as any).mozFullScreenElement ||
+      (document as any).msFullscreenElement ||
+      null;
+
+    // Se houver fullscreen, sair temporariamente para que o modal apareça
+    if (this.fullscreenElementBeforeModal) {
+      const exitFullscreen = () => {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          (document as any).webkitExitFullscreen();
+        } else if ((document as any).mozCancelFullScreen) {
+          (document as any).mozCancelFullScreen();
+        } else if ((document as any).msExitFullscreen) {
+          (document as any).msExitFullscreen();
+        }
+      };
+      exitFullscreen();
+    }
+
     this.selectedOrder = order;
     this.selectedBasket = basket;
     this.isModalOpen = true;
+    this.shouldMoveModalToBody = true;
+
+    // Forçar detecção de mudanças para renderizar o modal
+    this.cdr.detectChanges();
+
+    // Tentar mover em múltiplos momentos para garantir que funcione
+    setTimeout(() => {
+      this.moveModalToBody();
+    }, 0);
+
+    setTimeout(() => {
+      this.moveModalToBody();
+    }, 50);
+
+    setTimeout(() => {
+      this.moveModalToBody();
+    }, 150);
 
     // Buscar detalhes completos da ordem se tiver ID
     if (order?.id) {
@@ -436,10 +531,123 @@ export class ControlCenterComponent implements OnInit, OnDestroy {
     }
   }
 
+  private moveModalToBody(): boolean {
+    // Tentar encontrar o modal usando ViewChild primeiro
+    let modal: HTMLElement | null = null;
+
+    // Primeiro tenta ViewChild
+    if (this.modalContainer?.nativeElement) {
+      modal = this.modalContainer.nativeElement;
+    }
+
+    // Se não encontrou pelo ViewChild, tenta querySelector por ID primeiro
+    if (!modal) {
+      modal = document.getElementById('order-details-modal') as HTMLElement;
+    }
+
+    // Se ainda não encontrou, tenta pelo aria-labelledby
+    if (!modal) {
+      modal = document.querySelector(
+        '[aria-labelledby="modal-title"]'
+      ) as HTMLElement;
+    }
+
+    if (!modal) {
+      return false; // Modal não encontrado ainda
+    }
+
+    // Se o modal já está no body e já foi movido, garantir estilos
+    if (modal.parentElement === document.body && this.modalElement === modal) {
+      this.applyModalStyles(modal);
+      return true;
+    }
+
+    // Salvar o elemento antes de mover
+    this.modalElement = modal;
+
+    // Remover do parent atual se existir
+    if (modal.parentElement && modal.parentElement !== document.body) {
+      this.renderer.removeChild(modal.parentElement, modal);
+    }
+
+    // Mover para o body para garantir que fique acima de tudo
+    this.renderer.appendChild(document.body, modal);
+
+    // Aplicar estilos
+    this.applyModalStyles(modal);
+
+    return true; // Modal foi movido com sucesso
+  }
+
+  private applyModalStyles(modal: HTMLElement): void {
+    // Garantir z-index máximo
+    this.renderer.setStyle(modal, 'z-index', '2147483647');
+    this.renderer.setStyle(modal, 'position', 'fixed');
+    this.renderer.setStyle(modal, 'top', '0');
+    this.renderer.setStyle(modal, 'left', '0');
+    this.renderer.setStyle(modal, 'right', '0');
+    this.renderer.setStyle(modal, 'bottom', '0');
+    this.renderer.setStyle(modal, 'width', '100vw');
+    this.renderer.setStyle(modal, 'height', '100vh');
+    this.renderer.setStyle(modal, 'margin', '0');
+    this.renderer.setStyle(modal, 'padding', '0');
+    this.renderer.setStyle(modal, 'display', 'block');
+    this.renderer.setStyle(modal, 'visibility', 'visible');
+    this.renderer.setStyle(modal, 'opacity', '1');
+    this.renderer.setStyle(modal, 'pointer-events', 'auto');
+
+    // Verificar se há fullscreen ativo e aplicar estilos adicionais
+    const hasFullscreen = !!(
+      document.fullscreenElement ||
+      (document as any).webkitFullscreenElement ||
+      (document as any).mozFullScreenElement ||
+      (document as any).msFullscreenElement
+    );
+
+    if (hasFullscreen) {
+      // Quando em fullscreen, garantir que o modal esteja acima usando !important via setProperty
+      this.renderer.setStyle(modal, 'z-index', '2147483647', 2); // priority 2 = important
+      this.renderer.setStyle(modal, 'position', 'fixed', 2);
+
+      // Forçar o modal a aparecer acima do fullscreen criando um novo stacking context
+      this.renderer.setStyle(modal, 'transform', 'translateZ(0)');
+      this.renderer.setStyle(modal, 'will-change', 'transform');
+    }
+  }
+
   closeOrderModal(): void {
+    // Se o modal foi movido para o body, removê-lo
+    if (
+      this.modalElement &&
+      this.modalElement.parentElement === document.body
+    ) {
+      this.renderer.removeChild(document.body, this.modalElement);
+      this.modalElement = null;
+    }
+
     this.isModalOpen = false;
+    this.shouldMoveModalToBody = false;
     this.selectedOrder = null;
     this.selectedBasket = null;
+
+    // Restaurar fullscreen se estava ativo antes de abrir o modal
+    if (this.fullscreenElementBeforeModal) {
+      setTimeout(() => {
+        const element = this.fullscreenElementBeforeModal as any;
+        if (element && document.body.contains(element)) {
+          if (element.requestFullscreen) {
+            element.requestFullscreen();
+          } else if (element.webkitRequestFullscreen) {
+            element.webkitRequestFullscreen();
+          } else if (element.mozRequestFullScreen) {
+            element.mozRequestFullScreen();
+          } else if (element.msRequestFullscreen) {
+            element.msRequestFullscreen();
+          }
+        }
+        this.fullscreenElementBeforeModal = null;
+      }, 100);
+    }
   }
 
   getTeamNameFromBasket(basket: any): string {

@@ -35,9 +35,11 @@
 
   <div
     class="rounded-lg overflow-hidden shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
+    style="position: relative; z-index: 1;"
   >
     @if (isMapReady) {
     <google-map
+      #googleMap
       [height]="'45vh'"
       [width]="'100%'"
       [center]="mapCenter"
@@ -309,7 +311,10 @@
   <!-- Modal de Detalhes da Nota de Serviço -->
   @if (isModalOpen) {
   <div
-    class="fixed inset-0 z-50 overflow-y-auto"
+    #modalContainer
+    id="order-details-modal"
+    class="fixed inset-0 overflow-y-auto"
+    style="z-index: 2147483647; position: fixed;"
     aria-labelledby="modal-title"
     role="dialog"
     aria-modal="true"
@@ -318,15 +323,18 @@
     <!-- Backdrop -->
     <div
       class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+      style="z-index: 2147483646;"
     ></div>
 
     <!-- Modal -->
     <div
       class="flex min-h-full items-center justify-center p-4 text-center sm:p-0"
+      style="z-index: 2147483647; position: relative;"
     >
       <div
         class="relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl"
         (click)="$event.stopPropagation()"
+        style="z-index: 2147483647;"
       >
         <!-- Header -->
         <div
