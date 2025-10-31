@@ -284,7 +284,7 @@ export class ControlCenterComponent
     // Aberta ou outros
     return (
       base +
-      ' bg-slate-200 text-slate-800 ring-slate-300/80 dark:bg-slate-500 dark:text-white dark:ring-slate-500/30'
+      ' bg-amber-500 text-white ring-amber-600/20 dark:bg-amber-500 dark:text-white dark:ring-amber-400/30'
     );
   }
 
@@ -297,7 +297,7 @@ export class ControlCenterComponent
       return 'bg-amber-500 dark:bg-amber-500';
     }
     // Aberta ou outros
-    return 'bg-slate-400 dark:bg-slate-500';
+    return 'bg-amber-500 dark:bg-amber-500';
   }
 
   getTeamName(basket: any): string {
@@ -842,7 +842,7 @@ export class ControlCenterComponent
       const lng = Number(order.consumerUnit.longitude);
 
       const statusName = order?.status?.name || '';
-      let color = '#94a3b8'; // slate-500 (Aberta)
+      let color = '#f59e0b'; // amber-500 (Aberta)
 
       if (statusName === 'Finalizado') {
         color = '#16a34a'; // green-600
