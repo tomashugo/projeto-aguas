@@ -21,8 +21,9 @@ Implementação de uma linha do tempo (timeline) horizontal na coluna "Serviços
 
 ### 3. Alinhamento Visual
 - Timeline alinhada verticalmente com o texto das outras colunas
-- Altura de linha aumentada (h-16) para acomodar labels de hora
-- Labels de hora posicionados acima da linha da timeline
+- Altura de linha aumentada (h-20 / 80px) para acomodar labels de hora
+- Padding vertical aumentado (py-3) no container da timeline
+- Labels de hora posicionados acima da linha da timeline com espaçamento adequado
 - Responsivo com scroll horizontal quando necessário
 
 ### 4. Interatividade
@@ -42,5 +43,5 @@ Implementação de uma linha do tempo (timeline) horizontal na coluna "Serviços
 - `src/app/pages/control-center/control-center.component.html`
 
 ## Versão
-1.12.3 (feature - nova funcionalidade de timeline)
+1.12.3 - 1.12.4 (feature - nova funcionalidade de timeline com melhorias de espaçamento)
 
