@@ -22,6 +22,7 @@ export interface ServiceBasketModel {
   };
   orders: any[];
   numberOfOrders: number;
+  geometry?: string;
   createdAt: string;
   updatedAt: string;
 }

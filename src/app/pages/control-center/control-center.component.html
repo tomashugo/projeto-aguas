@@ -82,11 +82,14 @@
       [center]="mapCenter"
       [zoom]="zoom"
     >
+      @for (polyline of polylines; track $index) {
+      <map-polyline [path]="polyline.path" [options]="polyline"></map-polyline>
+      }
       @for (marker of markers; track $index) {
       <map-marker
         [position]="marker.position"
         [options]="marker"
-        (mapClick)="openOrderModal(marker.order, marker.basket)"
+        (mapClick)="marker.order ? openOrderModal(marker.order, marker.basket) : null"
       ></map-marker>
       }
     </google-map>

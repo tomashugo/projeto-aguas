@@ -17,6 +17,15 @@ import { GoogleMapsLoaderService } from '../../services/google-maps-loader/googl
 import { TeamService } from '../../services/team/team.service';
 import { TeamModel } from '../../interfaces/team-model';
 import { OrderService } from '../../services/order/order.service';
+import polyline from '@mapbox/polyline';
+
+interface PolylineOptionsType {
+  path: google.maps.LatLngLiteral[];
+  geodesic: boolean;
+  strokeColor: string;
+  strokeOpacity: number;
+  strokeWeight: number;
+}
 
 @Component({
   standalone: true,
@@ -40,6 +49,7 @@ export class ControlCenterComponent
     }
   > = [];
   infoWindows: google.maps.InfoWindow[] = [];
+  polylines: PolylineOptionsType[] = [];
 
   baskets: any[] = [];
   dispatchedTodayBaskets: any[] = [];
@@ -727,9 +737,77 @@ export class ControlCenterComponent
     // Limpa marcadores anteriores
     this.markers = [];
 
+    // Limpa polylines anteriores
+    this.polylines = [];
+
     // Limpa info windows anteriores
     this.infoWindows.forEach((window) => window.close());
     this.infoWindows = [];
+
+    // Decodifica e adiciona polyline da rota se existir
+    if (basket?.geometry) {
+      try {
+        const coordinates = polyline.decode(basket.geometry);
+        if (coordinates && coordinates.length > 0) {
+          // Converte coordenadas de [lat, lng] para {lat, lng}
+          const path: google.maps.LatLngLiteral[] = coordinates.map(
+            (coord: [number, number]) => ({
+              lat: coord[0],
+              lng: coord[1],
+            })
+          );
+
+          // Cria opções da polyline com tema laranja/indigo
+          const polylineOptions: PolylineOptionsType = {
+            path,
+            geodesic: true,
+            strokeColor: '#ea580c', // orange-600
+            strokeOpacity: 1.0,
+            strokeWeight: 4,
+          };
+
+          this.polylines.push(polylineOptions);
+
+          // Adiciona marcadores de início e fim da rota com ícone padrão do Google Maps
+          const startPosition = path[0];
+          const endPosition = path[path.length - 1];
+
+          // Marcador de início (start)
+          if (startPosition) {
+            const startMarker = {
+              position: startPosition,
+              title: 'Início da rota',
+              order: null,
+              basket,
+              // Não define icon para usar o ícone padrão do Google Maps (balão vermelho)
+            } as google.maps.MarkerOptions & {
+              position: google.maps.LatLngLiteral;
+              order: any;
+              basket: any;
+            };
+            this.markers.push(startMarker);
+          }
+
+          // Marcador de fim (end)
+          if (endPosition && path.length > 1) {
+            const endMarker = {
+              position: endPosition,
+              title: 'Fim da rota',
+              order: null,
+              basket,
+              // Não define icon para usar o ícone padrão do Google Maps (balão vermelho)
+            } as google.maps.MarkerOptions & {
+              position: google.maps.LatLngLiteral;
+              order: any;
+              basket: any;
+            };
+            this.markers.push(endMarker);
+          }
+        }
+      } catch (error) {
+        console.warn('Erro ao decodificar polyline da rota:', error);
+      }
+    }
 
     const validOrders = basket.orders.filter((order: any) => {
       const consumerUnit = order?.consumerUnit;
@@ -749,6 +827,15 @@ export class ControlCenterComponent
 
     // Cria marcadores para cada ordem
     const bounds = new google.maps.LatLngBounds();
+
+    // Adiciona coordenadas da polyline aos bounds se existir
+    if (this.polylines.length > 0) {
+      this.polylines.forEach((poly) => {
+        poly.path.forEach((point) => {
+          bounds.extend(point);
+        });
+      });
+    }
 
     validOrders.forEach((order: any, index: number) => {
       const lat = Number(order.consumerUnit.latitude);
