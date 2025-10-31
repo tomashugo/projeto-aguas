@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
@@ -13,7 +13,7 @@ import { OrderService } from '../../services/order/order.service';
   templateUrl: './control-center.component.html',
   imports: [CommonModule, GoogleMapsModule],
 })
-export class ControlCenterComponent implements OnInit {
+export class ControlCenterComponent implements OnInit, OnDestroy {
   isMapReady = false;
   mapCenter: google.maps.LatLngLiteral = { lat: -23.55052, lng: -46.633308 };
   zoom = 12;
@@ -35,6 +35,8 @@ export class ControlCenterComponent implements OnInit {
   selectedBasket: any = null;
   isModalOpen = false;
 
+  private refreshInterval: any = null;
+
   constructor(
     private readonly basketSvc: ServiceBasketService,
     private readonly userSvc: UserService,
@@ -53,10 +55,23 @@ export class ControlCenterComponent implements OnInit {
       .then(() => {
         this.isMapReady = true;
         this.load();
+
+        // Configurar atualização automática a cada 5 minutos (300000 ms)
+        this.refreshInterval = setInterval(() => {
+          this.load();
+        }, 300000);
       })
       .catch(() => {
         this.isMapReady = false;
       });
+  }
+
+  ngOnDestroy(): void {
+    // Limpar intervalo quando o componente for destruído
+    if (this.refreshInterval) {
+      clearInterval(this.refreshInterval);
+      this.refreshInterval = null;
+    }
   }
 
   private getUserLocation(): void {
@@ -281,16 +296,16 @@ export class ControlCenterComponent implements OnInit {
   // Timeline methods
   getTimelinePosition(order: any, orders: any[]): number {
     if (!orders || orders.length === 0) return 0;
-    
+
     const sorted = this.getSortedOrders(orders);
-    
+
     // Se houver apenas uma ordem, posiciona no meio (12:00h)
     if (sorted.length === 1) {
       return (210 / 540) * 100; // 12:00h = 210 minutos desde 08:30h
     }
 
     const orderSeq = this.getOrderSequence(order) ?? Number.MAX_SAFE_INTEGER;
-    
+
     // Encontra o índice da ordem na lista ordenada
     const index = sorted.findIndex((o) => {
       const oSeq = this.getOrderSequence(o) ?? Number.MAX_SAFE_INTEGER;
@@ -298,12 +313,12 @@ export class ControlCenterComponent implements OnInit {
     });
 
     if (index === -1) return 0;
-    
+
     // Calcula posição percentual: primeira ordem = 0%, última = 100%
     // Período: 08:30h (0%) até 17:30h (100%)
     if (index === 0) return 0;
     if (index === sorted.length - 1) return 100;
-    
+
     return (index / (sorted.length - 1)) * 100;
   }
 
@@ -318,9 +333,11 @@ export class ControlCenterComponent implements OnInit {
     return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
   }
 
-  getTimelineMarkers(orders: any[]): Array<{ order: any; position: number; hour: string }> {
+  getTimelineMarkers(
+    orders: any[]
+  ): Array<{ order: any; position: number; hour: string }> {
     if (!orders || orders.length === 0) return [];
-    
+
     const sorted = this.getSortedOrders(orders);
     return sorted.map((order) => {
       const position = this.getTimelinePosition(order, sorted);
@@ -347,20 +364,23 @@ export class ControlCenterComponent implements OnInit {
     const currentHour = now.getHours();
     const currentMinute = now.getMinutes();
     const currentTotalMinutes = currentHour * 60 + currentMinute;
-    
+
     // Período de trabalho: 08:30h (510 min) até 17:30h (1050 min)
     const workStartMinutes = 8 * 60 + 30; // 510
     const workEndMinutes = 17 * 60 + 30; // 1050
-    
+
     // Se estiver antes do início do turno ou depois do fim, não mostra
-    if (currentTotalMinutes < workStartMinutes || currentTotalMinutes > workEndMinutes) {
+    if (
+      currentTotalMinutes < workStartMinutes ||
+      currentTotalMinutes > workEndMinutes
+    ) {
       return null;
     }
-    
+
     // Calcula a posição percentual (0% = 08:30h, 100% = 17:30h)
     const minutesSinceStart = currentTotalMinutes - workStartMinutes;
     const positionPercent = (minutesSinceStart / 540) * 100; // 540 minutos = 9 horas
-    
+
     return Math.min(100, Math.max(0, positionPercent));
   }
 
