@@ -17,12 +17,16 @@ export class ControlCenterComponent implements OnInit {
   isMapReady = false;
   mapCenter: google.maps.LatLngLiteral = { lat: -23.55052, lng: -46.633308 };
   zoom = 12;
+  markers: Array<
+    google.maps.MarkerOptions & { position: google.maps.LatLngLiteral }
+  > = [];
+  infoWindows: google.maps.InfoWindow[] = [];
 
   baskets: any[] = [];
   dispatchedTodayBaskets: any[] = [];
   teams: TeamModel[] = [];
   teamById = new Map<string, TeamModel>();
-  
+
   selectedOrder: any = null;
   selectedBasket: any = null;
   isModalOpen = false;
@@ -36,6 +40,9 @@ export class ControlCenterComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Obter localização do usuário
+    this.getUserLocation();
+
     // Garantir que o script do Google Maps esteja carregado antes de renderizar
     this.googleMapsLoader
       .load()
@@ -46,6 +53,32 @@ export class ControlCenterComponent implements OnInit {
       .catch(() => {
         this.isMapReady = false;
       });
+  }
+
+  private getUserLocation(): void {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          this.mapCenter = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+          this.zoom = 14; // Zoom mais próximo quando usando localização do usuário
+        },
+        (error) => {
+          console.warn('Erro ao obter localização do usuário:', error);
+          // Mantém as coordenadas padrão (São Paulo) se não conseguir obter a localização
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 5000,
+          maximumAge: 0,
+        }
+      );
+    } else {
+      console.warn('Geolocalização não é suportada por este navegador');
+      // Mantém as coordenadas padrão
+    }
   }
 
   private load(): void {
@@ -95,14 +128,26 @@ export class ControlCenterComponent implements OnInit {
         // Ordena ordens dentro de cada cesta por sequência
         this.dispatchedTodayBaskets = dispatched.map((b) => ({
           ...b,
-          orders: this.getSortedOrders(Array.isArray(b?.orders) ? b.orders : []),
+          orders: this.getSortedOrders(
+            Array.isArray(b?.orders) ? b.orders : []
+          ),
         }));
 
         // Optionally center map to first team/location if available
-        const first = dispatched[0];
-        const center = first?.startLocation || first?.center || null;
-        if (center && Number(center.lat) && Number(center.lng)) {
-          this.mapCenter = { lat: Number(center.lat), lng: Number(center.lng) };
+        // Mas só se não tivermos já definido a localização do usuário
+        // (verifica se está nas coordenadas padrão de São Paulo)
+        const isDefaultLocation =
+          this.mapCenter.lat === -23.55052 && this.mapCenter.lng === -46.633308;
+
+        if (isDefaultLocation) {
+          const first = dispatched[0];
+          const center = first?.startLocation || first?.center || null;
+          if (center && Number(center.lat) && Number(center.lng)) {
+            this.mapCenter = {
+              lat: Number(center.lat),
+              lng: Number(center.lng),
+            };
+          }
         }
       },
       error: () => {
@@ -162,12 +207,17 @@ export class ControlCenterComponent implements OnInit {
 
   getVehiclePlate(basket: any): string {
     const inlinePlate =
-      basket?.team?.vehiclePlate || basket?.vehiclePlate || basket?.team?.carPlate;
+      basket?.team?.vehiclePlate ||
+      basket?.vehiclePlate ||
+      basket?.team?.carPlate;
     if (inlinePlate) return inlinePlate;
     const teamId = basket?.teamId || basket?.team?.id;
     if (teamId != null) {
       const t = this.teamById.get(String(teamId));
-      const plate = (t as any)?.carPlate || (t as any)?.vehiclePlate || (t as any)?.vehicle?.plate;
+      const plate =
+        (t as any)?.carPlate ||
+        (t as any)?.vehiclePlate ||
+        (t as any)?.vehicle?.plate;
       if (plate) return plate;
     }
     return '—';
@@ -177,13 +227,13 @@ export class ControlCenterComponent implements OnInit {
     // Primeiro tenta pegar o nome do objeto account que pode vir na resposta
     const accountName = basket?.account?.name;
     if (accountName) return accountName;
-    
+
     // Se não tiver account.name, mas tiver accountId, ainda mostra traço
     // (não vamos fazer chamada adicional para buscar, pois pode ser pesado)
     if (basket?.accountId || basket?.account?.id) {
       return '—';
     }
-    
+
     return '—';
   }
 
@@ -216,7 +266,7 @@ export class ControlCenterComponent implements OnInit {
     this.selectedOrder = order;
     this.selectedBasket = basket;
     this.isModalOpen = true;
-    
+
     // Buscar detalhes completos da ordem se tiver ID
     if (order?.id) {
       this.orderService.getById(order.id).subscribe({
@@ -265,6 +315,108 @@ export class ControlCenterComponent implements OnInit {
     if (!timeString || date === '—') return date;
     return `${date} ${timeString}`;
   }
+
+  plotBasketOrders(basket: any): void {
+    if (!basket?.orders || basket.orders.length === 0) {
+      console.warn('No orders to plot');
+      return;
+    }
+
+    // Limpa marcadores anteriores
+    this.markers = [];
+
+    // Limpa info windows anteriores
+    this.infoWindows.forEach((window) => window.close());
+    this.infoWindows = [];
+
+    const validOrders = basket.orders.filter((order: any) => {
+      const consumerUnit = order?.consumerUnit;
+      return (
+        consumerUnit &&
+        consumerUnit.latitude != null &&
+        consumerUnit.longitude != null &&
+        Number.isFinite(Number(consumerUnit.latitude)) &&
+        Number.isFinite(Number(consumerUnit.longitude))
+      );
+    });
+
+    if (validOrders.length === 0) {
+      console.warn('No orders with valid coordinates to plot');
+      return;
+    }
+
+    // Cria marcadores para cada ordem
+    const bounds = new google.maps.LatLngBounds();
+
+    validOrders.forEach((order: any, index: number) => {
+      const lat = Number(order.consumerUnit.latitude);
+      const lng = Number(order.consumerUnit.longitude);
+
+      const statusName = order?.status?.name || '';
+      let color = '#94a3b8'; // slate-500 (Aberta)
+
+      if (statusName === 'Finalizado') {
+        color = '#16a34a'; // green-600
+      } else if (statusName === 'Não Inspecionado') {
+        color = '#f59e0b'; // amber-500
+      }
+
+      const position: google.maps.LatLngLiteral = { lat, lng };
+      const marker: google.maps.MarkerOptions & {
+        position: google.maps.LatLngLiteral;
+      } = {
+        position,
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 10,
+          fillColor: color,
+          fillOpacity: 1,
+          strokeWeight: 2,
+          strokeColor: '#ffffff',
+        },
+        title: `Nota: ${order.number || '-'}`,
+      };
+
+      this.markers.push(marker);
+      bounds.extend({ lat, lng });
+    });
+
+    // Ajusta o zoom para mostrar todos os marcadores
+    if (this.markers.length > 0) {
+      // Apenas ajusta o mapa se houver múltiplos marcadores
+      if (this.markers.length > 1) {
+        // Aumenta um pouco o bounds para dar espaço
+        bounds.extend(bounds.getNorthEast());
+        bounds.extend(bounds.getSouthWest());
+
+        // Seta o centro e zoom para acomodar todos os marcadores
+        this.mapCenter = {
+          lat: bounds.getCenter().lat(),
+          lng: bounds.getCenter().lng(),
+        };
+
+        // Calcula o zoom apropriado baseado no bounds
+        const ne = bounds.getNorthEast();
+        const sw = bounds.getSouthWest();
+        const latDiff = Math.abs(ne.lat() - sw.lat());
+        const lngDiff = Math.abs(ne.lng() - sw.lng());
+
+        if (latDiff > lngDiff) {
+          this.zoom = Math.max(
+            10,
+            Math.min(15, Math.round(11 - Math.log2(latDiff * 2)))
+          );
+        } else {
+          this.zoom = Math.max(
+            10,
+            Math.min(15, Math.round(11 - Math.log2(lngDiff * 2)))
+          );
+        }
+      } else if (this.markers.length === 1) {
+        // Se for apenas um marcador, centraliza nele e faz zoom mais próximo
+        this.mapCenter = this.markers[0].position as google.maps.LatLngLiteral;
+        this.zoom = 14;
+      }
+    }
+  }
 }
-
-
