@@ -130,12 +130,23 @@ export class ControlCenterComponent implements OnInit {
 
         this.baskets = onlyToday;
         // Ordena ordens dentro de cada cesta por sequência
-        this.dispatchedTodayBaskets = dispatched.map((b) => ({
-          ...b,
-          orders: this.getSortedOrders(
-            Array.isArray(b?.orders) ? b.orders : []
-          ),
-        }));
+        // Inclui todas as cestas do dia (alocadas e não alocadas)
+        // Ordena: primeiro as alocadas, depois as não alocadas
+        this.dispatchedTodayBaskets = onlyToday
+          .map((b) => ({
+            ...b,
+            orders: this.getSortedOrders(
+              Array.isArray(b?.orders) ? b.orders : []
+            ),
+          }))
+          .sort((a, b) => {
+            const aAllocated = this.isBasketAllocated(a);
+            const bAllocated = this.isBasketAllocated(b);
+            // Alocadas primeiro (retorna negativo), não alocadas depois (retorna positivo)
+            if (aAllocated && !bAllocated) return -1;
+            if (!aAllocated && bAllocated) return 1;
+            return 0; // Mantém a ordem original entre cestas do mesmo tipo
+          });
 
         // Optionally center map to first team/location if available
         // Mas só se não tivermos já definido a localização do usuário
@@ -227,6 +238,10 @@ export class ControlCenterComponent implements OnInit {
     return '—';
   }
 
+  isBasketAllocated(basket: any): boolean {
+    return Boolean(basket?.accountId != null || basket?.account?.id != null);
+  }
+
   getAccountName(basket: any): string {
     // Primeiro tenta pegar o nome do objeto account que pode vir na resposta
     const accountName = basket?.account?.name;
@@ -238,7 +253,8 @@ export class ControlCenterComponent implements OnInit {
       return '—';
     }
 
-    return '—';
+    // Se não tiver accountId nem account, a cesta não foi alocada
+    return 'Não alocada';
   }
 
   getSortedOrders(orders: any[]): any[] {

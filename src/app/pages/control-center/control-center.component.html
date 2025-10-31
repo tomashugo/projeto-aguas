@@ -91,10 +91,19 @@
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
           <tr
             *ngFor="let basket of dispatchedTodayBaskets"
-            class="odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60"
+            [class]="
+              (isBasketAllocated(basket)
+                ? 'odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60'
+                : 'odd:bg-amber-50/30 even:bg-amber-50/20 hover:bg-amber-50/40 dark:odd:bg-amber-900/10 dark:even:bg-amber-900/5 dark:hover:bg-amber-900/15 border-l-4 border-amber-400')
+            "
           >
             <td
-              class="p-3 whitespace-nowrap text-slate-900 dark:text-slate-100 font-medium"
+              class="p-3 whitespace-nowrap"
+              [class]="
+                getAccountName(basket) !== 'Não alocada'
+                  ? 'text-indigo-700 dark:text-indigo-400 font-semibold'
+                  : 'text-slate-500 dark:text-slate-400 font-medium'
+              "
             >
               {{ getAccountName(basket) }}
             </td>
