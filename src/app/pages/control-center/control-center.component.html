@@ -123,7 +123,7 @@
                 ? 'odd:bg-white even:bg-slate-50/40 hover:bg-slate-50/80 dark:odd:bg-slate-900 dark:even:bg-slate-800/40 dark:hover:bg-slate-800/60'
                 : 'odd:bg-amber-50/30 even:bg-amber-50/20 hover:bg-amber-50/40 dark:odd:bg-amber-900/10 dark:even:bg-amber-900/5 dark:hover:bg-amber-900/15 border-l-4 border-amber-400')
             "
-            class="h-16"
+            class="h-20"
           >
             <td
               class="p-3 whitespace-nowrap"
@@ -149,10 +149,10 @@
               <!-- Timeline Container -->
               <div
                 *ngIf="(basket.orders || []).length > 0"
-                class="relative w-full min-w-[600px] py-2"
+                class="relative w-full min-w-[600px] py-3"
               >
                 <!-- Hour Markers (Labels above timeline) -->
-                <div class="absolute -top-6 left-0 right-0 h-4">
+                <div class="absolute -top-7 left-0 right-0 h-4">
                   <div
                     *ngFor="let hourMarker of getTimelineHourMarkers()"
                     class="absolute -translate-x-1/2"
