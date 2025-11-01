@@ -769,15 +769,31 @@
             ></div>
           </div>
           } @else if (attachmentImageUrl) {
-          <img
-            [src]="attachmentImageUrl"
-            [alt]="selectedAttachment || 'Anexo'"
-            class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
-          />
+            @if (isVideoFile(selectedAttachment!)) {
+            <video
+              [src]="attachmentImageUrl"
+              controls
+              class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
+            >
+              Seu navegador não suporta a reprodução de vídeos.
+            </video>
+            } @else if (isImageFile(selectedAttachment!)) {
+            <img
+              [src]="attachmentImageUrl"
+              [alt]="selectedAttachment || 'Anexo'"
+              class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
+            />
+            } @else {
+            <div class="text-center py-12">
+              <p class="text-slate-600 dark:text-slate-400">
+                Tipo de arquivo não suportado para visualização
+              </p>
+            </div>
+            }
           } @else {
           <div class="text-center py-12">
             <p class="text-slate-600 dark:text-slate-400">
-              Erro ao carregar a imagem
+              Erro ao carregar o anexo
             </p>
           </div>
           }

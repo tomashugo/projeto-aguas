@@ -898,6 +898,20 @@ export class ControlCenterComponent
     return parts[parts.length - 1];
   }
 
+  isVideoFile(attachmentPath: string): boolean {
+    if (!attachmentPath) return false;
+    const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov', '.avi', '.mkv', '.flv', '.wmv'];
+    const lowerPath = attachmentPath.toLowerCase();
+    return videoExtensions.some(ext => lowerPath.endsWith(ext));
+  }
+
+  isImageFile(attachmentPath: string): boolean {
+    if (!attachmentPath) return false;
+    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.svg'];
+    const lowerPath = attachmentPath.toLowerCase();
+    return imageExtensions.some(ext => lowerPath.endsWith(ext));
+  }
+
   openAttachmentModal(attachmentPath: string): void {
     this.selectedAttachment = attachmentPath;
     this.isAttachmentModalOpen = true;
