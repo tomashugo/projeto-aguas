@@ -97,8 +97,8 @@
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
                     @if (item.order?.contract) {
-                    {{ item.order.contract.number }} -
-                    {{ item.order.contract.contractor }}
+                    {{ item.order?.contract?.number }} -
+                    {{ item.order?.contract?.contractor }}
                     } @else {
                     {{ item.order?.contractId || item.contractId || "-" }}
                     }
