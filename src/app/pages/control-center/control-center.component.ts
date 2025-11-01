@@ -892,6 +892,12 @@ export class ControlCenterComponent
     return `${apiUrl}/order-attachment/${attachmentPath}`;
   }
 
+  getAttachmentFilename(attachmentPath: string): string {
+    if (!attachmentPath) return '';
+    const parts = attachmentPath.split('/');
+    return parts[parts.length - 1];
+  }
+
   openAttachmentModal(attachmentPath: string): void {
     this.selectedAttachment = attachmentPath;
     this.isAttachmentModalOpen = true;
