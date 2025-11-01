@@ -757,6 +757,49 @@ export class ControlCenterComponent
     return `${date} ${timeString}`;
   }
 
+  /**
+   * Encontra o primeiro serviço com status "Aberta" que tem a menor seq em uma cesta
+   */
+  findFirstOpenOrder(basket: any): any | null {
+    if (!basket?.orders || !Array.isArray(basket.orders)) {
+      return null;
+    }
+
+    // Filtra apenas ordens com status "Aberta" (ou "Aberto")
+    const openOrders = basket.orders.filter((order: any) => {
+      const statusName = order?.status?.name || '';
+      return statusName === 'Aberta' || statusName === 'Aberto';
+    });
+
+    if (openOrders.length === 0) {
+      return null;
+    }
+
+    // Ordena por seq e retorna a primeira (menor seq)
+    const sorted = this.getSortedOrders(openOrders);
+    return sorted.length > 0 ? sorted[0] : null;
+  }
+
+  /**
+   * Gera uma coordenada mockada próxima à coordenada de referência
+   * O offset é de aproximadamente 80-100 metros para evitar sobreposição
+   */
+  generateMockVehicleCoordinates(
+    referenceLat: number,
+    referenceLng: number
+  ): { lat: number; lng: number } {
+    // Offset de aproximadamente 80-100 metros
+    // 1 grau de latitude ≈ 111km, então 0.0008 graus ≈ ~88 metros
+    // Para longitude, o offset varia com a latitude, mas usaremos um valor similar
+    const offsetLat = 0.0008; // ~88 metros
+    const offsetLng = 0.0008 / Math.cos((referenceLat * Math.PI) / 180); // Ajusta para longitude
+
+    return {
+      lat: referenceLat + offsetLat,
+      lng: referenceLng + offsetLng,
+    };
+  }
+
   plotBasketOrders(basket: any): void {
     if (!basket?.orders || basket.orders.length === 0) {
       console.warn('No orders to plot');
@@ -902,6 +945,51 @@ export class ControlCenterComponent
       this.markers.push(marker);
       bounds.extend({ lat, lng });
     });
+
+    // Adiciona marcador do veículo se a cesta tiver operador vinculado
+    if (this.isBasketAllocated(basket)) {
+      const firstOpenOrder = this.findFirstOpenOrder(basket);
+      if (
+        firstOpenOrder?.consumerUnit?.latitude != null &&
+        firstOpenOrder?.consumerUnit?.longitude != null &&
+        Number.isFinite(Number(firstOpenOrder.consumerUnit.latitude)) &&
+        Number.isFinite(Number(firstOpenOrder.consumerUnit.longitude))
+      ) {
+        const referenceLat = Number(firstOpenOrder.consumerUnit.latitude);
+        const referenceLng = Number(firstOpenOrder.consumerUnit.longitude);
+
+        // Gera coordenada mockada próxima mas distinta
+        const vehicleCoords = this.generateMockVehicleCoordinates(
+          referenceLat,
+          referenceLng
+        );
+
+        // Cria marcador do veículo com ícone diferenciado (caminhonete/pickup truck)
+        // Usando a imagem pickup.png do assets
+        const vehicleMarker: google.maps.MarkerOptions & {
+          position: google.maps.LatLngLiteral;
+          order: any;
+          basket: any;
+        } = {
+          position: vehicleCoords,
+          icon: {
+            url: '/assets/images/pickup.png',
+            scaledSize: new google.maps.Size(48, 48),
+            anchor: new google.maps.Point(24, 48), // Ponto inferior central (a ponta do marcador tipo shield)
+          },
+          title: `Veículo - ${this.getAccountName(basket)}`,
+          order: null,
+          basket,
+        };
+        
+        console.log('Marcador de veículo criado:', vehicleMarker.position, vehicleMarker.icon);
+
+        this.markers.push(vehicleMarker);
+        bounds.extend(vehicleCoords);
+      } else {
+        console.warn('Veículo: serviço Aberta não encontrado ou sem coordenadas válidas', basket);
+      }
+    }
 
     // Ajusta o zoom para mostrar todos os marcadores
     if (this.markers.length > 0) {
