@@ -15,7 +15,9 @@
       <div class="flex items-center gap-3">
         <!-- Root users: contract select -->
         <div *ngIf="isRootUser; else nonRootContract" class="w-full md:w-80">
-          <label for="control-center-contract-select" class="sr-only">Contrato</label>
+          <label for="control-center-contract-select" class="sr-only"
+            >Contrato</label
+          >
           <select
             id="control-center-contract-select"
             class="block w-full rounded-md border border-orange-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-slate-700/50 dark:bg-slate-800 dark:text-slate-100"
@@ -617,11 +619,33 @@
               >
                 Anexos
               </dt>
-              <dd class="mt-1 text-sm text-slate-900 dark:text-slate-100">
-                <ul class="list-disc list-inside space-y-1">
+              <dd class="mt-1 text-sm">
+                <ul class="space-y-2">
                   @for (attachment of selectedOrder.attachments; track $index) {
                   <li>
-                    {{ attachment }}
+                    <button
+                      (click)="
+                        openAttachmentModal(attachment);
+                        $event.stopPropagation()
+                      "
+                      class="inline-flex items-center gap-2 text-orange-600 hover:text-orange-700 dark:text-orange-400 dark:hover:text-orange-300 underline decoration-1 hover:decoration-2 transition-colors cursor-pointer"
+                    >
+                      <svg
+                        class="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+                        ></path>
+                      </svg>
+                      <span class="break-all">{{ attachment }}</span>
+                    </button>
                   </li>
                   }
                 </ul>
@@ -663,6 +687,107 @@
           <button
             type="button"
             (click)="closeOrderModal()"
+            class="inline-flex w-full justify-center rounded-md bg-orange-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 sm:ml-3 sm:w-auto"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Modal de Visualização de Anexo -->
+  @if (isAttachmentModalOpen) {
+  <div
+    #attachmentModalContainer
+    class="fixed inset-0 overflow-y-auto z-50"
+    style="z-index: 2147483647; position: fixed"
+    aria-labelledby="attachment-modal-title"
+    role="dialog"
+    aria-modal="true"
+    (click)="closeAttachmentModal()"
+  >
+    <!-- Backdrop -->
+    <div
+      class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity"
+      style="z-index: 2147483646"
+    ></div>
+
+    <!-- Modal -->
+    <div
+      class="flex min-h-full items-center justify-center p-4 text-center sm:p-0"
+      style="z-index: 2147483647; position: relative"
+    >
+      <div
+        class="relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-4xl"
+        (click)="$event.stopPropagation()"
+        style="z-index: 2147483647"
+      >
+        <!-- Header -->
+        <div
+          class="bg-gradient-to-r from-orange-500 to-indigo-500 px-4 py-5 sm:px-6"
+        >
+          <div class="flex items-center justify-between">
+            <h3
+              class="text-lg font-semibold leading-6 text-white"
+              id="attachment-modal-title"
+            >
+              Visualizar Anexo
+            </h3>
+            <button
+              type="button"
+              (click)="closeAttachmentModal()"
+              class="rounded-md bg-white/10 p-1.5 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-orange-500"
+            >
+              <span class="sr-only">Fechar</span>
+              <svg
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="px-4 py-5 sm:p-6">
+          @if (isLoadingAttachment) {
+          <div class="flex justify-center items-center py-12">
+            <div
+              class="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"
+            ></div>
+          </div>
+          } @else if (attachmentImageUrl) {
+          <img
+            [src]="attachmentImageUrl"
+            [alt]="selectedAttachment || 'Anexo'"
+            class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
+          />
+          } @else {
+          <div class="text-center py-12">
+            <p class="text-slate-600 dark:text-slate-400">
+              Erro ao carregar a imagem
+            </p>
+          </div>
+          }
+        </div>
+
+        <!-- Footer -->
+        <div
+          class="bg-slate-50 dark:bg-slate-900/50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6"
+        >
+          <button
+            type="button"
+            (click)="closeAttachmentModal()"
             class="inline-flex w-full justify-center rounded-md bg-orange-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-orange-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 sm:ml-3 sm:w-auto"
           >
             Fechar

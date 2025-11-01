@@ -12,6 +12,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { GoogleMapsModule, GoogleMap } from '@angular/google-maps';
 import { FormsModule } from '@angular/forms';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
 import { UserService } from '../../services/user/user.service';
 import { GoogleMapsLoaderService } from '../../services/google-maps-loader/google-maps-loader.service';
@@ -21,6 +22,7 @@ import { OrderService } from '../../services/order/order.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { ContractModel } from '../../interfaces/contract-model';
 import polyline from '@mapbox/polyline';
+import { environment } from '../../../environments/environment';
 
 interface PolylineOptionsType {
   path: google.maps.LatLngLiteral[];
@@ -40,6 +42,8 @@ export class ControlCenterComponent
 {
   @ViewChild(GoogleMap) googleMap!: GoogleMap;
   @ViewChild('modalContainer') modalContainer!: ElementRef<HTMLElement>;
+  @ViewChild('attachmentModalContainer')
+  attachmentModalContainer!: ElementRef<HTMLElement>;
 
   isMapReady = false;
   mapCenter: google.maps.LatLngLiteral = { lat: -23.55052, lng: -46.633308 };
@@ -63,6 +67,12 @@ export class ControlCenterComponent
   selectedBasket: any = null;
   isModalOpen = false;
 
+  // Attachment viewer properties
+  selectedAttachment: string | null = null;
+  attachmentImageUrl: string | null = null;
+  isAttachmentModalOpen = false;
+  isLoadingAttachment = false;
+
   // Contract selection properties
   isRootUser = false;
   contractData: ContractModel[] = [];
@@ -71,8 +81,10 @@ export class ControlCenterComponent
 
   private refreshInterval: any = null;
   private modalElement: HTMLElement | null = null;
+  private attachmentModalElement: HTMLElement | null = null;
 
   private shouldMoveModalToBody = false;
+  private shouldMoveAttachmentModalToBody = false;
   private fullscreenElementBeforeModal: Element | null = null;
 
   constructor(
@@ -83,7 +95,8 @@ export class ControlCenterComponent
     private readonly orderService: OrderService,
     private readonly contractService: ContractService,
     private readonly renderer: Renderer2,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    private readonly http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -132,6 +145,24 @@ export class ControlCenterComponent
         }
       }
     }
+
+    // Tentar mover o modal de anexo para o body se necessário
+    if (this.shouldMoveAttachmentModalToBody && this.isAttachmentModalOpen) {
+      // Verificar se há fullscreen ativo
+      const hasFullscreen = !!(
+        document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement ||
+        (document as any).msFullscreenElement
+      );
+
+      // Se há fullscreen ou se ainda não moveu, tentar mover
+      if (hasFullscreen || !this.attachmentModalElement) {
+        if (this.moveAttachmentModalToBody()) {
+          this.shouldMoveAttachmentModalToBody = false;
+        }
+      }
+    }
   }
 
   ngOnDestroy(): void {
@@ -148,6 +179,20 @@ export class ControlCenterComponent
     ) {
       this.renderer.removeChild(document.body, this.modalElement);
       this.modalElement = null;
+    }
+
+    // Garantir que o modal de anexo seja removido do body se ainda estiver lá
+    if (
+      this.attachmentModalElement &&
+      this.attachmentModalElement.parentElement === document.body
+    ) {
+      this.renderer.removeChild(document.body, this.attachmentModalElement);
+      this.attachmentModalElement = null;
+    }
+
+    // Limpar blob URL se existir
+    if (this.attachmentImageUrl) {
+      window.URL.revokeObjectURL(this.attachmentImageUrl);
     }
   }
 
@@ -192,7 +237,9 @@ export class ControlCenterComponent
       next: (res: any) => {
         let all: TeamModel[] = res?.teams || [];
         if (effectiveContractId) {
-          all = all.filter((t) => String(t.contractId) === String(effectiveContractId));
+          all = all.filter(
+            (t) => String(t.contractId) === String(effectiveContractId)
+          );
         }
         this.teams = all;
         this.teamById.clear();
@@ -215,7 +262,8 @@ export class ControlCenterComponent
         // Filter by contractId on client side if root user
         if (this.isRootUser && effectiveContractId) {
           all = all.filter(
-            (basket) => String(basket.contractId) === String(effectiveContractId)
+            (basket) =>
+              String(basket.contractId) === String(effectiveContractId)
           );
         }
 
@@ -654,6 +702,88 @@ export class ControlCenterComponent
     }
   }
 
+  private moveAttachmentModalToBody(): boolean {
+    // Tentar encontrar o modal usando ViewChild primeiro
+    let modal: HTMLElement | null = null;
+
+    // Primeiro tenta ViewChild
+    if (this.attachmentModalContainer?.nativeElement) {
+      modal = this.attachmentModalContainer.nativeElement;
+    }
+
+    // Se não encontrou pelo ViewChild, tenta querySelector
+    if (!modal) {
+      modal = document.querySelector(
+        '[aria-labelledby="attachment-modal-title"]'
+      ) as HTMLElement;
+    }
+
+    if (!modal) {
+      return false; // Modal não encontrado ainda
+    }
+
+    // Se o modal já está no body e já foi movido, garantir estilos
+    if (
+      modal.parentElement === document.body &&
+      this.attachmentModalElement === modal
+    ) {
+      this.applyAttachmentModalStyles(modal);
+      return true;
+    }
+
+    // Salvar o elemento antes de mover
+    this.attachmentModalElement = modal;
+
+    // Remover do parent atual se existir
+    if (modal.parentElement && modal.parentElement !== document.body) {
+      this.renderer.removeChild(modal.parentElement, modal);
+    }
+
+    // Mover para o body para garantir que fique acima de tudo
+    this.renderer.appendChild(document.body, modal);
+
+    // Aplicar estilos
+    this.applyAttachmentModalStyles(modal);
+
+    return true; // Modal foi movido com sucesso
+  }
+
+  private applyAttachmentModalStyles(modal: HTMLElement): void {
+    // Garantir z-index máximo (maior que o modal de detalhes)
+    this.renderer.setStyle(modal, 'z-index', '2147483648');
+    this.renderer.setStyle(modal, 'position', 'fixed');
+    this.renderer.setStyle(modal, 'top', '0');
+    this.renderer.setStyle(modal, 'left', '0');
+    this.renderer.setStyle(modal, 'right', '0');
+    this.renderer.setStyle(modal, 'bottom', '0');
+    this.renderer.setStyle(modal, 'width', '100vw');
+    this.renderer.setStyle(modal, 'height', '100vh');
+    this.renderer.setStyle(modal, 'margin', '0');
+    this.renderer.setStyle(modal, 'padding', '0');
+    this.renderer.setStyle(modal, 'display', 'block');
+    this.renderer.setStyle(modal, 'visibility', 'visible');
+    this.renderer.setStyle(modal, 'opacity', '1');
+    this.renderer.setStyle(modal, 'pointer-events', 'auto');
+
+    // Verificar se há fullscreen ativo e aplicar estilos adicionais
+    const hasFullscreen = !!(
+      document.fullscreenElement ||
+      (document as any).webkitFullscreenElement ||
+      (document as any).mozFullScreenElement ||
+      (document as any).msFullscreenElement
+    );
+
+    if (hasFullscreen) {
+      // Quando em fullscreen, garantir que o modal esteja acima usando !important via setProperty
+      this.renderer.setStyle(modal, 'z-index', '2147483648', 2); // priority 2 = important
+      this.renderer.setStyle(modal, 'position', 'fixed', 2);
+
+      // Forçar o modal a aparecer acima do fullscreen criando um novo stacking context
+      this.renderer.setStyle(modal, 'transform', 'translateZ(0)');
+      this.renderer.setStyle(modal, 'will-change', 'transform');
+    }
+  }
+
   closeOrderModal(): void {
     // Se o modal foi movido para o body, removê-lo
     if (
@@ -755,6 +885,76 @@ export class ControlCenterComponent
     const date = this.formatDate(dateString);
     if (!timeString || date === '—') return date;
     return `${date} ${timeString}`;
+  }
+
+  getAttachmentUrl(attachmentPath: string): string {
+    const apiUrl = environment.API_URL;
+    return `${apiUrl}/order-attachment/${attachmentPath}`;
+  }
+
+  openAttachmentModal(attachmentPath: string): void {
+    this.selectedAttachment = attachmentPath;
+    this.isAttachmentModalOpen = true;
+    this.isLoadingAttachment = true;
+    this.attachmentImageUrl = null;
+    this.shouldMoveAttachmentModalToBody = true;
+
+    // Forçar detecção de mudanças para renderizar o modal
+    this.cdr.detectChanges();
+
+    // Tentar mover em múltiplos momentos para garantir que funcione
+    setTimeout(() => {
+      this.moveAttachmentModalToBody();
+    }, 0);
+
+    setTimeout(() => {
+      this.moveAttachmentModalToBody();
+    }, 50);
+
+    setTimeout(() => {
+      this.moveAttachmentModalToBody();
+    }, 150);
+
+    const accessToken = localStorage.getItem('accessToken') as string;
+    const httpOptions = {
+      headers: new HttpHeaders({
+        Authorization: `Bearer ${accessToken}`,
+      }),
+      responseType: 'blob' as 'json',
+    };
+
+    this.http
+      .get(this.getAttachmentUrl(attachmentPath), httpOptions)
+      .subscribe({
+        next: (blob: any) => {
+          const url = window.URL.createObjectURL(blob);
+          this.attachmentImageUrl = url;
+          this.isLoadingAttachment = false;
+        },
+        error: (error) => {
+          console.error('Erro ao carregar anexo:', error);
+          this.isLoadingAttachment = false;
+        },
+      });
+  }
+
+  closeAttachmentModal(): void {
+    // Se o modal foi movido para o body, removê-lo
+    if (
+      this.attachmentModalElement &&
+      this.attachmentModalElement.parentElement === document.body
+    ) {
+      this.renderer.removeChild(document.body, this.attachmentModalElement);
+      this.attachmentModalElement = null;
+    }
+
+    if (this.attachmentImageUrl) {
+      window.URL.revokeObjectURL(this.attachmentImageUrl);
+    }
+    this.isAttachmentModalOpen = false;
+    this.selectedAttachment = null;
+    this.attachmentImageUrl = null;
+    this.isLoadingAttachment = false;
   }
 
   /**
@@ -981,13 +1181,20 @@ export class ControlCenterComponent
           order: null,
           basket,
         };
-        
-        console.log('Marcador de veículo criado:', vehicleMarker.position, vehicleMarker.icon);
+
+        console.log(
+          'Marcador de veículo criado:',
+          vehicleMarker.position,
+          vehicleMarker.icon
+        );
 
         this.markers.push(vehicleMarker);
         bounds.extend(vehicleCoords);
       } else {
-        console.warn('Veículo: serviço Aberta não encontrado ou sem coordenadas válidas', basket);
+        console.warn(
+          'Veículo: serviço Aberta não encontrado ou sem coordenadas válidas',
+          basket
+        );
       }
     }
 
@@ -1049,8 +1256,7 @@ export class ControlCenterComponent
           // Decide seleção inicial com prioridade: selectedContractId (pré-carregado) > saved > fallback > primeiro da lista
           const saved = this.safeGetSavedContractId();
           const savedNumber = this.safeGetSavedContractNumber();
-          const fallback =
-            this.userSvc.getAccountData()?.contractId || null;
+          const fallback = this.userSvc.getAccountData()?.contractId || null;
           const currentPre = this.selectedContractId;
           const initialId = this.pickValidContractId(
             currentPre || saved,
