@@ -1,0 +1,125 @@
+<div class="bg-slate-100 min-h-screen">
+  <adm-header>
+    <app-materials-tabs selecionado="Utilização"></app-materials-tabs>
+  </adm-header>
+  <div class="px-4 sm:px-6 lg:px-8 mt-8">
+    <div class="sm:flex sm:items-center">
+      <div class="sm:flex-auto">
+        <h1 class="text-base font-semibold text-gray-900 dark:text-white">
+          Utilização de Materiais
+        </h1>
+        <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+          Lista de utilizações de materiais registradas no sistema.
+        </p>
+      </div>
+    </div>
+    <div class="mt-8 flow-root">
+      <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+        <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+          <div
+            class="overflow-hidden shadow outline outline-1 outline-black/5 sm:rounded-lg dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+          >
+            <table
+              class="relative min-w-full divide-y divide-gray-300 dark:divide-white/15"
+            >
+              <thead class="bg-gray-50 dark:bg-gray-800/75">
+                <tr>
+                  <th
+                    scope="col"
+                    class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 dark:text-gray-200"
+                  >
+                    Material
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Quantidade
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Almoxarifado
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Ordem de Serviço
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Contrato
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Criado Em
+                  </th>
+                  <th
+                    scope="col"
+                    class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                  >
+                    Atualizado Em
+                  </th>
+                </tr>
+              </thead>
+              <tbody
+                class="divide-y divide-gray-200 bg-white dark:divide-white/10 dark:bg-gray-800/50"
+              >
+                @for (item of materialOrderData;track item.id) {
+                <tr>
+                  <td
+                    class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 dark:text-white"
+                  >
+                    {{ item.material?.name || item.materialId || '-' }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {{ item.quantity }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {{ item.warehouse?.name || '-' }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {{ item.order?.number || '-' }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    @if (item.contract) {
+                      {{ item.contract.number }} - {{ item.contract.contractor }}
+                    } @else {
+                      {{ item.contractId }}
+                    }
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {{ item.createdAt }}
+                  </td>
+                  <td
+                    class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    {{ item.updatedAt }}
+                  </td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

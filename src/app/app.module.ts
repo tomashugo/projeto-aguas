@@ -522,6 +522,13 @@ registerLocaleData(localePt);
               (m) => m.EditWarehouseComponent
             ),
         },
+        {
+          path: 'material-usage',
+          loadComponent: () =>
+            import('./pages/material-usage/material-usage.component').then(
+              (m) => m.MaterialUsageComponent
+            ),
+        },
       ],
       {
         scrollPositionRestoration: 'enabled',

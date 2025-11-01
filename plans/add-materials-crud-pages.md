@@ -111,8 +111,10 @@ Implementação completa do módulo de gestão de material com sistema de tabs e
 - Estilos consistentes com o resto da aplicação
 
 ## Melhorias Futuras
-- Implementar aba "Utilização"
 - Adicionar paginação nas listagens
 - Adicionar filtros e busca
 - Implementar exclusão de warehouses e materiais
+
+## Atualizações Posteriores
+- ✅ Implementada aba "Utilização" - Ver `add-material-usage-page.md`
 
