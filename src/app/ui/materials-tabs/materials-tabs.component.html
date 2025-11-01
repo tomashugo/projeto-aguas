@@ -1,0 +1,37 @@
+<nav aria-label="Tabs" class="-mb-px flex justify-between">
+  @for (opt of options;track opt.name;let i=$index) { @if (opt.name ===
+  selecionado) {
+  <a
+    [href]="opt.route"
+    aria-current="page"
+    class="group inline-flex items-center border-b-2 border-indigo-500 px-4 py-4 text-sm font-medium text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
+  >
+    <div class="pr-1">
+      <i-lucide
+        name="{{ opt.icon }}"
+        [size]="24"
+        color="#5850ec"
+        [strokeWidth]="1.5"
+      ></i-lucide>
+    </div>
+    <span>{{ opt.name }}</span>
+  </a>
+  } @else {
+  <a
+    [href]="opt.route"
+    class="group inline-flex items-center border-b-2 border-transparent px-4 py-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:border-white/20 dark:hover:text-gray-300"
+  >
+    <div class="pr-1">
+      <i-lucide
+        name="{{ opt.icon }}"
+        [size]="24"
+        color="#9ca3af"
+        [strokeWidth]="1.5"
+      ></i-lucide>
+    </div>
+    <span>{{ opt.name }}</span>
+  </a>
+
+  } }
+</nav>
+

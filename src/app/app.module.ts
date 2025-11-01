@@ -473,6 +473,34 @@ registerLocaleData(localePt);
             ),
           canActivate: [RootUserGuard],
         },
+        {
+          path: 'materials',
+          loadComponent: () =>
+            import('./pages/materials/materials.component').then(
+              (m) => m.MaterialsComponent
+            ),
+        },
+        {
+          path: 'warehouses',
+          loadComponent: () =>
+            import('./pages/warehouses/warehouses.component').then(
+              (m) => m.WarehousesComponent
+            ),
+        },
+        {
+          path: 'warehouses/create',
+          loadComponent: () =>
+            import('./pages/create-warehouse/create-warehouse.component').then(
+              (m) => m.CreateWarehouseComponent
+            ),
+        },
+        {
+          path: 'warehouses/edit/:id',
+          loadComponent: () =>
+            import('./pages/edit-warehouse/edit-warehouse.component').then(
+              (m) => m.EditWarehouseComponent
+            ),
+        },
       ],
       {
         scrollPositionRestoration: 'enabled',
