@@ -278,7 +278,7 @@ export class ControlCenterComponent
     if (name === 'Não Inspecionado') {
       return (
         base +
-        ' bg-amber-500 text-white ring-amber-600/20 dark:bg-amber-500 dark:text-white dark:ring-amber-400/30'
+        ' bg-orange-600 text-white ring-orange-600/20 dark:bg-orange-600 dark:text-white dark:ring-orange-400/30'
       );
     }
     // Aberta ou outros
@@ -294,7 +294,7 @@ export class ControlCenterComponent
       return 'bg-green-600 dark:bg-green-600';
     }
     if (name === 'Não Inspecionado') {
-      return 'bg-amber-500 dark:bg-amber-500';
+      return 'bg-orange-600 dark:bg-orange-600';
     }
     // Aberta ou outros
     return 'bg-amber-500 dark:bg-amber-500';
@@ -847,7 +847,7 @@ export class ControlCenterComponent
       if (statusName === 'Finalizado') {
         color = '#16a34a'; // green-600
       } else if (statusName === 'Não Inspecionado') {
-        color = '#f59e0b'; // amber-500
+        color = '#ea580c'; // orange-600
       }
 
       const position: google.maps.LatLngLiteral = { lat, lng };
