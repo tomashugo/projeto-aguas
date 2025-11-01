@@ -61,3 +61,6 @@ A tabela exibe as seguintes colunas:
 - Exibição de dados relacionados (Material, Warehouse, Order) quando disponíveis
 - Fallback para IDs quando objetos relacionados não estão disponíveis
 
+## Atualizações Posteriores
+- ✅ Corrigida exibição de Contrato para usar `order.contract` - Ver `fix-material-usage-contract-display.md`
+

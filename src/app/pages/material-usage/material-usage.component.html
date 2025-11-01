@@ -76,7 +76,7 @@
                   <td
                     class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 dark:text-white"
                   >
-                    {{ item.material?.name || item.materialId || '-' }}
+                    {{ item.material?.name || item.materialId || "-" }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
@@ -86,20 +86,21 @@
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
-                    {{ item.warehouse?.name || '-' }}
+                    {{ item.warehouse?.name || "-" }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
-                    {{ item.order?.number || '-' }}
+                    {{ item.order?.number || "-" }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
-                    @if (item.contract) {
-                      {{ item.contract.number }} - {{ item.contract.contractor }}
+                    @if (item.order?.contract) {
+                    {{ item.order.contract.number }} -
+                    {{ item.order.contract.contractor }}
                     } @else {
-                      {{ item.contractId }}
+                    {{ item.order?.contractId || item.contractId || "-" }}
                     }
                   </td>
                   <td
@@ -122,4 +123,3 @@
     </div>
   </div>
 </div>
-

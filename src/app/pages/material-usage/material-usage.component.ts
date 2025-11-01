@@ -72,22 +72,30 @@ export class MaterialUsageComponent implements OnInit {
         
         if (Array.isArray(materialOrders)) {
           materialOrders.forEach((item: any) => {
-            const materialOrder: MaterialOrderModel = {
+            const materialOrder: any = {
               ...item,
               createdAt: formatDateBR(item.createdAt),
               updatedAt: formatDateBR(item.updatedAt),
+              // Preserva a estrutura order com contract se existir
+              order: item.order ? {
+                ...item.order,
+                contract: item.order.contract || null
+              } : null
             };
 
-            // Se a API já retornou o contract, usa ele
+            // Se a API já retornou o contract no nível raiz, usa ele
             if (item.contract) {
               materialOrder.contract = item.contract;
-            } else {
+            } else if (!materialOrder.order?.contract) {
               // Caso contrário, busca na lista de contratos carregados
-              const contract = this.contractData.find(
-                (c) => c.id === materialOrder.contractId
-              );
-              if (contract) {
-                materialOrder.contract = contract;
+              const contractId = materialOrder.order?.contractId || materialOrder.contractId;
+              if (contractId) {
+                const contract = this.contractData.find(
+                  (c) => c.id === contractId
+                );
+                if (contract) {
+                  materialOrder.contract = contract;
+                }
               }
             }
 
