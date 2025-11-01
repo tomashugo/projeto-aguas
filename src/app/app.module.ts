@@ -481,6 +481,27 @@ registerLocaleData(localePt);
             ),
         },
         {
+          path: 'materials/list',
+          loadComponent: () =>
+            import('./pages/materials-list/materials-list.component').then(
+              (m) => m.MaterialsListComponent
+            ),
+        },
+        {
+          path: 'materials/create',
+          loadComponent: () =>
+            import('./pages/create-material/create-material.component').then(
+              (m) => m.CreateMaterialComponent
+            ),
+        },
+        {
+          path: 'materials/edit/:id',
+          loadComponent: () =>
+            import('./pages/edit-material/edit-material.component').then(
+              (m) => m.EditMaterialComponent
+            ),
+        },
+        {
           path: 'warehouses',
           loadComponent: () =>
             import('./pages/warehouses/warehouses.component').then(

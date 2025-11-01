@@ -20,7 +20,7 @@ export class MaterialsTabsComponent {
     },
     {
       name: 'Materiais',
-      route: '/materials',
+      route: '/materials/list',
       icon: 'package',
     },
     {
