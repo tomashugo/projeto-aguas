@@ -11,12 +11,15 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GoogleMapsModule, GoogleMap } from '@angular/google-maps';
+import { FormsModule } from '@angular/forms';
 import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
 import { UserService } from '../../services/user/user.service';
 import { GoogleMapsLoaderService } from '../../services/google-maps-loader/google-maps-loader.service';
 import { TeamService } from '../../services/team/team.service';
 import { TeamModel } from '../../interfaces/team-model';
 import { OrderService } from '../../services/order/order.service';
+import { ContractService } from '../../services/contract/contract.service';
+import { ContractModel } from '../../interfaces/contract-model';
 import polyline from '@mapbox/polyline';
 
 interface PolylineOptionsType {
@@ -30,7 +33,7 @@ interface PolylineOptionsType {
 @Component({
   standalone: true,
   templateUrl: './control-center.component.html',
-  imports: [CommonModule, GoogleMapsModule],
+  imports: [CommonModule, GoogleMapsModule, FormsModule],
 })
 export class ControlCenterComponent
   implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked
@@ -60,6 +63,12 @@ export class ControlCenterComponent
   selectedBasket: any = null;
   isModalOpen = false;
 
+  // Contract selection properties
+  isRootUser = false;
+  contractData: ContractModel[] = [];
+  selectedContractId: string | null = null;
+  currentContract?: ContractModel;
+
   private refreshInterval: any = null;
   private modalElement: HTMLElement | null = null;
 
@@ -72,11 +81,15 @@ export class ControlCenterComponent
     private readonly googleMapsLoader: GoogleMapsLoaderService,
     private readonly teamService: TeamService,
     private readonly orderService: OrderService,
+    private readonly contractService: ContractService,
     private readonly renderer: Renderer2,
     private readonly cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
+    // Initialize contract selection
+    this.initializeContractSelection();
+
     // Obter localização do usuário
     this.getUserLocation();
 
@@ -164,18 +177,22 @@ export class ControlCenterComponent
     }
   }
 
-  private load(): void {
-    const account = this.userSvc.getAccountData?.();
-    const contractId: string | undefined = account?.contractId
-      ? String(account.contractId)
-      : undefined;
+  private load(contractId?: string | null): void {
+    // If no contractId provided, try to get from selectedContractId or account
+    const effectiveContractId: string | undefined =
+      contractId || this.selectedContractId
+        ? String(contractId || this.selectedContractId)
+        : (() => {
+            const account = this.userSvc.getAccountData?.();
+            return account?.contractId ? String(account.contractId) : undefined;
+          })();
 
     // Carrega equipes para enriquecer nome/placa quando não vierem na cesta
     this.teamService.list().subscribe({
       next: (res: any) => {
         let all: TeamModel[] = res?.teams || [];
-        if (contractId) {
-          all = all.filter((t) => String(t.contractId) === String(contractId));
+        if (effectiveContractId) {
+          all = all.filter((t) => String(t.contractId) === String(effectiveContractId));
         }
         this.teams = all;
         this.teamById.clear();
@@ -187,9 +204,21 @@ export class ControlCenterComponent
       },
     });
 
-    this.basketSvc.listServiceBaskets(contractId).subscribe({
+    // For root users, don't pass contractId to API call (get all contracts), filter on client side
+    // For non-root users, pass contractId to API call (backend filters)
+    const contractIdParam = this.isRootUser ? undefined : effectiveContractId;
+
+    this.basketSvc.listServiceBaskets(contractIdParam).subscribe({
       next: (res: any) => {
-        const all: any[] = res?.serviceBaskets || [];
+        let all: any[] = res?.serviceBaskets || [];
+
+        // Filter by contractId on client side if root user
+        if (this.isRootUser && effectiveContractId) {
+          all = all.filter(
+            (basket) => String(basket.contractId) === String(effectiveContractId)
+          );
+        }
+
         const todayStr = this.getTodayDateString();
         const today = new Date(todayStr);
 
@@ -911,5 +940,172 @@ export class ControlCenterComponent
         this.zoom = 14;
       }
     }
+  }
+
+  // Contract selection methods
+  private initializeContractSelection(): void {
+    this.isRootUser = this.userSvc.isRootUser();
+
+    // Preselect from localStorage as early feedback while contracts load
+    const preSaved = this.safeGetSavedContractId();
+    if (preSaved) {
+      this.selectedContractId = String(preSaved);
+    }
+
+    if (this.isRootUser) {
+      this.contractService.list().subscribe({
+        next: (res: any) => {
+          const contracts: ContractModel[] = res.contracts || [];
+          this.contractData = contracts;
+
+          // Decide seleção inicial com prioridade: selectedContractId (pré-carregado) > saved > fallback > primeiro da lista
+          const saved = this.safeGetSavedContractId();
+          const savedNumber = this.safeGetSavedContractNumber();
+          const fallback =
+            this.userSvc.getAccountData()?.contractId || null;
+          const currentPre = this.selectedContractId;
+          const initialId = this.pickValidContractId(
+            currentPre || saved,
+            fallback,
+            savedNumber
+          );
+
+          if (initialId) {
+            // aplicar sem disparar persistência
+            this.onContractChanged(initialId, /*skipPersist*/ true);
+          }
+        },
+        error: () => {
+          // Error loading contracts, continue without contract selection
+          console.error('Error loading contracts');
+        },
+      });
+    } else {
+      const accountData = this.userSvc.getAccountData();
+      const contractObj: any = accountData?.contract;
+      const contractId: string | null =
+        (contractObj?.id != null ? String(contractObj.id) : null) ||
+        (accountData?.contractId != null
+          ? String(accountData.contractId)
+          : null) ||
+        null;
+
+      if (contractId) {
+        this.selectedContractId = contractId;
+        if (contractObj) {
+          this.currentContract = contractObj as ContractModel;
+        } else {
+          // Fallback: display minimal info using contractId while avoiding root-only requests
+          this.currentContract = {
+            id: contractId,
+            number: contractId,
+            contractor: contractId,
+            cnpj: '',
+            cpf: '',
+            alias: '',
+            startValidity: '',
+            endValidity: '',
+            statusText: '',
+            planId: '',
+            plan: undefined as any,
+            createdAt: '',
+            updatedAt: '',
+          } as ContractModel;
+        }
+      }
+
+      // Enrich header later if full contract arrives via userService stream
+      this.userSvc.accountData$.subscribe((acc) => {
+        const accContract = acc?.contract;
+        const accContractId: string | null =
+          (accContract?.id != null ? String(accContract.id) : null) ||
+          (acc?.contractId != null ? String(acc.contractId) : null) ||
+          null;
+        if (
+          accContract &&
+          accContractId &&
+          accContractId === this.selectedContractId
+        ) {
+          this.currentContract = accContract as ContractModel;
+        }
+      });
+    }
+  }
+
+  private safeGetSavedContractId(): string | null {
+    try {
+      const raw = localStorage.getItem('dashboardSelectedContractId');
+      return raw != null ? String(raw).trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private safeGetSavedContractNumber(): string | null {
+    try {
+      const raw = localStorage.getItem('dashboardSelectedContractNumber');
+      return raw != null ? String(raw).trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private pickValidContractId(
+    savedId: string | null,
+    fallbackId: string | null,
+    savedNumber?: string | null
+  ): string | null {
+    const ids = new Set(this.contractData.map((c) => String(c.id)));
+    const savedIdStr = savedId != null ? String(savedId) : null;
+    const fallbackIdStr = fallbackId != null ? String(fallbackId) : null;
+    if (savedIdStr && ids.has(savedIdStr)) return savedIdStr;
+    if (fallbackIdStr && ids.has(fallbackIdStr)) return fallbackIdStr;
+    if (savedNumber) {
+      const byNumber = this.contractData.find(
+        (c) => String(c.number) === String(savedNumber)
+      );
+      if (byNumber) return String(byNumber.id);
+    }
+    return this.contractData.length ? String(this.contractData[0].id) : null;
+  }
+
+  onContractChanged(id: string, skipPersist = false): void {
+    const idStr = String(id);
+    if (!idStr) {
+      return;
+    }
+    // Resolver por id, ou por number caso id não corresponda
+    let found = this.contractData.find((c) => String(c.id) === idStr);
+    if (!found) {
+      found = this.contractData.find((c) => String(c.number) === idStr);
+    }
+    if (found) {
+      this.selectedContractId = String(found.id);
+      this.currentContract = found;
+    } else {
+      this.selectedContractId = idStr;
+      this.currentContract = this.contractData.find(
+        (c) => String(c.id) === idStr
+      );
+    }
+
+    if (!skipPersist && this.currentContract) {
+      try {
+        const persistId = this.selectedContractId || idStr;
+        const persistNumber = this.currentContract?.number || '';
+        localStorage.setItem('dashboardSelectedContractId', persistId);
+        if (persistNumber) {
+          localStorage.setItem(
+            'dashboardSelectedContractNumber',
+            String(persistNumber)
+          );
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+
+    // Reload data with new contract
+    this.load(this.selectedContractId);
   }
 }

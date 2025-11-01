@@ -12,6 +12,33 @@
       </p>
     </div>
     <div class="flex items-center gap-4 text-xs">
+      <div class="flex items-center gap-3">
+        <!-- Root users: contract select -->
+        <div *ngIf="isRootUser; else nonRootContract" class="w-full md:w-80">
+          <label for="control-center-contract-select" class="sr-only">Contrato</label>
+          <select
+            id="control-center-contract-select"
+            class="block w-full rounded-md border border-orange-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 dark:border-slate-700/50 dark:bg-slate-800 dark:text-slate-100"
+            [(ngModel)]="selectedContractId"
+            (ngModelChange)="onContractChanged($event)"
+          >
+            <option value="" disabled>Selecione um contrato</option>
+            <option *ngFor="let c of contractData" [ngValue]="c.id + ''">
+              {{ c.number }} - {{ c.contractor }}
+            </option>
+          </select>
+        </div>
+        <!-- Non-root: read-only contract badge -->
+        <ng-template #nonRootContract>
+          <div
+            *ngIf="currentContract"
+            class="inline-flex items-center rounded-md border border-orange-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            aria-label="Contrato atual"
+          >
+            {{ currentContract.number }} - {{ currentContract.contractor }}
+          </div>
+        </ng-template>
+      </div>
       <span
         class="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300"
       >
