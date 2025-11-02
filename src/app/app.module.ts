@@ -186,20 +186,6 @@ registerLocaleData(localePt);
             ).then((m) => m.ViewServiceBasketComponent),
         },
         {
-          path: 'route',
-          loadComponent: () =>
-            import('./pages/route/route.component').then(
-              (m) => m.RouteComponent
-            ),
-        },
-        {
-          path: 'route/:skip',
-          loadComponent: () =>
-            import('./pages/route/route.component').then(
-              (m) => m.RouteComponent
-            ),
-        },
-        {
           path: 'create-route',
           loadComponent: () =>
             import('./pages/create-route/create-route.component').then(
