@@ -112,28 +112,6 @@
             <li>
               <a
                 data-target="#"
-                [routerLink]="['/new-map']"
-                [ngClass]="
-                  route.startsWith('/new-map')
-                    ? 'bg-indigo-700 text-white'
-                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
-                "
-                class="group flex gap-x-3 transition delay-100 rounded-md p-2 text-sm leading-6 font-semibold"
-              >
-                <div>
-                  <i-lucide
-                    name="map"
-                    [size]="27"
-                    color="#CDDBFE"
-                    [strokeWidth]="1.5"
-                  ></i-lucide>
-                </div>
-                Mapa
-              </a>
-            </li>
-            <li>
-              <a
-                data-target="#"
                 [routerLink]="['/config']"
                 [ngClass]="
                   route.startsWith('/config')

@@ -45,7 +45,6 @@ import {
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
-import { MapComponent } from './pages/map/map.component';
 import { DropdownMenuComponent } from './ui/dropdown-menu/dropdown-menu.component';
 import { IconsModule } from './ui/icons/icons.module';
 import { ValidComponent } from './ui/icons/valid/valid.component';
@@ -53,8 +52,6 @@ import { NotValidComponent } from './ui/icons/not-valid/not-valid.component';
 import { InfoComponent } from './ui/icons/info/info.component';
 import { DownloadComponent } from './ui/icons/download/download.component';
 import { LeftMenuComponent } from './ui/left-menu/left-menu.component';
-import { MapTopbarComponent } from './ui/map-topbar/map-topbar.component';
-import { ModalComponent } from './ui/modal/modal.component';
 import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.component';
 import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
@@ -67,11 +64,8 @@ registerLocaleData(localePt);
 
 @NgModule({
   declarations: [
-    MapComponent,
     AppComponent,
-    MapTopbarComponent,
     DropdownMenuComponent,
-    ModalComponent,
     ToggleButtonComponent,
     CreateContactComponent,
   ],
@@ -131,21 +125,6 @@ registerLocaleData(localePt);
           path: 'home',
           loadComponent: () =>
             import('./pages/home/home.component').then((m) => m.HomeComponent),
-        },
-        { path: 'map', component: MapComponent },
-        {
-          path: 'new-map',
-          loadComponent: () =>
-            import('./pages/new-map/new-map.component').then(
-              (m) => m.NewMapComponent
-            ),
-        },
-        {
-          path: 'new-map/:id',
-          loadComponent: () =>
-            import('./pages/new-map/new-map.component').then(
-              (m) => m.NewMapComponent
-            ),
         },
         {
           path: 'control-center',
