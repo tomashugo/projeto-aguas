@@ -8,39 +8,40 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class WarehouseService {
-  accessToken = localStorage.getItem('accessToken') as string;
-
-  httpOptions = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE',
-      'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
-      Authorization: `Bearer ${this.accessToken}`,
-    }),
-  };
-
   constructor(private http: HttpClient) {}
+
+  private getHttpOptions() {
+    const accessToken = localStorage.getItem('accessToken') as string;
+    return {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE',
+        'Access-Control-Allow-Headers': 'X-Requested-With,content-type',
+        Authorization: `Bearer ${accessToken}`,
+      }),
+    };
+  }
 
   create(warehouseData: WarehouseData): Observable<any> {
     return this.http.post(
       `${environment.API_URL}/create-warehouse`,
       { ...warehouseData },
-      this.httpOptions
+      this.getHttpOptions()
     );
   }
 
   list(): Observable<any> {
     return this.http.get(
       `${environment.API_URL}/list-warehouse`,
-      this.httpOptions
+      this.getHttpOptions()
     );
   }
 
   getById(id: string): Observable<any> {
     return this.http.get(
       `${environment.API_URL}/load-warehouse/${id}`,
-      this.httpOptions
+      this.getHttpOptions()
     );
   }
 
@@ -48,7 +49,7 @@ export class WarehouseService {
     return this.http.put(
       `${environment.API_URL}/edit-warehouse`,
       { id, ...warehouseData },
-      this.httpOptions
+      this.getHttpOptions()
     );
   }
 }
