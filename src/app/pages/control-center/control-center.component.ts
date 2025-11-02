@@ -882,9 +882,29 @@ export class ControlCenterComponent
   }
 
   formatDateTime(dateString: string | null, timeString: string | null): string {
-    const date = this.formatDate(dateString);
-    if (!timeString || date === '—') return date;
-    return `${date} ${timeString}`;
+    if (!dateString) return '—';
+    try {
+      const date = new Date(dateString);
+      const d = String(date.getDate()).padStart(2, '0');
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const y = date.getFullYear();
+      const h = String(date.getHours()).padStart(2, '0');
+      const min = String(date.getMinutes()).padStart(2, '0');
+      
+      // Se closedAt tem horário, formata com hora também
+      // Verifica se o timestamp tem componentes de hora (verifica se não é meia-noite padrão ou se timeString existe)
+      if (timeString) {
+        return `${d}/${m}/${y} ${timeString}`;
+      }
+      // Se dateString é um timestamp completo (com hora), inclui a hora
+      // Verifica se o horário é diferente de 00:00
+      if (h !== '00' || min !== '00') {
+        return `${d}/${m}/${y} ${h}:${min}`;
+      }
+      return `${d}/${m}/${y}`;
+    } catch {
+      return dateString;
+    }
   }
 
   getAttachmentUrl(attachmentPath: string): string {
