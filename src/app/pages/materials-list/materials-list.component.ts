@@ -5,9 +5,9 @@ import { MaterialModel } from 'src/app/interfaces/material-model';
 import { MaterialService } from 'src/app/services/material/material.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { ContractModel } from 'src/app/interfaces/contract-model';
-import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { MaterialsTabsComponent } from '../../ui/materials-tabs/materials-tabs.component';
 import { LucideAngularModule } from 'lucide-angular';
+import { MaterialHeaderComponent } from '../../ui/material-header/material-header.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,9 +32,9 @@ export function formatDateBR(isoString: string): string {
   imports: [
     CommonModule,
     RouterModule,
-    AdmHeaderComponent,
     MaterialsTabsComponent,
     LucideAngularModule,
+    MaterialHeaderComponent,
   ],
 })
 export class MaterialsListComponent implements OnInit {
@@ -103,4 +103,3 @@ export class MaterialsListComponent implements OnInit {
     this.router.navigate(['/materials/edit', materialId]);
   }
 }
-

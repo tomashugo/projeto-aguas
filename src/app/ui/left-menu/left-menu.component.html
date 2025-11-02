@@ -181,7 +181,8 @@
                 [routerLink]="['/warehouses']"
                 [ngClass]="
                   route.startsWith('/warehouses') ||
-                  route.startsWith('/materials')
+                  route.startsWith('/materials') ||
+                  route.startsWith('/material-usage')
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "

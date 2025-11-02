@@ -5,9 +5,9 @@ import { MaterialOrderModel } from 'src/app/interfaces/material-order-model';
 import { MaterialOrderService } from 'src/app/services/material-order/material-order.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
 import { ContractModel } from 'src/app/interfaces/contract-model';
-import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { MaterialsTabsComponent } from '../../ui/materials-tabs/materials-tabs.component';
 import { LucideAngularModule } from 'lucide-angular';
+import { MaterialHeaderComponent } from '../../ui/material-header/material-header.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,7 +32,7 @@ export function formatDateBR(isoString: string): string {
   imports: [
     CommonModule,
     RouterModule,
-    AdmHeaderComponent,
+    MaterialHeaderComponent,
     MaterialsTabsComponent,
     LucideAngularModule,
   ],
@@ -68,8 +68,9 @@ export class MaterialUsageComponent implements OnInit {
     this.materialOrderService.list().subscribe({
       next: (res: any) => {
         // Tenta diferentes formatos de resposta
-        const materialOrders = res.materialOrders || res.material_orders || res.data || [];
-        
+        const materialOrders =
+          res.materialOrders || res.material_orders || res.data || [];
+
         if (Array.isArray(materialOrders)) {
           materialOrders.forEach((item: any) => {
             const materialOrder: any = {
@@ -77,10 +78,12 @@ export class MaterialUsageComponent implements OnInit {
               createdAt: formatDateBR(item.createdAt),
               updatedAt: formatDateBR(item.updatedAt),
               // Preserva a estrutura order com contract se existir
-              order: item.order ? {
-                ...item.order,
-                contract: item.order.contract || null
-              } : null
+              order: item.order
+                ? {
+                    ...item.order,
+                    contract: item.order.contract || null,
+                  }
+                : null,
             };
 
             // Se a API já retornou o contract no nível raiz, usa ele
@@ -88,7 +91,8 @@ export class MaterialUsageComponent implements OnInit {
               materialOrder.contract = item.contract;
             } else if (!materialOrder.order?.contract) {
               // Caso contrário, busca na lista de contratos carregados
-              const contractId = materialOrder.order?.contractId || materialOrder.contractId;
+              const contractId =
+                materialOrder.order?.contractId || materialOrder.contractId;
               if (contractId) {
                 const contract = this.contractData.find(
                   (c) => c.id === contractId
@@ -109,4 +113,3 @@ export class MaterialUsageComponent implements OnInit {
     });
   }
 }
-

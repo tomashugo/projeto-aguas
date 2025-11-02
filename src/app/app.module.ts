@@ -478,8 +478,8 @@ registerLocaleData(localePt);
         {
           path: 'materials',
           loadComponent: () =>
-            import('./pages/materials/materials.component').then(
-              (m) => m.MaterialsComponent
+            import('./pages/materials-list/materials-list.component').then(
+              (m) => m.MaterialsListComponent
             ),
         },
         {

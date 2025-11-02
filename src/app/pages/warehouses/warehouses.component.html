@@ -1,7 +1,7 @@
 <div class="bg-slate-100 min-h-screen">
-  <adm-header>
+  <app-material-header>
     <app-materials-tabs selecionado="Almoxarifado"></app-materials-tabs>
-  </adm-header>
+  </app-material-header>
   <div class="px-4 sm:px-6 lg:px-8 mt-8">
     <div class="sm:flex sm:items-center">
       <div class="sm:flex-auto">
@@ -87,16 +87,12 @@
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
-                    {{ item.address || '-' }}
+                    {{ item.address || "-" }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
                   >
-                    @if (item.contract) {
-                      {{ item.contract.number }} - {{ item.contract.contractor }}
-                    } @else {
-                      {{ item.contractId }}
-                    }
+                    {{ getContractDisplay(item) }}
                   </td>
                   <td
                     class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
@@ -129,4 +125,3 @@
     </div>
   </div>
 </div>
-
