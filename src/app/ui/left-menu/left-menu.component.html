@@ -112,28 +112,6 @@
             <li>
               <a
                 data-target="#"
-                [routerLink]="['/config']"
-                [ngClass]="
-                  route.startsWith('/config')
-                    ? 'bg-indigo-700 text-white'
-                    : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
-                "
-                class="text-indigo-200 transition delay-100 hover:text-white hover:bg-indigo-700 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
-              >
-                <div>
-                  <i-lucide
-                    name="settings"
-                    [size]="27"
-                    color="#CDDBFE"
-                    [strokeWidth]="1.5"
-                  ></i-lucide>
-                </div>
-                Configurações
-              </a>
-            </li>
-            <li>
-              <a
-                data-target="#"
                 [routerLink]="['/warehouses']"
                 [ngClass]="
                   route.startsWith('/warehouses') ||

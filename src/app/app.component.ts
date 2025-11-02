@@ -17,7 +17,6 @@ export class AppComponent implements OnInit {
   accountData!: any;
   connected = false;
   showMenuMap = false;
-  showMenuConfig = false;
 
   constructor(
     private readonly router: Router,
@@ -33,7 +32,6 @@ export class AppComponent implements OnInit {
     this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
       response = response[0];
       this.showMenuMap = response.show_menu_map;
-      this.showMenuConfig = response.show_menu_config;
     });
 
     await this.router.events

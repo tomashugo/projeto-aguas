@@ -15,7 +15,6 @@ export class LeftMenuComponent implements OnInit {
   @Input() route!: string;
   @Input() accountData!: any;
   @Input() showMenuMap?: boolean;
-  @Input() showMenuConfig?: boolean;
 
   constructor(private router: Router, private userService: UserService) {}
 

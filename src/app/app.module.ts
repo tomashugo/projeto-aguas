@@ -186,13 +186,6 @@ registerLocaleData(localePt);
             ),
         },
         {
-          path: 'config',
-          loadComponent: () =>
-            import('./pages/config/config.component').then(
-              (m) => m.ConfigComponent
-            ),
-        },
-        {
           path: 'adm',
           loadComponent: () =>
             import('./pages/adm/adm.component').then((m) => m.AdmComponent),
