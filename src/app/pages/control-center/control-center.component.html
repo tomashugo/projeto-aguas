@@ -228,11 +228,16 @@
             >
               {{ getTeamName(basket) }}
             </td>
-            <td
-              class="p-3 whitespace-nowrap text-slate-700 dark:text-slate-300"
-              style="width: 12%"
-            >
-              {{ getVehiclePlate(basket) }}
+            <td class="p-3 whitespace-nowrap" style="width: 12%">
+              @if (getVehiclePlate(basket) !== '—') {
+              <span
+                class="inline-flex items-center rounded-md bg-blue-600 dark:bg-blue-500 px-2 py-1 text-sm font-semibold text-white ring-1 ring-inset ring-blue-600/10"
+              >
+                {{ getVehiclePlate(basket) }}
+              </span>
+              } @else {
+              <span class="text-slate-500 dark:text-slate-400">—</span>
+              }
             </td>
             <td
               class="p-3 align-middle relative"
@@ -768,29 +773,28 @@
               class="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600"
             ></div>
           </div>
-          } @else if (attachmentImageUrl) {
-            @if (isVideoFile(selectedAttachment!)) {
-            <video
-              [src]="attachmentImageUrl"
-              controls
-              class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
-            >
-              Seu navegador não suporta a reprodução de vídeos.
-            </video>
-            } @else if (isImageFile(selectedAttachment!)) {
-            <img
-              [src]="attachmentImageUrl"
-              [alt]="selectedAttachment || 'Anexo'"
-              class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
-            />
-            } @else {
-            <div class="text-center py-12">
-              <p class="text-slate-600 dark:text-slate-400">
-                Tipo de arquivo não suportado para visualização
-              </p>
-            </div>
-            }
+          } @else if (attachmentImageUrl) { @if
+          (isVideoFile(selectedAttachment!)) {
+          <video
+            [src]="attachmentImageUrl"
+            controls
+            class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
+          >
+            Seu navegador não suporta a reprodução de vídeos.
+          </video>
+          } @else if (isImageFile(selectedAttachment!)) {
+          <img
+            [src]="attachmentImageUrl"
+            [alt]="selectedAttachment || 'Anexo'"
+            class="max-w-full h-auto rounded-lg shadow-lg mx-auto"
+          />
           } @else {
+          <div class="text-center py-12">
+            <p class="text-slate-600 dark:text-slate-400">
+              Tipo de arquivo não suportado para visualização
+            </p>
+          </div>
+          } } @else {
           <div class="text-center py-12">
             <p class="text-slate-600 dark:text-slate-400">
               Erro ao carregar o anexo
