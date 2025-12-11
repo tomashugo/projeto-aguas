@@ -5,6 +5,7 @@
     [route]="route"
     [accountData]="accountData"
     [showMenuMap]="showMenuMap"
+    (collapsedChange)="onSidebarCollapsedChange($event)"
   />
   }
 
@@ -27,7 +28,7 @@
     </div>
   } -->
 
-  <main [ngClass]="connected ? 'lg:pl-72' : ''">
+  <main class="transition-all duration-300 ease-in-out" [ngClass]="connected ? (sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-72') : ''">
     <router-outlet> </router-outlet>
   </main>
 </div>

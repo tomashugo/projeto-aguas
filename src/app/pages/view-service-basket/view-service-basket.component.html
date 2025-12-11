@@ -45,6 +45,32 @@
 
     <!-- Service Basket Details -->
     @if (!loading && !error && serviceBasket) {
+    <!-- Map Section -->
+    @if (isMapReady && serviceBasket.orders && serviceBasket.orders.length > 0) {
+    <div class="mb-8">
+      <div
+        class="rounded-lg overflow-hidden shadow ring-1 ring-orange-200/30 dark:ring-slate-700"
+        style="position: relative; z-index: 1"
+      >
+        <google-map
+          #googleMap
+          [height]="'45vh'"
+          [width]="'100%'"
+          [center]="mapCenter"
+          [zoom]="zoom"
+        >
+          @for (polyline of polylines; track $index) {
+          <map-polyline [path]="polyline.path" [options]="polyline"></map-polyline>
+          } @for (marker of markers; track $index) {
+          <map-marker
+            [position]="marker.position"
+            [options]="marker"
+          ></map-marker>
+          }
+        </google-map>
+      </div>
+    </div>
+    }
     <div class="bg-white shadow rounded-lg dark:bg-gray-800">
       <div class="px-4 py-5 sm:p-6">
         <h3
@@ -73,6 +99,52 @@
               {{ serviceBasket.contract.contractor }}
             </dd>
           </div>
+
+          <!-- Equipe -->
+          @if (serviceBasket.team) {
+          <div>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Equipe
+            </dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+              {{ serviceBasket.team.identifier || "-" }}
+            </dd>
+          </div>
+
+          <!-- Placa do Veículo -->
+          <div>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Placa do Veículo
+            </dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+              @if (serviceBasket.team.carPlate) {
+                <span
+                  class="inline-flex items-center rounded-md bg-blue-600 dark:bg-blue-500 px-2 py-1 text-sm font-semibold text-white ring-1 ring-inset ring-blue-600/10"
+                >
+                  {{ serviceBasket.team.carPlate }}
+                </span>
+              } @else {
+                <span class="text-gray-400 dark:text-gray-500">—</span>
+              }
+            </dd>
+          </div>
+          }
+
+          <!-- Usuário Vinculado -->
+          @if (serviceBasket.account) {
+          <div>
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+              Usuário Vinculado
+            </dt>
+            <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+              <span
+                class="inline-flex items-center rounded-md bg-indigo-600 dark:bg-indigo-500 px-2 py-1 text-sm font-semibold text-white ring-1 ring-inset ring-indigo-600/10"
+              >
+                {{ serviceBasket.account.name }}
+              </span>
+            </dd>
+          </div>
+          }
 
           <!-- Criado Em -->
           <div>

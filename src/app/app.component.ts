@@ -17,6 +17,7 @@ export class AppComponent implements OnInit {
   accountData!: any;
   connected = false;
   showMenuMap = false;
+  sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
 
   constructor(
     private readonly router: Router,
@@ -26,6 +27,10 @@ export class AppComponent implements OnInit {
     private readonly httpClient: HttpClient
   ) {
     this.frontendSetupService.setHttpClient(this.httpClient);
+  }
+
+  onSidebarCollapsedChange(collapsed: boolean): void {
+    this.sidebarCollapsed = collapsed;
   }
 
   async ngOnInit(): Promise<void> {

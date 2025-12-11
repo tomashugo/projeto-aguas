@@ -42,6 +42,7 @@ import {
   Activity,
   AlertCircle,
   ShoppingBasket,
+  PanelLeftClose,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -116,6 +117,7 @@ registerLocaleData(localePt);
       Activity,
       AlertCircle,
       ShoppingBasket,
+      PanelLeftClose,
     }),
     RouterModule.forRoot(
       [

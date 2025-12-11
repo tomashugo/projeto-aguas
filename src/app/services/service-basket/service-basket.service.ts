@@ -19,7 +19,7 @@ export interface ServiceBasketModel {
     id: string;
     identifier: string;
     carPlate: string | null;
-  };
+  } | null;
   orders: any[];
   numberOfOrders: number;
   geometry?: string;

@@ -1,20 +1,33 @@
-<div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
+<div 
+  class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:flex-col transition-all duration-300 ease-in-out"
+  [ngClass]="isCollapsed ? 'lg:w-20' : 'lg:w-72'"
+>
   <!-- Sidebar component, swap this element with another sidebar if you like -->
-  <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-600 px-6">
-    <div class="flex h-16 shrink-0 items-center">
+  <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-600 transition-all duration-300" [ngClass]="isCollapsed ? 'px-3' : 'px-6'">
+    <div class="flex h-16 shrink-0 items-center" [ngClass]="isCollapsed ? 'justify-center' : ''">
       <h2
         style="font-family: 'Quicksand', sans-serif"
-        class="text-zinc-200 text-5xl mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300"
+        class="text-zinc-200 mt-7 italic font-semibold transition ease-in-out delay-200 hover:text-blue-950 cursor-pointer duration-300"
+        [ngClass]="isCollapsed ? 'text-3xl' : 'text-5xl'"
       >
-        aria
-        <span class="animate-pulse absolute top-0">
-          <span
-            class="absolute inline-flex rounded-full bg-sky-400 opacity-75"
-          ></span>
-          <span
-            class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"
-          ></span>
-        </span>
+        @if (isCollapsed) {
+          <span class="relative">
+            a
+            <span class="animate-pulse absolute -top-1 -right-2">
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
+            </span>
+          </span>
+        } @else {
+          aria
+          <span class="animate-pulse absolute top-0">
+            <span
+              class="absolute inline-flex rounded-full bg-sky-400 opacity-75"
+            ></span>
+            <span
+              class="relative inline-flex rounded-full h-3 w-3 bg-sky-500"
+            ></span>
+          </span>
+        }
       </h2>
     </div>
     <nav class="flex flex-1 flex-col">
@@ -30,9 +43,12 @@
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "
-                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+                class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
+                [class.justify-center]="isCollapsed"
+                [class.gap-x-3]="!isCollapsed"
+                [title]="isCollapsed ? 'Início' : ''"
               >
-                <div>
+                <div class="flex-shrink-0">
                   <i-lucide
                     name="house"
                     [size]="28"
@@ -40,7 +56,9 @@
                     [strokeWidth]="1.5"
                   ></i-lucide>
                 </div>
-                Início
+                @if (!isCollapsed) {
+                  <span class="transition-opacity duration-200">Início</span>
+                }
               </a>
             </li>
             <li>
@@ -52,9 +70,12 @@
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "
-                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+                class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
+                [class.justify-center]="isCollapsed"
+                [class.gap-x-3]="!isCollapsed"
+                [title]="isCollapsed ? 'Centro de Controle' : ''"
               >
-                <div>
+                <div class="flex-shrink-0">
                   <i-lucide
                     name="activity"
                     [size]="27"
@@ -62,7 +83,9 @@
                     [strokeWidth]="1.5"
                   ></i-lucide>
                 </div>
-                Centro de Controle
+                @if (!isCollapsed) {
+                  <span class="transition-opacity duration-200">Centro de Controle</span>
+                }
               </a>
             </li>
             <li>
@@ -74,9 +97,12 @@
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "
-                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+                class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
+                [class.justify-center]="isCollapsed"
+                [class.gap-x-3]="!isCollapsed"
+                [title]="isCollapsed ? 'Base' : ''"
               >
-                <div>
+                <div class="flex-shrink-0">
                   <i-lucide
                     name="database"
                     [size]="27"
@@ -84,7 +110,9 @@
                     [strokeWidth]="1.5"
                   ></i-lucide>
                 </div>
-                Base
+                @if (!isCollapsed) {
+                  <span class="transition-opacity duration-200">Base</span>
+                }
               </a>
             </li>
             <li>
@@ -96,9 +124,12 @@
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "
-                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+                class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
+                [class.justify-center]="isCollapsed"
+                [class.gap-x-3]="!isCollapsed"
+                [title]="isCollapsed ? 'Cestas de Serviço' : ''"
               >
-                <div>
+                <div class="flex-shrink-0">
                   <i-lucide
                     name="shopping-basket"
                     [size]="27"
@@ -106,7 +137,9 @@
                     [strokeWidth]="1.5"
                   ></i-lucide>
                 </div>
-                Cestas de Serviço
+                @if (!isCollapsed) {
+                  <span class="transition-opacity duration-200">Cestas de Serviço</span>
+                }
               </a>
             </li>
             <li>
@@ -120,9 +153,12 @@
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "
-                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
+                class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
+                [class.justify-center]="isCollapsed"
+                [class.gap-x-3]="!isCollapsed"
+                [title]="isCollapsed ? 'Materiais' : ''"
               >
-                <div>
+                <div class="flex-shrink-0">
                   <i-lucide
                     name="package"
                     [size]="27"
@@ -130,7 +166,9 @@
                     [strokeWidth]="1.5"
                   ></i-lucide>
                 </div>
-                Materiais
+                @if (!isCollapsed) {
+                  <span class="transition-opacity duration-200">Materiais</span>
+                }
               </a>
             </li>
             <li>
@@ -152,9 +190,12 @@
                     ? 'bg-indigo-700 text-white'
                     : 'text-indigo-200 hover:text-white hover:bg-indigo-700'
                 "
-                class="group flex items-center gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold cursor-pointer"
+                class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold cursor-pointer transition-all duration-200"
+                [class.justify-center]="isCollapsed"
+                [class.gap-x-3]="!isCollapsed"
+                [title]="isCollapsed ? 'Administração' : ''"
               >
-                <div>
+                <div class="flex-shrink-0">
                   <i-lucide
                     name="settings2"
                     [size]="27"
@@ -162,21 +203,48 @@
                     [strokeWidth]="1.5"
                   ></i-lucide>
                 </div>
-                Administração
+                @if (!isCollapsed) {
+                  <span class="transition-opacity duration-200">Administração</span>
+                }
               </a>
             </li>
           </ul>
         </li>
-        <span class="-mx-6 mt-auto">
+        <!-- Collapse toggle button -->
+        <li class="-mx-2 mb-2">
+          <button
+            (click)="toggleCollapse()"
+            class="group flex w-full items-center rounded-md p-2 text-sm leading-6 font-semibold text-indigo-200 hover:text-white hover:bg-indigo-700 transition-all duration-200"
+            [class.justify-center]="isCollapsed"
+            [class.gap-x-3]="!isCollapsed"
+            [title]="isCollapsed ? 'Expandir menu' : 'Recolher menu'"
+          >
+            <div class="flex-shrink-0 transition-transform duration-300" [class.rotate-180]="isCollapsed">
+              <i-lucide
+                name="panel-left-close"
+                [size]="24"
+                color="#CDDBFE"
+                [strokeWidth]="1.5"
+              ></i-lucide>
+            </div>
+            @if (!isCollapsed) {
+              <span class="transition-opacity duration-200">Recolher</span>
+            }
+          </button>
+        </li>
+
+        <span class="mt-auto transition-all duration-300" [ngClass]="isCollapsed ? '-mx-3' : '-mx-6'">
           <button
             id="dropdownTopButton"
             data-dropdown-toggle="dropdownTop"
             data-dropdown-placement="top"
-            class="flex w-full items-center gap-x-4 px-6 py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700"
+            class="flex w-full items-center py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700 transition-all duration-200"
+            [ngClass]="isCollapsed ? 'justify-center px-3' : 'gap-x-4 px-6'"
             type="button"
+            [title]="isCollapsed && accountData ? accountData.name : ''"
           >
             <span
-              class="inline-block h-8 w-8 overflow-hidden rounded-full bg-gray-100"
+              class="inline-block h-8 w-8 overflow-hidden rounded-full bg-gray-100 flex-shrink-0"
             >
               <svg
                 class="h-full w-full text-gray-300"
@@ -189,8 +257,8 @@
               </svg>
             </span>
             <span class="sr-only">Seu perfil</span>
-            @if (accountData) {
-            <span aria-hidden="true">{{ accountData.name }}</span>
+            @if (accountData && !isCollapsed) {
+              <span aria-hidden="true" class="truncate transition-opacity duration-200">{{ accountData.name }}</span>
             }
           </button>
           <div

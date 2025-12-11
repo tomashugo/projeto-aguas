@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -15,11 +15,26 @@ export class LeftMenuComponent implements OnInit {
   @Input() route!: string;
   @Input() accountData!: any;
   @Input() showMenuMap?: boolean;
+  @Output() collapsedChange = new EventEmitter<boolean>();
 
-  constructor(private router: Router, private userService: UserService) {}
+  isCollapsed = false;
+
+  constructor(private router: Router, private userService: UserService) {
+    // Recuperar estado salvo do localStorage
+    const savedState = localStorage.getItem('sidebarCollapsed');
+    this.isCollapsed = savedState === 'true';
+  }
 
   ngOnInit(): void {
     initFlowbite();
+    // Emitir o estado inicial após o componente carregar
+    setTimeout(() => this.collapsedChange.emit(this.isCollapsed), 0);
+  }
+
+  toggleCollapse(): void {
+    this.isCollapsed = !this.isCollapsed;
+    localStorage.setItem('sidebarCollapsed', String(this.isCollapsed));
+    this.collapsedChange.emit(this.isCollapsed);
   }
 
   navigateToAdmin(): void {
