@@ -11,9 +11,134 @@
         <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
           Lista de utilizações de materiais registradas no sistema.
         </p>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          {{ materialOrderData.length }} registro(s) encontrado(s)
+        </p>
       </div>
     </div>
+
+    <!-- Controles de Faixa de Tempo -->
+    <div class="mt-6 sm:flex sm:items-center sm:gap-4">
+      <div class="flex items-center gap-4">
+        <div>
+          <label
+            for="start-date"
+            class="block text-sm font-medium text-gray-900 dark:text-white"
+          >
+            Data Inicial
+          </label>
+          <div class="mt-1">
+            <input
+              id="start-date"
+              type="date"
+              [(ngModel)]="startDate"
+              (change)="onDateRangeChanged()"
+              class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-indigo-500"
+            />
+          </div>
+        </div>
+        <div>
+          <label
+            for="end-date"
+            class="block text-sm font-medium text-gray-900 dark:text-white"
+          >
+            Data Final
+          </label>
+          <div class="mt-1">
+            <input
+              id="end-date"
+              type="date"
+              [(ngModel)]="endDate"
+              (change)="onDateRangeChanged()"
+              class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100 dark:focus:border-indigo-500"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seção de Sumarização -->
+    <div class="mt-8">
+      <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+          <h2 class="text-base font-semibold text-gray-900 dark:text-white">
+            Sumarização de Materiais Utilizados
+          </h2>
+          <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
+            Período: {{ getFormattedDateRange() }}
+          </p>
+        </div>
+      </div>
+      <div class="mt-4 flow-root">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <div
+              class="overflow-hidden shadow outline outline-1 outline-black/5 sm:rounded-lg dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+            >
+              <table
+                class="relative min-w-full divide-y divide-gray-300 dark:divide-white/15"
+              >
+                <thead class="bg-gray-50 dark:bg-gray-800/75">
+                  <tr>
+                    <th
+                      scope="col"
+                      class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 dark:text-gray-200"
+                    >
+                      Material
+                    </th>
+                    <th
+                      scope="col"
+                      class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900 dark:text-gray-200"
+                    >
+                      Quantidade Total
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  class="divide-y divide-gray-200 bg-white dark:divide-white/10 dark:bg-gray-800/50"
+                >
+                  @if (materialSummary.length > 0) {
+                    @for (summary of materialSummary; track summary.materialId) {
+                      <tr>
+                        <td
+                          class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6 dark:text-white"
+                        >
+                          {{ summary.materialName }}
+                        </td>
+                        <td
+                          class="whitespace-nowrap px-3 py-4 text-sm text-gray-500 dark:text-gray-400"
+                        >
+                          {{ summary.totalQuantity }}
+                        </td>
+                      </tr>
+                    }
+                  } @else {
+                    <tr>
+                      <td
+                        colspan="2"
+                        class="whitespace-nowrap py-4 pl-4 pr-3 text-sm text-center text-gray-500 sm:pl-6 dark:text-gray-400"
+                      >
+                        Nenhum material encontrado no período selecionado
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listagem Detalhada -->
     <div class="mt-8 flow-root">
+      <div class="sm:flex sm:items-center mb-4">
+        <div class="sm:flex-auto">
+          <h2 class="text-base font-semibold text-gray-900 dark:text-white">
+            Listagem Detalhada
+          </h2>
+        </div>
+      </div>
       <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
         <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
           <div

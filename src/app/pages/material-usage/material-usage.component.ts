@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MaterialOrderModel } from 'src/app/interfaces/material-order-model';
 import { MaterialOrderService } from 'src/app/services/material-order/material-order.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
@@ -24,6 +25,12 @@ export function formatDateBR(isoString: string): string {
   return `${dia}/${mes}/${ano} às ${horas}:${minutos}`;
 }
 
+interface MaterialSummary {
+  materialId: string;
+  materialName: string;
+  totalQuantity: number;
+}
+
 @Component({
   selector: 'app-material-usage',
   templateUrl: './material-usage.component.html',
@@ -32,6 +39,7 @@ export function formatDateBR(isoString: string): string {
   imports: [
     CommonModule,
     RouterModule,
+    FormsModule,
     MaterialHeaderComponent,
     MaterialsTabsComponent,
     LucideAngularModule,
@@ -40,6 +48,10 @@ export function formatDateBR(isoString: string): string {
 export class MaterialUsageComponent implements OnInit {
   materialOrderData: MaterialOrderModel[] = [];
   contractData: ContractModel[] = [];
+  startDate: string = '';
+  endDate: string = '';
+  materialSummary: MaterialSummary[] = [];
+  rawMaterialOrderData: any[] = []; // Armazena dados brutos antes da formatação
 
   constructor(
     private materialOrderService: MaterialOrderService,
@@ -47,6 +59,9 @@ export class MaterialUsageComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Inicializa faixa de datas
+    this.initializeDateRange();
+    
     // Carrega contratos primeiro
     this.contractService.list().subscribe({
       next: (res: any) => {
@@ -71,8 +86,15 @@ export class MaterialUsageComponent implements OnInit {
         const materialOrders =
           res.materialOrders || res.material_orders || res.data || [];
 
+        // Limpa arrays antes de recarregar
+        this.materialOrderData = [];
+        this.rawMaterialOrderData = [];
+
         if (Array.isArray(materialOrders)) {
           materialOrders.forEach((item: any) => {
+            // Armazena dados brutos para filtro de data
+            this.rawMaterialOrderData.push(item);
+
             const materialOrder: any = {
               ...item,
               createdAt: formatDateBR(item.createdAt),
@@ -106,10 +128,111 @@ export class MaterialUsageComponent implements OnInit {
             this.materialOrderData.push(materialOrder);
           });
         }
+        
+        // Após carregar dados, recalcula sumarização
+        this.calculateSummary();
       },
       error: (err) => {
         console.error('Error loading material orders:', err);
       },
     });
+  }
+
+  initializeDateRange(): void {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    
+    // Formata como YYYY-MM-DD
+    const formatDate = (date: Date): string => {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    this.startDate = formatDate(firstDay);
+    this.endDate = formatDate(now);
+  }
+
+  onDateRangeChanged(): void {
+    // Valida que endDate >= startDate
+    if (this.endDate < this.startDate) {
+      this.endDate = this.startDate;
+    }
+    this.calculateSummary();
+  }
+
+  calculateSummary(): void {
+    if (!this.startDate || !this.endDate || this.rawMaterialOrderData.length === 0) {
+      this.materialSummary = [];
+      return;
+    }
+
+    // Converte datas de string YYYY-MM-DD para Date (início e fim do dia)
+    const startDateObj = new Date(this.startDate + 'T00:00:00');
+    const endDateObj = new Date(this.endDate + 'T23:59:59');
+
+    // Filtra por faixa de tempo usando dados brutos (com createdAt original)
+    const filteredOrders = this.rawMaterialOrderData.filter((item: any) => {
+      if (!item.createdAt) return false;
+      
+      const itemDate = new Date(item.createdAt);
+      
+      // Compara apenas data (ignora hora) para evitar problemas de timezone
+      const itemYear = itemDate.getFullYear();
+      const itemMonth = itemDate.getMonth();
+      const itemDay = itemDate.getDate();
+      
+      const startYear = startDateObj.getFullYear();
+      const startMonth = startDateObj.getMonth();
+      const startDay = startDateObj.getDate();
+      
+      const endYear = endDateObj.getFullYear();
+      const endMonth = endDateObj.getMonth();
+      const endDay = endDateObj.getDate();
+      
+      // Cria objetos Date apenas com ano/mês/dia para comparação
+      const itemDateOnly = new Date(itemYear, itemMonth, itemDay);
+      const startDateOnly = new Date(startYear, startMonth, startDay);
+      const endDateOnly = new Date(endYear, endMonth, endDay);
+      
+      return itemDateOnly >= startDateOnly && itemDateOnly <= endDateOnly;
+    });
+
+    // Agrupa por material e soma quantidades
+    const summaryMap = new Map<string, MaterialSummary>();
+
+    filteredOrders.forEach((item: any) => {
+      const materialId = item.material?.id || item.materialId || 'unknown';
+      const materialName = item.material?.name || item.materialId || '-';
+      const quantity = Number(item.quantity) || 0;
+
+      if (summaryMap.has(materialId)) {
+        const existing = summaryMap.get(materialId)!;
+        existing.totalQuantity += quantity;
+      } else {
+        summaryMap.set(materialId, {
+          materialId: materialId,
+          materialName: materialName,
+          totalQuantity: quantity,
+        });
+      }
+    });
+
+    // Converte para array e ordena por quantidade total (decrescente)
+    this.materialSummary = Array.from(summaryMap.values()).sort(
+      (a, b) => b.totalQuantity - a.totalQuantity
+    );
+  }
+
+  getFormattedDateRange(): string {
+    if (!this.startDate || !this.endDate) return '';
+    
+    const formatDateBR = (dateStr: string): string => {
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    };
+    
+    return `${formatDateBR(this.startDate)} a ${formatDateBR(this.endDate)}`;
   }
 }
