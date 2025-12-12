@@ -46,7 +46,8 @@
                 class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
                 [class.justify-center]="isCollapsed"
                 [class.gap-x-3]="!isCollapsed"
-                [title]="isCollapsed ? 'Início' : ''"
+                [attr.data-tooltip-target]="isCollapsed ? 'tooltip-inicio' : null"
+                [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
               >
                 <div class="flex-shrink-0">
                   <i-lucide
@@ -60,6 +61,16 @@
                   <span class="transition-opacity duration-200">Início</span>
                 }
               </a>
+              @if (isCollapsed) {
+                <div
+                  id="tooltip-inicio"
+                  role="tooltip"
+                  class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+                >
+                  Início
+                  <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+              }
             </li>
             <li>
               <a
@@ -73,7 +84,8 @@
                 class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
                 [class.justify-center]="isCollapsed"
                 [class.gap-x-3]="!isCollapsed"
-                [title]="isCollapsed ? 'Centro de Controle' : ''"
+                [attr.data-tooltip-target]="isCollapsed ? 'tooltip-control-center' : null"
+                [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
               >
                 <div class="flex-shrink-0">
                   <i-lucide
@@ -87,6 +99,16 @@
                   <span class="transition-opacity duration-200">Centro de Controle</span>
                 }
               </a>
+              @if (isCollapsed) {
+                <div
+                  id="tooltip-control-center"
+                  role="tooltip"
+                  class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+                >
+                  Centro de Controle
+                  <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+              }
             </li>
             <li>
               <a
@@ -100,7 +122,8 @@
                 class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
                 [class.justify-center]="isCollapsed"
                 [class.gap-x-3]="!isCollapsed"
-                [title]="isCollapsed ? 'Base' : ''"
+                [attr.data-tooltip-target]="isCollapsed ? 'tooltip-base' : null"
+                [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
               >
                 <div class="flex-shrink-0">
                   <i-lucide
@@ -114,6 +137,16 @@
                   <span class="transition-opacity duration-200">Base</span>
                 }
               </a>
+              @if (isCollapsed) {
+                <div
+                  id="tooltip-base"
+                  role="tooltip"
+                  class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+                >
+                  Base
+                  <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+              }
             </li>
             <li>
               <a
@@ -127,7 +160,8 @@
                 class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
                 [class.justify-center]="isCollapsed"
                 [class.gap-x-3]="!isCollapsed"
-                [title]="isCollapsed ? 'Cestas de Serviço' : ''"
+                [attr.data-tooltip-target]="isCollapsed ? 'tooltip-service-basket' : null"
+                [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
               >
                 <div class="flex-shrink-0">
                   <i-lucide
@@ -141,6 +175,16 @@
                   <span class="transition-opacity duration-200">Cestas de Serviço</span>
                 }
               </a>
+              @if (isCollapsed) {
+                <div
+                  id="tooltip-service-basket"
+                  role="tooltip"
+                  class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+                >
+                  Cestas de Serviço
+                  <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+              }
             </li>
             <li>
               <a
@@ -156,7 +200,8 @@
                 class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold transition-all duration-200"
                 [class.justify-center]="isCollapsed"
                 [class.gap-x-3]="!isCollapsed"
-                [title]="isCollapsed ? 'Materiais' : ''"
+                [attr.data-tooltip-target]="isCollapsed ? 'tooltip-materiais' : null"
+                [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
               >
                 <div class="flex-shrink-0">
                   <i-lucide
@@ -170,6 +215,16 @@
                   <span class="transition-opacity duration-200">Materiais</span>
                 }
               </a>
+              @if (isCollapsed) {
+                <div
+                  id="tooltip-materiais"
+                  role="tooltip"
+                  class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+                >
+                  Materiais
+                  <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+              }
             </li>
             <li>
               <a
@@ -193,7 +248,8 @@
                 class="group flex items-center rounded-md p-2 text-sm leading-6 font-semibold cursor-pointer transition-all duration-200"
                 [class.justify-center]="isCollapsed"
                 [class.gap-x-3]="!isCollapsed"
-                [title]="isCollapsed ? 'Administração' : ''"
+                [attr.data-tooltip-target]="isCollapsed ? 'tooltip-administracao' : null"
+                [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
               >
                 <div class="flex-shrink-0">
                   <i-lucide
@@ -207,6 +263,16 @@
                   <span class="transition-opacity duration-200">Administração</span>
                 }
               </a>
+              @if (isCollapsed) {
+                <div
+                  id="tooltip-administracao"
+                  role="tooltip"
+                  class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+                >
+                  Administração
+                  <div class="tooltip-arrow" data-popper-arrow></div>
+                </div>
+              }
             </li>
           </ul>
         </li>
@@ -217,7 +283,8 @@
             class="group flex w-full items-center rounded-md p-2 text-sm leading-6 font-semibold text-indigo-200 hover:text-white hover:bg-indigo-700 transition-all duration-200"
             [class.justify-center]="isCollapsed"
             [class.gap-x-3]="!isCollapsed"
-            [title]="isCollapsed ? 'Expandir menu' : 'Recolher menu'"
+            [attr.data-tooltip-target]="isCollapsed ? 'tooltip-expandir-menu' : null"
+            [attr.data-tooltip-placement]="isCollapsed ? 'right' : null"
           >
             <div class="flex-shrink-0 transition-transform duration-300" [class.rotate-180]="isCollapsed">
               <i-lucide
@@ -231,6 +298,16 @@
               <span class="transition-opacity duration-200">Recolher</span>
             }
           </button>
+          @if (isCollapsed) {
+            <div
+              id="tooltip-expandir-menu"
+              role="tooltip"
+              class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+            >
+              Expandir menu
+              <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+          }
         </li>
 
         <span class="mt-auto transition-all duration-300" [ngClass]="isCollapsed ? '-mx-3' : '-mx-6'">
@@ -241,7 +318,8 @@
             class="flex w-full items-center py-3 text-sm font-semibold leading-6 text-white hover:bg-indigo-700 transition-all duration-200"
             [ngClass]="isCollapsed ? 'justify-center px-3' : 'gap-x-4 px-6'"
             type="button"
-            [title]="isCollapsed && accountData ? accountData.name : ''"
+            [attr.data-tooltip-target]="isCollapsed && accountData ? 'tooltip-user-profile' : null"
+            [attr.data-tooltip-placement]="isCollapsed && accountData ? 'right' : null"
           >
             <span
               class="inline-block h-8 w-8 overflow-hidden rounded-full bg-gray-100 flex-shrink-0"
@@ -261,6 +339,16 @@
               <span aria-hidden="true" class="truncate transition-opacity duration-200">{{ accountData.name }}</span>
             }
           </button>
+          @if (isCollapsed && accountData) {
+            <div
+              id="tooltip-user-profile"
+              role="tooltip"
+              class="absolute z-10 invisible inline-block px-3 py-2 text-sm font-medium text-white transition-opacity duration-300 bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700 whitespace-nowrap"
+            >
+              {{ accountData.name }}
+              <div class="tooltip-arrow" data-popper-arrow></div>
+            </div>
+          }
           <div
             id="dropdownTop"
             class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow w-44 dark:bg-gray-700"
