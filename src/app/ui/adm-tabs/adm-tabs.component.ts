@@ -42,7 +42,7 @@ export class AdmTabsComponent implements OnInit {
       requiresRoot: true,
     },
     {
-      name: 'Parceiro de Negócio',
+      name: 'Parceiro',
       route: '/business-partners',
       icon: 'handshake',
       requiresRoot: false,
@@ -55,25 +55,25 @@ export class AdmTabsComponent implements OnInit {
       requiresRoot: false,
     },
     {
-      name: 'Unidade Consumidora',
+      name: 'UC',
       route: '/consumer-units',
       icon: 'house',
       requiresRoot: false,
     },
     {
-      name: 'Tipo de Serviço',
+      name: 'Serviços',
       route: '/service-types',
       icon: 'cog',
       requiresRoot: false,
     },
     {
-      name: 'Status de Serviço',
+      name: 'Status Serviço',
       route: '/statuses',
       icon: 'blocks',
       requiresRoot: true,
     },
     {
-      name: 'Ordem de Serviço',
+      name: 'Ordens',
       route: '/orders',
       icon: 'file-text',
       requiresRoot: false,
