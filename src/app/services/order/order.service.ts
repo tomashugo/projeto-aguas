@@ -83,4 +83,15 @@ export class OrderService {
       this.httpOptions
     );
   }
+
+  // Method to get standalone orders (orders not in any service basket)
+  // Currently returns all orders - filtering should be done on backend when ready
+  getStandaloneOrders(contractId?: string): Observable<any> {
+    const endpoint = contractId
+      ? `${environment.API_URL}/list-order?contractId=${contractId}&standalone=true`
+      : `${environment.API_URL}/list-order?standalone=true`;
+    
+    // For now, return regular list - backend will filter standalone orders when ready
+    return this.list();
+  }
 }

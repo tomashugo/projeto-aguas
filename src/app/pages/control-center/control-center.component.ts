@@ -32,6 +32,22 @@ interface PolylineOptionsType {
   strokeWeight: number;
 }
 
+interface OperatorRecommendation {
+  basketId: string;
+  operatorName: string;
+  teamName: string;
+  vehiclePlate: string;
+  distanceKm: number;
+  estimatedTimeMinutes: number;
+  routeImpact: 'low' | 'medium' | 'high';
+  subsequentOrders: Array<{
+    orderNumber: string;
+    priority: number;
+    estimatedTime: string;
+  }>;
+  isRecommended: boolean;
+}
+
 @Component({
   standalone: true,
   templateUrl: './control-center.component.html',
@@ -78,6 +94,16 @@ export class ControlCenterComponent
   contractData: ContractModel[] = [];
   selectedContractId: string | null = null;
   currentContract?: ContractModel;
+
+  // Standalone order inclusion properties
+  isAddOrderModalOpen = false;
+  isSelectBasketModalOpen = false;
+  selectedStandaloneOrder: any | null = null;
+  orderSearchTerm = '';
+  availableStandaloneOrders: any[] = [];
+  filteredStandaloneOrders: any[] = [];
+  operatorRecommendations: OperatorRecommendation[] = [];
+  selectedBasketId: string | null = null;
 
   private refreshInterval: any = null;
   private modalElement: HTMLElement | null = null;
@@ -1441,5 +1467,272 @@ export class ControlCenterComponent
 
     // Reload data with new contract
     this.load(this.selectedContractId);
+  }
+
+  // Standalone order inclusion methods
+  openAddOrderModal(): void {
+    this.isAddOrderModalOpen = true;
+    this.orderSearchTerm = '';
+    this.filteredStandaloneOrders = [];
+    this.loadStandaloneOrders();
+  }
+
+  closeAddOrderModal(): void {
+    this.isAddOrderModalOpen = false;
+    this.orderSearchTerm = '';
+    this.selectedStandaloneOrder = null;
+    this.filteredStandaloneOrders = [];
+  }
+
+  loadStandaloneOrders(): void {
+    const effectiveContractId: string | undefined = this.selectedContractId
+      ? String(this.selectedContractId)
+      : (() => {
+          const account = this.userSvc.getAccountData?.();
+          return account?.contractId ? String(account.contractId) : undefined;
+        })();
+
+    this.orderService.list().subscribe({
+      next: (res: any) => {
+        let allOrders: any[] = res?.orders || [];
+
+        // Filter by contract if needed
+        if (effectiveContractId) {
+          allOrders = allOrders.filter(
+            (order) => String(order.contractId) === String(effectiveContractId)
+          );
+        }
+
+        // Get all order IDs that are in baskets
+        const ordersInBaskets = new Set<string>();
+        this.baskets.forEach((basket) => {
+          if (Array.isArray(basket.orders)) {
+            basket.orders.forEach((order: any) => {
+              if (order?.id) {
+                ordersInBaskets.add(String(order.id));
+              }
+            });
+          }
+        });
+
+        // Filter out orders that are already in baskets
+        this.availableStandaloneOrders = allOrders.filter(
+          (order) => !ordersInBaskets.has(String(order.id))
+        );
+
+        this.filterStandaloneOrders();
+      },
+      error: (error) => {
+        console.error('Erro ao carregar ordens avulsas:', error);
+        this.availableStandaloneOrders = [];
+        this.filteredStandaloneOrders = [];
+      },
+    });
+  }
+
+  filterStandaloneOrders(): void {
+    if (!this.orderSearchTerm.trim()) {
+      this.filteredStandaloneOrders = this.availableStandaloneOrders.slice(
+        0,
+        50
+      ); // Limit to 50 for performance
+      return;
+    }
+
+    const searchLower = this.orderSearchTerm.toLowerCase().trim();
+    this.filteredStandaloneOrders = this.availableStandaloneOrders
+      .filter((order) => {
+        const number = String(order?.number || '').toLowerCase();
+        const contractNumber =
+          String(order?.contract?.number || '').toLowerCase();
+        const contractor = String(order?.contract?.contractor || '').toLowerCase();
+        const installation = String(
+          order?.consumerUnit?.installation || ''
+        ).toLowerCase();
+
+        return (
+          number.includes(searchLower) ||
+          contractNumber.includes(searchLower) ||
+          contractor.includes(searchLower) ||
+          installation.includes(searchLower)
+        );
+      })
+      .slice(0, 50); // Limit to 50 for performance
+  }
+
+  selectOrderForInclusion(order: any): void {
+    this.selectedStandaloneOrder = order;
+    this.closeAddOrderModal();
+    this.operatorRecommendations = this.getOperatorRecommendations(order);
+    this.selectedBasketId = null;
+    this.isSelectBasketModalOpen = true;
+  }
+
+  getOperatorRecommendations(selectedOrder: any): OperatorRecommendation[] {
+    const recommendations: OperatorRecommendation[] = [];
+
+    // Get priority of the selected order (lower number = higher priority, 0-100)
+    const selectedOrderPriority = this.getOrderPriority(selectedOrder);
+
+    // Get only dispatched baskets (with operators)
+    const dispatchedBaskets = this.dispatchedTodayBaskets.filter((basket) =>
+      this.isBasketAllocated(basket)
+    );
+
+    dispatchedBaskets.forEach((basket, index) => {
+      const operatorName = this.getAccountName(basket);
+      const teamName = this.getTeamName(basket);
+      const vehiclePlate = this.getVehiclePlate(basket);
+
+      // Mock distance and time - will be replaced by backend call
+      const distanceKm = Math.random() * 48 + 2;
+      const estimatedTimeMinutes = Math.round(distanceKm * 1.2); // ~1.2 min/km
+
+      // Get subsequent orders from basket (already sorted by sequence)
+      const orders = Array.isArray(basket.orders) ? basket.orders : [];
+      const sortedOrders = this.getSortedOrders(orders);
+      
+      // Filter only non-executed orders (exclude "Finalizado" and "Não Inspecionado" as both are considered finished)
+      const nonExecutedOrders = sortedOrders.filter((order: any) => {
+        const statusName = order?.status?.name || '';
+        return statusName !== 'Finalizado' && statusName !== 'Não Inspecionado';
+      });
+      
+      // Get the next non-executed order (first one in the filtered list) for priority comparison
+      const nextOrder = nonExecutedOrders.length > 0 ? nonExecutedOrders[0] : null;
+      const nextOrderPriority = nextOrder ? this.getOrderPriority(nextOrder) : null;
+      
+      // Get the last non-executed orders (limit to 5 for display)
+      // We want the last ones, so we take from the end of the array
+      const subsequentOrders = nonExecutedOrders
+        .slice(-5) // Take last 5 orders
+        .map((order: any) => {
+          const priority = this.getOrderPriority(order);
+          
+          return {
+            orderNumber: order?.number || '-',
+            priority: priority,
+            estimatedTime: this.formatTimeFromOrder(order),
+          };
+        });
+
+      // Calculate route impact based on distance, number of subsequent orders, and priority comparison
+      let routeImpact: 'low' | 'medium' | 'high' = 'low';
+      
+      // If selected order has higher priority (lower number) than next order, it's better
+      const priorityFavorable = nextOrderPriority !== null && selectedOrderPriority < nextOrderPriority;
+      
+      if (distanceKm > 30 || (subsequentOrders.length > 3 && !priorityFavorable)) {
+        routeImpact = 'high';
+      } else if (distanceKm > 15 || (subsequentOrders.length > 2 && !priorityFavorable)) {
+        routeImpact = 'medium';
+      } else if (priorityFavorable && distanceKm <= 15) {
+        routeImpact = 'low';
+      }
+
+      recommendations.push({
+        basketId: basket.id,
+        operatorName,
+        teamName,
+        vehiclePlate,
+        distanceKm: Math.round(distanceKm * 10) / 10, // Round to 1 decimal
+        estimatedTimeMinutes,
+        routeImpact,
+        subsequentOrders,
+        isRecommended: false, // Will be set below
+      });
+    });
+
+    // Mark the best option as recommended
+    // Consider: priority comparison, route impact, and distance
+    if (recommendations.length > 0) {
+      recommendations.sort((a, b) => {
+        // Prioritize low route impact
+        const impactOrder = { low: 0, medium: 1, high: 2 };
+        const impactDiff = impactOrder[a.routeImpact] - impactOrder[b.routeImpact];
+        if (impactDiff !== 0) return impactDiff;
+
+        // Then by distance
+        return a.distanceKm - b.distanceKm;
+      });
+
+      recommendations[0].isRecommended = true;
+    }
+
+    return recommendations;
+  }
+
+  getOrderPriority(order: any): number {
+    if (!order) return 50; // Default medium priority
+    
+    // Priority is 0-100, where lower number = higher priority
+    let priority = order?.priority;
+    
+    if (priority === undefined || priority === null) {
+      // If no priority field, use sequence as fallback
+      const seq = this.getOrderSequence(order);
+      if (seq !== null && seq !== Number.MAX_SAFE_INTEGER) {
+        // Lower sequence number = higher priority
+        // Map sequence to priority: seq 0 -> priority 0, higher seq -> higher priority (up to 100)
+        priority = Math.min(100, seq);
+      } else {
+        priority = 50; // Default medium priority
+      }
+    }
+    
+    // Ensure priority is in valid range 0-100
+    return Math.max(0, Math.min(100, Math.round(priority)));
+  }
+
+  formatTimeFromOrder(order: any): string {
+    if (!order) return '—';
+    const openedHour = order.openedHour || order.openedAt;
+    if (!openedHour) return '—';
+    // If it's a full datetime, extract time
+    if (openedHour.includes('T')) {
+      const timePart = openedHour.split('T')[1]?.split(':');
+      if (timePart && timePart.length >= 2) {
+        return `${timePart[0]}:${timePart[1]}`;
+      }
+    }
+    // If it's already in HH:mm format
+    if (openedHour.match(/^\d{2}:\d{2}/)) {
+      return openedHour.substring(0, 5);
+    }
+    return '—';
+  }
+
+  toggleBasketSelection(basketId: string): void {
+    if (this.selectedBasketId === basketId) {
+      this.selectedBasketId = null;
+    } else {
+      this.selectedBasketId = basketId;
+    }
+  }
+
+  confirmOrderInclusion(): void {
+    if (!this.selectedStandaloneOrder || !this.selectedBasketId) {
+      return;
+    }
+
+    // Mock API call - will be replaced by actual backend call
+    console.log('Incluindo ordem', this.selectedStandaloneOrder.id, 'na cesta', this.selectedBasketId);
+
+    // Simulate API call
+    setTimeout(() => {
+      // Reload data
+      this.load(this.selectedContractId);
+      this.closeSelectBasketModal();
+      
+      // Show success message (you can add toast notification here)
+      alert('Ordem incluída na cesta com sucesso!');
+    }, 500);
+  }
+
+  closeSelectBasketModal(): void {
+    this.isSelectBasketModalOpen = false;
+    this.selectedStandaloneOrder = null;
+    this.selectedBasketId = null;
+    this.operatorRecommendations = [];
   }
 }
