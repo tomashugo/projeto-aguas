@@ -35,8 +35,12 @@ export class AppComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.frontendSetupService.getFrontendSetup().subscribe((response: any) => {
-      response = response[0];
-      this.showMenuMap = response.show_menu_map;
+      if (response && Array.isArray(response) && response.length > 0) {
+        const setup = response[0];
+        if (setup && typeof setup.show_menu_map === 'boolean') {
+          this.showMenuMap = setup.show_menu_map;
+        }
+      }
     });
 
     await this.router.events

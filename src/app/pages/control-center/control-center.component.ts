@@ -21,8 +21,12 @@ import { TeamModel } from '../../interfaces/team-model';
 import { OrderService } from '../../services/order/order.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { ContractModel } from '../../interfaces/contract-model';
+import { TeamLocationService } from '../../services/team-location/team-location.service';
+import { TeamLocation } from '../../services/team-location/team-location.service';
 import polyline from '@mapbox/polyline';
 import { environment } from '../../../environments/environment';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 interface PolylineOptionsType {
   path: google.maps.LatLngLiteral[];
@@ -120,6 +124,7 @@ export class ControlCenterComponent
     private readonly teamService: TeamService,
     private readonly orderService: OrderService,
     private readonly contractService: ContractService,
+    private readonly teamLocationService: TeamLocationService,
     private readonly renderer: Renderer2,
     private readonly cdr: ChangeDetectorRef,
     private readonly http: HttpClient
@@ -1480,7 +1485,6 @@ export class ControlCenterComponent
   closeAddOrderModal(): void {
     this.isAddOrderModalOpen = false;
     this.orderSearchTerm = '';
-    this.selectedStandaloneOrder = null;
     this.filteredStandaloneOrders = [];
   }
 
@@ -1563,29 +1567,106 @@ export class ControlCenterComponent
   selectOrderForInclusion(order: any): void {
     this.selectedStandaloneOrder = order;
     this.closeAddOrderModal();
-    this.operatorRecommendations = this.getOperatorRecommendations(order);
     this.selectedBasketId = null;
-    this.isSelectBasketModalOpen = true;
+    this.operatorRecommendations = [];
+    
+    // Load recommendations asynchronously with real location data
+    this.loadOperatorRecommendations(order);
   }
 
-  getOperatorRecommendations(selectedOrder: any): OperatorRecommendation[] {
-    const recommendations: OperatorRecommendation[] = [];
-
-    // Get priority of the selected order (lower number = higher priority, 0-100)
-    const selectedOrderPriority = this.getOrderPriority(selectedOrder);
+  loadOperatorRecommendations(selectedOrder: any): void {
+    const todayDate = this.getTodayDateString();
+    
+    // Check if order has valid coordinates
+    if (!selectedOrder?.consumerUnit?.latitude || !selectedOrder?.consumerUnit?.longitude) {
+      // If order doesn't have coordinates, show empty recommendations
+      this.operatorRecommendations = [];
+      this.isSelectBasketModalOpen = true;
+      return;
+    }
 
     // Get only dispatched baskets (with operators)
     const dispatchedBaskets = this.dispatchedTodayBaskets.filter((basket) =>
       this.isBasketAllocated(basket)
     );
 
-    dispatchedBaskets.forEach((basket, index) => {
+    if (dispatchedBaskets.length === 0) {
+      this.operatorRecommendations = [];
+      this.isSelectBasketModalOpen = true;
+      return;
+    }
+
+    // Fetch team locations for today
+    this.teamLocationService.getLatestByDate(todayDate).pipe(
+      catchError((error) => {
+        console.error('Error fetching team locations:', error);
+        // If endpoint fails, return empty array
+        return of({ teamLocations: [] });
+      })
+    ).subscribe((response) => {
+      // Create map of locations by accountId
+      const locationsByAccountId = new Map<string, TeamLocation>();
+      if (response?.teamLocations) {
+        response.teamLocations.forEach((location) => {
+          locationsByAccountId.set(location.accountId, location);
+        });
+      }
+
+      // Filter baskets that have location data
+      const basketsWithLocation = dispatchedBaskets.filter((basket) => {
+        const accountId = basket.accountId || basket.account?.id;
+        return accountId && locationsByAccountId.has(String(accountId));
+      });
+
+      // Calculate recommendations
+      const recommendations = this.calculateRecommendations(
+        selectedOrder,
+        basketsWithLocation,
+        locationsByAccountId
+      );
+
+      this.operatorRecommendations = recommendations;
+      this.isSelectBasketModalOpen = true;
+    });
+  }
+
+  calculateRecommendations(
+    selectedOrder: any,
+    baskets: any[],
+    locationsByAccountId: Map<string, TeamLocation>
+  ): OperatorRecommendation[] {
+    const recommendations: OperatorRecommendation[] = [];
+
+    // Get priority of the selected order (lower number = higher priority, 0-100)
+    const selectedOrderPriority = this.getOrderPriority(selectedOrder);
+
+    // Get order coordinates
+    const orderLat = Number(selectedOrder.consumerUnit.latitude);
+    const orderLng = Number(selectedOrder.consumerUnit.longitude);
+
+    // Validate order coordinates
+    if (!Number.isFinite(orderLat) || !Number.isFinite(orderLng)) {
+      return [];
+    }
+
+    baskets.forEach((basket) => {
+      const accountId = basket.accountId || basket.account?.id;
+      if (!accountId) return;
+
+      const location = locationsByAccountId.get(String(accountId));
+      if (!location) return; // Skip if no location (shouldn't happen due to filtering, but safety check)
+
       const operatorName = this.getAccountName(basket);
       const teamName = this.getTeamName(basket);
       const vehiclePlate = this.getVehiclePlate(basket);
 
-      // Mock distance and time - will be replaced by backend call
-      const distanceKm = Math.random() * 48 + 2;
+      // Calculate real distance using Haversine formula
+      const distanceKm = this.calculateDistance(
+        orderLat,
+        orderLng,
+        location.latitude,
+        location.longitude
+      );
       const estimatedTimeMinutes = Math.round(distanceKm * 1.2); // ~1.2 min/km
 
       // Get subsequent orders from basket (already sorted by sequence)
@@ -1662,22 +1743,43 @@ export class ControlCenterComponent
     return recommendations;
   }
 
+  private calculateDistance(
+    lat1: number,
+    lng1: number,
+    lat2: number,
+    lng2: number
+  ): number {
+    const R = 6371; // Raio da Terra em km
+    const dLat = this.toRad(lat2 - lat1);
+    const dLng = this.toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.toRad(lat1)) *
+        Math.cos(this.toRad(lat2)) *
+        Math.sin(dLng / 2) *
+        Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  private toRad(degrees: number): number {
+    return degrees * (Math.PI / 180);
+  }
+
   getOrderPriority(order: any): number {
     if (!order) return 50; // Default medium priority
     
-    // Priority is 0-100, where lower number = higher priority
-    let priority = order?.priority;
+    // Priority comes from serviceType.priority
+    // Lower number = higher priority (0 is highest)
+    let priority = order?.serviceType?.priority;
     
     if (priority === undefined || priority === null) {
-      // If no priority field, use sequence as fallback
-      const seq = this.getOrderSequence(order);
-      if (seq !== null && seq !== Number.MAX_SAFE_INTEGER) {
-        // Lower sequence number = higher priority
-        // Map sequence to priority: seq 0 -> priority 0, higher seq -> higher priority (up to 100)
-        priority = Math.min(100, seq);
-      } else {
-        priority = 50; // Default medium priority
-      }
+      // Fallback to order.priority if exists
+      priority = order?.priority;
+    }
+    
+    if (priority === undefined || priority === null) {
+      priority = 50; // Default medium priority
     }
     
     // Ensure priority is in valid range 0-100
