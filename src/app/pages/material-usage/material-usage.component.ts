@@ -9,6 +9,7 @@ import { ContractModel } from 'src/app/interfaces/contract-model';
 import { MaterialsTabsComponent } from '../../ui/materials-tabs/materials-tabs.component';
 import { LucideAngularModule } from 'lucide-angular';
 import { MaterialHeaderComponent } from '../../ui/material-header/material-header.component';
+import * as XLSX from 'xlsx';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -234,5 +235,56 @@ export class MaterialUsageComponent implements OnInit {
     };
     
     return `${formatDateBR(this.startDate)} a ${formatDateBR(this.endDate)}`;
+  }
+
+  downloadSummaryExcel(): void {
+    if (this.materialSummary.length === 0) {
+      return;
+    }
+
+    // Prepara dados da planilha
+    const worksheetData: any[] = [];
+
+    // Linha 1: Título
+    worksheetData.push(['Sumarização de Materiais Utilizados']);
+
+    // Linha 2: Período
+    const periodText = `Período: ${this.getFormattedDateRange()}`;
+    worksheetData.push([periodText]);
+
+    // Linha 3: Vazia
+    worksheetData.push([]);
+
+    // Linha 4: Cabeçalhos
+    worksheetData.push(['Material', 'Quantidade Total']);
+
+    // Linhas seguintes: Dados
+    this.materialSummary.forEach((summary) => {
+      worksheetData.push([summary.materialName, summary.totalQuantity]);
+    });
+
+    // Cria workbook e worksheet
+    const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+
+    // Ajusta largura das colunas
+    worksheet['!cols'] = [
+      { wch: 30 }, // Coluna Material
+      { wch: 18 }, // Coluna Quantidade Total
+    ];
+
+    // Cria workbook
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Sumarização');
+
+    // Gera nome do arquivo com período
+    const formatDateForFileName = (dateStr: string): string => {
+      const [y, m, d] = dateStr.split('-');
+      return `${d}-${m}-${y}`;
+    };
+
+    const fileName = `sumarizacao-materiais-${formatDateForFileName(this.startDate)}-a-${formatDateForFileName(this.endDate)}.xlsx`;
+
+    // Faz download
+    XLSX.writeFile(workbook, fileName);
   }
 }
