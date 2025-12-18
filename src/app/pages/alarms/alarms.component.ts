@@ -1,0 +1,258 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { AlarmService } from '../../services/alarm/alarm.service';
+import { Alarm, AlarmType } from '../../interfaces/alarm-model';
+
+type FilterState = 'all' | 'active' | 'inactive';
+
+@Component({
+  standalone: true,
+  templateUrl: './alarms.component.html',
+  imports: [CommonModule],
+})
+export class AlarmsComponent implements OnInit, OnDestroy {
+  alarms: Alarm[] = [];
+  filteredAlarms: Alarm[] = [];
+
+  // Filtro: 'all' | 'active' | 'inactive'
+  filterState: FilterState = 'all';
+
+  // Filtros individuais (botões toggle)
+  showActive = true;
+  showInactive = true;
+
+  private alarmSubscription: Subscription | null = null;
+
+  constructor(
+    private readonly alarmService: AlarmService,
+    private readonly router: Router
+  ) {}
+
+  ngOnInit(): void {
+    // Subscribe to alarm updates
+    this.alarmSubscription = this.alarmService.alarms$.subscribe((alarms) => {
+      this.alarms = alarms;
+      this.applyFilters();
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.alarmSubscription) {
+      this.alarmSubscription.unsubscribe();
+      this.alarmSubscription = null;
+    }
+  }
+
+  /**
+   * Toggle filtro de alarmes ativos
+   */
+  toggleActiveFilter(): void {
+    this.showActive = !this.showActive;
+    this.updateFilterState();
+    this.applyFilters();
+  }
+
+  /**
+   * Toggle filtro de alarmes inativos
+   */
+  toggleInactiveFilter(): void {
+    this.showInactive = !this.showInactive;
+    this.updateFilterState();
+    this.applyFilters();
+  }
+
+  /**
+   * Atualiza o estado do filtro baseado nos toggles
+   */
+  private updateFilterState(): void {
+    if (this.showActive && this.showInactive) {
+      this.filterState = 'all';
+    } else if (this.showActive && !this.showInactive) {
+      this.filterState = 'active';
+    } else if (!this.showActive && this.showInactive) {
+      this.filterState = 'inactive';
+    } else {
+      // Nenhum selecionado = mostra todos
+      this.showActive = true;
+      this.showInactive = true;
+      this.filterState = 'all';
+    }
+  }
+
+  /**
+   * Aplica os filtros na lista de alarmes
+   */
+  private applyFilters(): void {
+    if (this.filterState === 'all') {
+      this.filteredAlarms = [...this.alarms];
+    } else if (this.filterState === 'active') {
+      this.filteredAlarms = this.alarms.filter((a) => a.endedAt === null);
+    } else {
+      this.filteredAlarms = this.alarms.filter((a) => a.endedAt !== null);
+    }
+
+    // Ordena: ativos primeiro, depois por data de início (mais recente primeiro)
+    this.filteredAlarms.sort((a, b) => {
+      // Ativos primeiro
+      if (a.endedAt === null && b.endedAt !== null) return -1;
+      if (a.endedAt !== null && b.endedAt === null) return 1;
+
+      // Depois por data de início (mais recente primeiro)
+      return new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime();
+    });
+  }
+
+  /**
+   * Retorna se o alarme está ativo
+   */
+  isAlarmActive(alarm: Alarm): boolean {
+    return alarm.endedAt === null;
+  }
+
+  /**
+   * Retorna a classe CSS baseada no tipo de alarme
+   */
+  getAlarmTypeClass(type: AlarmType): string {
+    switch (type) {
+      case 'no_location':
+        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+      case 'outdated_location':
+        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300';
+      case 'off_route':
+        return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300';
+      default:
+        return 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-300';
+    }
+  }
+
+  /**
+   * Retorna o label do tipo de alarme
+   */
+  getAlarmTypeLabel(type: AlarmType): string {
+    switch (type) {
+      case 'no_location':
+        return 'Sem Localização';
+      case 'outdated_location':
+        return 'Localização Desatualizada';
+      case 'off_route':
+        return 'Fora da Rota';
+      default:
+        return 'Desconhecido';
+    }
+  }
+
+  /**
+   * Retorna o ícone do tipo de alarme
+   */
+  getAlarmTypeIcon(type: AlarmType): string {
+    switch (type) {
+      case 'no_location':
+        return 'M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636';
+      case 'outdated_location':
+        return 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z';
+      case 'off_route':
+        return 'M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7';
+      default:
+        return 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z';
+    }
+  }
+
+  /**
+   * Formata data/hora
+   */
+  formatDateTime(date: Date | string | null): string {
+    if (!date) return '—';
+    try {
+      const d = new Date(date);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${day}/${month}/${year} ${hours}:${minutes}`;
+    } catch {
+      return '—';
+    }
+  }
+
+  /**
+   * Calcula a duração do alarme
+   */
+  getAlarmDuration(alarm: Alarm): string {
+    const start = new Date(alarm.startedAt);
+    const end = alarm.endedAt ? new Date(alarm.endedAt) : new Date();
+    const diffMs = end.getTime() - start.getTime();
+    const diffMinutes = Math.floor(diffMs / (1000 * 60));
+
+    if (diffMinutes < 60) {
+      return `${diffMinutes} min`;
+    }
+
+    const hours = Math.floor(diffMinutes / 60);
+    const minutes = diffMinutes % 60;
+
+    if (hours < 24) {
+      return `${hours}h ${minutes}min`;
+    }
+
+    const days = Math.floor(hours / 24);
+    const remainingHours = hours % 24;
+    return `${days}d ${remainingHours}h`;
+  }
+
+  /**
+   * Retorna contagem de alarmes ativos
+   */
+  get activeCount(): number {
+    return this.alarms.filter((a) => a.endedAt === null).length;
+  }
+
+  /**
+   * Retorna contagem de alarmes inativos
+   */
+  get inactiveCount(): number {
+    return this.alarms.filter((a) => a.endedAt !== null).length;
+  }
+
+  /**
+   * Navega de volta ao Centro de Controle
+   */
+  goBack(): void {
+    this.router.navigate(['/control-center']);
+  }
+
+  /**
+   * Retorna a data de hoje formatada
+   */
+  get todayBr(): string {
+    const t = new Date();
+    const d = String(t.getDate()).padStart(2, '0');
+    const m = String(t.getMonth() + 1).padStart(2, '0');
+    const y = t.getFullYear();
+    return `${d}/${m}/${y}`;
+  }
+
+  /**
+   * Retorna se o alarme está lido
+   */
+  isAlarmRead(alarm: Alarm): boolean {
+    return alarm.isRead;
+  }
+
+  /**
+   * Marca um alarme como lido
+   */
+  markAsRead(alarm: Alarm): void {
+    this.alarmService.markAlarmAsRead(alarm.id);
+  }
+
+  /**
+   * Marca um alarme como não lido
+   */
+  markAsUnread(alarm: Alarm): void {
+    this.alarmService.markAlarmAsUnread(alarm.id);
+  }
+}
+

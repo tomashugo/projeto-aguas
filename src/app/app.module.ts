@@ -57,7 +57,6 @@ import { ToggleButtonComponent } from './ui/toggle-button/toggle-button.componen
 import { AdmTabsModule } from './ui/adm-tabs/adm-tabs.module';
 import { AdmHeaderComponent } from './ui/adm-header/adm-header.component';
 import { ToastMessageComponent } from './ui/toast-message/toast-message.component';
-import { CreateContactComponent } from './pages/create-contact/create-contact.component';
 import { RootUserGuard } from './guards/root-user.guard';
 
 // Register Brazilian Portuguese locale for number/date pipes
@@ -68,7 +67,6 @@ registerLocaleData(localePt);
     AppComponent,
     DropdownMenuComponent,
     ToggleButtonComponent,
-    CreateContactComponent,
   ],
   bootstrap: [AppComponent],
   imports: [
@@ -133,6 +131,13 @@ registerLocaleData(localePt);
           loadComponent: () =>
             import('./pages/control-center/control-center.component').then(
               (m) => m.ControlCenterComponent
+            ),
+        },
+        {
+          path: 'alarmes',
+          loadComponent: () =>
+            import('./pages/alarms/alarms.component').then(
+              (m) => m.AlarmsComponent
             ),
         },
         {
@@ -279,7 +284,10 @@ registerLocaleData(localePt);
         },
         {
           path: 'contacts/create',
-          component: CreateContactComponent,
+          loadComponent: () =>
+            import('./pages/create-contact/create-contact.component').then(
+              (m) => m.CreateContactComponent
+            ),
           canActivate: [RootUserGuard],
         },
         {

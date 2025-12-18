@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ContactTypeModel } from 'src/app/interfaces/contact-type-model';
 import { ContractModel } from 'src/app/interfaces/contract-model';
@@ -7,12 +9,24 @@ import { ToastMessage } from 'src/app/interfaces/toast-message';
 import { ContactTypeService } from 'src/app/services/contact-type/contact-type.service';
 import { ContactService } from 'src/app/services/contact/contact.service';
 import { ContractService } from 'src/app/services/contract/contract.service';
+import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
+import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-create-contact',
   templateUrl: './create-contact.component.html',
   styleUrl: './create-contact.component.css',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    AdmHeaderComponent,
+    AdmTabsComponent,
+    ToastMessageComponent,
+    LucideAngularModule,
+  ],
 })
 export class CreateContactComponent implements OnInit {
   planData: PlanModel[] = [];

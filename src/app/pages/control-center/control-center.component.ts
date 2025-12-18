@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { GoogleMapsModule, GoogleMap } from '@angular/google-maps';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { ServiceBasketService } from '../../services/service-basket/service-basket.service';
 import { UserService } from '../../services/user/user.service';
 import { GoogleMapsLoaderService } from '../../services/google-maps-loader/google-maps-loader.service';
@@ -23,9 +24,10 @@ import { ContractService } from '../../services/contract/contract.service';
 import { ContractModel } from '../../interfaces/contract-model';
 import { TeamLocationService } from '../../services/team-location/team-location.service';
 import { TeamLocation } from '../../services/team-location/team-location.service';
+import { AlarmService } from '../../services/alarm/alarm.service';
 import polyline from '@mapbox/polyline';
 import { environment } from '../../../environments/environment';
-import { of } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 interface PolylineOptionsType {
@@ -109,7 +111,13 @@ export class ControlCenterComponent
   operatorRecommendations: OperatorRecommendation[] = [];
   selectedBasketId: string | null = null;
 
+  // Alarm properties
+  activeAlarmsCount = 0;
+
   private refreshInterval: any = null;
+  private alarmCheckTimeout: any = null;
+  private alarmCheckInterval: any = null;
+  private alarmSubscription: Subscription | null = null;
   private modalElement: HTMLElement | null = null;
   private attachmentModalElement: HTMLElement | null = null;
 
@@ -125,6 +133,8 @@ export class ControlCenterComponent
     private readonly orderService: OrderService,
     private readonly contractService: ContractService,
     private readonly teamLocationService: TeamLocationService,
+    private readonly alarmService: AlarmService,
+    private readonly router: Router,
     private readonly renderer: Renderer2,
     private readonly cdr: ChangeDetectorRef,
     private readonly http: HttpClient
@@ -136,6 +146,18 @@ export class ControlCenterComponent
 
     // Obter localização do usuário
     this.getUserLocation();
+
+    // Subscribe to alarm count updates
+    this.alarmSubscription = this.alarmService.activeAlarmsCount$.subscribe(
+      (count) => {
+        this.activeAlarmsCount = count;
+        this.cdr.detectChanges();
+      }
+    );
+
+    // Configurar timer sincronizado para verificação de alarmes
+    // Executa nos minutos 00, 05, 10, 15... 55
+    this.setupAlarmCheckTimer();
 
     // Garantir que o script do Google Maps esteja carregado antes de renderizar
     this.googleMapsLoader
@@ -201,6 +223,22 @@ export class ControlCenterComponent
     if (this.refreshInterval) {
       clearInterval(this.refreshInterval);
       this.refreshInterval = null;
+    }
+
+    // Limpar timers de verificação de alarmes
+    if (this.alarmCheckTimeout) {
+      clearTimeout(this.alarmCheckTimeout);
+      this.alarmCheckTimeout = null;
+    }
+    if (this.alarmCheckInterval) {
+      clearInterval(this.alarmCheckInterval);
+      this.alarmCheckInterval = null;
+    }
+
+    // Limpar subscription de alarmes
+    if (this.alarmSubscription) {
+      this.alarmSubscription.unsubscribe();
+      this.alarmSubscription = null;
     }
 
     // Garantir que o modal seja removido do body se ainda estiver lá
@@ -1836,5 +1874,60 @@ export class ControlCenterComponent
     this.selectedStandaloneOrder = null;
     this.selectedBasketId = null;
     this.operatorRecommendations = [];
+  }
+
+  /**
+   * Configura timer sincronizado para verificação de alarmes
+   * Executa nos minutos 00, 05, 10, 15... 55
+   */
+  private setupAlarmCheckTimer(): void {
+    const now = new Date();
+    const currentMinutes = now.getMinutes();
+    const currentSeconds = now.getSeconds();
+    const currentMs = now.getMilliseconds();
+
+    // Calcula quantos minutos faltam para o próximo ciclo de 5 minutos
+    const minutesToNextCycle = 5 - (currentMinutes % 5);
+
+    // Calcula o tempo em ms até o próximo ciclo
+    // Se estamos exatamente no minuto correto, executa imediatamente
+    let msToNextCycle: number;
+    if (currentMinutes % 5 === 0 && currentSeconds === 0) {
+      msToNextCycle = 0;
+    } else {
+      msToNextCycle =
+        minutesToNextCycle * 60 * 1000 -
+        currentSeconds * 1000 -
+        currentMs;
+    }
+
+    // Executa a primeira verificação imediatamente ao carregar
+    this.runAlarmCheck();
+
+    // Configura timeout para o próximo ciclo sincronizado
+    this.alarmCheckTimeout = setTimeout(() => {
+      // Executa a verificação no ciclo exato
+      this.runAlarmCheck();
+
+      // Configura intervalo de 5 minutos (300000 ms) para as próximas verificações
+      this.alarmCheckInterval = setInterval(() => {
+        this.runAlarmCheck();
+      }, 300000);
+    }, msToNextCycle);
+  }
+
+  /**
+   * Executa verificação de alarmes
+   */
+  private runAlarmCheck(): void {
+    const contractId = this.selectedContractId || undefined;
+    this.alarmService.checkOperatorAlarms(contractId);
+  }
+
+  /**
+   * Navega para a página de alarmes
+   */
+  navigateToAlarms(): void {
+    this.router.navigate(['/alarmes']);
   }
 }

@@ -5,7 +5,7 @@ import { LucideAngularModule, Plus } from 'lucide-angular';
 import { BusinessPartnerModel } from 'src/app/interfaces/business-partner-model';
 import { BusinessPartnerService } from 'src/app/services/business-partner/business-partner.service';
 import { AdmHeaderComponent } from 'src/app/ui/adm-header/adm-header.component';
-import { AdmTabsModule } from 'src/app/ui/adm-tabs/adm-tabs.module';
+import { AdmTabsComponent } from 'src/app/ui/adm-tabs/adm-tabs.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -41,7 +41,7 @@ export function formatDateBRDateOnly(isoString: string): string {
     CommonModule,
     LucideAngularModule,
     AdmHeaderComponent,
-    AdmTabsModule,
+    AdmTabsComponent,
   ],
 })
 export class BusinessPartnerComponent implements OnInit {

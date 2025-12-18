@@ -1,0 +1,1 @@
+Carregue as regras que estão dentro de .cursor/rules e obedeça-as estritamente

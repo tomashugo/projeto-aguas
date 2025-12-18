@@ -5,7 +5,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { SkillModel } from 'src/app/interfaces/skill-model';
 import { SkillService } from 'src/app/services/skill/skill.service';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
-import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -27,7 +27,7 @@ export function formatDateBR(isoString: string): string {
     CommonModule,
     LucideAngularModule,
     AdmHeaderComponent,
-    AdmTabsModule,
+    AdmTabsComponent,
   ],
 })
 export class SkillsComponent implements OnInit {

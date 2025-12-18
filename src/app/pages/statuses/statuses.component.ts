@@ -5,7 +5,7 @@ import { LucideAngularModule, Plus } from 'lucide-angular';
 import { StatusModel } from 'src/app/interfaces/status-model';
 import { StatusService } from 'src/app/services/status/status.service';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
-import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
+import { AdmTabsComponent } from '../../ui/adm-tabs/adm-tabs.component';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -41,7 +41,7 @@ export function formatDateBRDateOnly(isoString: string): string {
     CommonModule,
     LucideAngularModule,
     AdmHeaderComponent,
-    AdmTabsModule,
+    AdmTabsComponent,
   ],
 })
 export class StatusesComponent implements OnInit {
