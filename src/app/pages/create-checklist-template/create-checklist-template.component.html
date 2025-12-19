@@ -1,0 +1,297 @@
+<div class="bg-slate-100 min-h-screen">
+  <adm-header>
+    <app-adm-tabs selecionado="Checklists"></app-adm-tabs>
+  </adm-header>
+  <div class="divide-y divide-gray-900/10 dark:divide-white/10 px-8">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 py-10 md:grid-cols-3">
+      <div class="px-4 sm:px-0">
+        <h2 class="text-base/7 font-semibold text-gray-900 dark:text-white">
+          Criar Template de Checklist
+        </h2>
+        <p class="mt-1 text-sm/6 text-gray-600 dark:text-gray-400">
+          Configure um novo template de checklist com os campos desejados.
+        </p>
+      </div>
+      <form
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        class="bg-white shadow-sm outline outline-1 outline-gray-900/5 sm:rounded-xl md:col-span-2 dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
+      >
+        <div class="px-4 py-6 sm:p-8">
+          <div
+            class="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6"
+          >
+            <!-- Nome -->
+            <div class="sm:col-span-4">
+              <label
+                for="name"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Nome do Template *</label
+              >
+              <div class="mt-2">
+                <input
+                  id="name"
+                  type="text"
+                  formControlName="name"
+                  placeholder="Ex: Checklist de Início de Turno"
+                  class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Momento de Ativação -->
+            <div class="sm:col-span-3">
+              <label
+                for="triggerMoment"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Momento de Ativação *</label
+              >
+              <div class="mt-2">
+                <select
+                  id="triggerMoment"
+                  formControlName="triggerMoment"
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:focus:outline-indigo-500"
+                >
+                  @for (option of triggerMomentOptions; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <!-- Obrigatório -->
+            <div class="sm:col-span-3">
+              <label
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Obrigatório</label
+              >
+              <div class="mt-2">
+                <label class="inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    formControlName="isRequired"
+                    class="sr-only peer"
+                  />
+                  <div
+                    class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:peer-focus:ring-indigo-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-indigo-600"
+                  ></div>
+                  <span
+                    class="ms-3 text-sm font-medium text-gray-700 dark:text-gray-300"
+                    >{{ form.get('isRequired')?.value ? 'Sim' : 'Não' }}</span
+                  >
+                </label>
+              </div>
+            </div>
+
+            <!-- Contrato -->
+            <div class="col-span-4">
+              <label
+                for="contractId"
+                class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                >Contrato *</label
+              >
+              <div class="mt-2">
+                <select
+                  id="contractId"
+                  formControlName="contractId"
+                  [attr.disabled]="!isRootUser ? true : null"
+                  class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:focus:outline-indigo-500 disabled:bg-gray-100 disabled:cursor-not-allowed dark:disabled:bg-gray-900"
+                >
+                  <option value="">Escolher contrato</option>
+                  @for (item of contractData; track item.id) {
+                  <option [value]="item.id">
+                    {{ item.number }} - {{ item.contractor }}
+                  </option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seção de Campos Dinâmicos -->
+          <div class="mt-10 border-t border-gray-200 dark:border-gray-700 pt-8">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-base font-semibold text-gray-900 dark:text-white">
+                  Campos do Checklist
+                </h3>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  Adicione os campos que farão parte deste checklist.
+                </p>
+              </div>
+              <button
+                type="button"
+                (click)="addField()"
+                class="inline-flex items-center gap-x-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+              >
+                <i-lucide
+                  name="plus"
+                  [size]="16"
+                  color="white"
+                  [strokeWidth]="2"
+                ></i-lucide>
+                Adicionar Campo
+              </button>
+            </div>
+
+            <div formArrayName="fields" class="space-y-4">
+              @for (field of fields.controls; track $index; let i = $index) {
+              <div
+                [formGroupName]="i"
+                class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 outline outline-1 outline-gray-200 dark:outline-gray-700"
+              >
+                <div class="flex items-start gap-4">
+                  <!-- Ordenação -->
+                  <div class="flex flex-col gap-1 pt-6">
+                    <button
+                      type="button"
+                      (click)="moveFieldUp(i)"
+                      [disabled]="i === 0"
+                      class="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Mover para cima"
+                    >
+                      <i-lucide
+                        name="arrow-up"
+                        [size]="16"
+                        [strokeWidth]="2"
+                      ></i-lucide>
+                    </button>
+                    <button
+                      type="button"
+                      (click)="moveFieldDown(i)"
+                      [disabled]="i === fields.length - 1"
+                      class="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Mover para baixo"
+                    >
+                      <i-lucide
+                        name="arrow-down"
+                        [size]="16"
+                        [strokeWidth]="2"
+                      ></i-lucide>
+                    </button>
+                  </div>
+
+                  <div class="flex-1 grid grid-cols-1 gap-4 sm:grid-cols-6">
+                    <!-- Label do Campo -->
+                    <div class="sm:col-span-3">
+                      <label
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                      >
+                        Pergunta/Label *
+                      </label>
+                      <input
+                        type="text"
+                        formControlName="label"
+                        placeholder="Ex: Veículo está limpo?"
+                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                      />
+                    </div>
+
+                    <!-- Tipo do Campo -->
+                    <div class="sm:col-span-3">
+                      <label
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                      >
+                        Tipo de Resposta *
+                      </label>
+                      <select
+                        formControlName="fieldType"
+                        class="block w-full rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:focus:outline-indigo-500"
+                      >
+                        @for (option of fieldTypeOptions; track option.value) {
+                        <option [value]="option.value">{{ option.label }}</option>
+                        }
+                      </select>
+                    </div>
+
+                    <!-- Opções (apenas para tipo LIST) -->
+                    @if (isListType(i)) {
+                    <div class="sm:col-span-6">
+                      <label
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+                      >
+                        Opções (separadas por vírgula) *
+                      </label>
+                      <input
+                        type="text"
+                        formControlName="options"
+                        placeholder="Ex: Cheio, 3/4, 1/2, 1/4, Reserva"
+                        class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                      />
+                      <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Digite as opções separadas por vírgula. Ex: Opção 1, Opção 2, Opção 3
+                      </p>
+                    </div>
+                    }
+                  </div>
+
+                  <!-- Botão Remover -->
+                  <button
+                    type="button"
+                    (click)="removeField(i)"
+                    [disabled]="fields.length <= 1"
+                    class="mt-6 p-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 disabled:opacity-30 disabled:cursor-not-allowed"
+                    title="Remover campo"
+                  >
+                    <i-lucide
+                      name="trash-2"
+                      [size]="18"
+                      [strokeWidth]="2"
+                    ></i-lucide>
+                  </button>
+                </div>
+              </div>
+              }
+            </div>
+
+            @if (fields.length === 0) {
+            <div
+              class="text-center py-8 bg-gray-50 dark:bg-gray-900/50 rounded-lg"
+            >
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Nenhum campo adicionado. Clique em "Adicionar Campo" para começar.
+              </p>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div
+          class="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8 dark:border-white/10"
+        >
+          <button
+            type="button"
+            (click)="history.back()"
+            class="rounded-md items-center inline-flex gap-1 bg-slate-200 px-3 py-2 text-sm font-semibold text-black shadow-sm hover:bg-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600 dark:bg-slate-600 dark:text-white dark:shadow-none dark:hover:bg-slate-500"
+          >
+            <i-lucide
+              name="circle-chevron-left"
+              [size]="16"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Voltar
+          </button>
+          <button
+            type="submit"
+            class="rounded-md inline-flex gap-2 items-center bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500"
+          >
+            <i-lucide
+              name="save"
+              [size]="16"
+              color="#CDDBFE"
+              [strokeWidth]="2"
+            ></i-lucide>
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <toast-message
+    [showToast]="showToast"
+    [toastMessage]="toastMessage"
+    [redirect]="redirect"
+  ></toast-message>
+</div>
+

@@ -78,6 +78,12 @@ export class AdmTabsComponent implements OnInit {
       icon: 'file-text',
       requiresRoot: false,
     },
+    {
+      name: 'Checklists',
+      route: '/checklist-templates',
+      icon: 'clipboard-list',
+      requiresRoot: false,
+    },
   ];
 
   constructor(private userService: UserService) {}

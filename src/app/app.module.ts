@@ -43,6 +43,7 @@ import {
   AlertCircle,
   ShoppingBasket,
   PanelLeftClose,
+  ClipboardList,
 } from 'lucide-angular';
 
 import { AppComponent } from './app.component';
@@ -116,6 +117,7 @@ registerLocaleData(localePt);
       AlertCircle,
       ShoppingBasket,
       PanelLeftClose,
+      ClipboardList,
     }),
     RouterModule.forRoot(
       [
@@ -498,6 +500,48 @@ registerLocaleData(localePt);
             import('./pages/material-usage/material-usage.component').then(
               (m) => m.MaterialUsageComponent
             ),
+        },
+        {
+          path: 'checklist-templates',
+          loadComponent: () =>
+            import(
+              './pages/checklist-templates/checklist-templates.component'
+            ).then((m) => m.ChecklistTemplatesComponent),
+        },
+        {
+          path: 'checklist-templates/create',
+          loadComponent: () =>
+            import(
+              './pages/create-checklist-template/create-checklist-template.component'
+            ).then((m) => m.CreateChecklistTemplateComponent),
+        },
+        {
+          path: 'checklist-templates/view/:id',
+          loadComponent: () =>
+            import(
+              './pages/view-checklist-template/view-checklist-template.component'
+            ).then((m) => m.ViewChecklistTemplateComponent),
+        },
+        {
+          path: 'checklist-templates/edit/:id',
+          loadComponent: () =>
+            import(
+              './pages/edit-checklist-template/edit-checklist-template.component'
+            ).then((m) => m.EditChecklistTemplateComponent),
+        },
+        {
+          path: 'checklist-responses',
+          loadComponent: () =>
+            import(
+              './pages/checklist-responses/checklist-responses.component'
+            ).then((m) => m.ChecklistResponsesComponent),
+        },
+        {
+          path: 'checklist-responses/view/:id',
+          loadComponent: () =>
+            import(
+              './pages/view-checklist-response/view-checklist-response.component'
+            ).then((m) => m.ViewChecklistResponseComponent),
         },
       ],
       {
