@@ -1,9 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AlarmService } from '../../services/alarm/alarm.service';
 import { Alarm, AlarmType } from '../../interfaces/alarm-model';
+import { UserService } from '../../services/user/user.service';
 
 type FilterState = 'all' | 'active' | 'inactive';
 
@@ -27,15 +28,37 @@ export class AlarmsComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly alarmService: AlarmService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly cdr: ChangeDetectorRef,
+    private readonly userService: UserService
   ) {}
 
   ngOnInit(): void {
-    // Subscribe to alarm updates
+    // Subscribe to alarm updates primeiro
     this.alarmSubscription = this.alarmService.alarms$.subscribe((alarms) => {
+      console.log('[AlarmsComponent] Alarmes recebidos:', alarms.length, alarms);
       this.alarms = alarms;
       this.applyFilters();
+      console.log('[AlarmsComponent] Alarmes filtrados:', this.filteredAlarms.length);
+      console.log('[AlarmsComponent] Contagens - Ativos:', this.activeCount, 'Inativos:', this.inactiveCount);
+      // Força detecção de mudanças para atualizar contagens nos botões
+      this.cdr.detectChanges();
     });
+
+    // Se não houver alarmes no BehaviorSubject, carrega do backend
+    if (this.alarms.length === 0) {
+      const account = this.userService.getAccountData();
+      const contractId = account?.contractId ? String(account.contractId) : undefined;
+      console.log('[AlarmsComponent] Carregando alarmes do backend, contractId:', contractId);
+      this.alarmService.loadAlarms(contractId).subscribe({
+        next: (loadedAlarms) => {
+          console.log('[AlarmsComponent] Alarmes carregados do backend:', loadedAlarms.length);
+        },
+        error: (error) => {
+          console.error('[AlarmsComponent] Erro ao carregar alarmes:', error);
+        },
+      });
+    }
   }
 
   ngOnDestroy(): void {
@@ -52,6 +75,8 @@ export class AlarmsComponent implements OnInit, OnDestroy {
     this.showActive = !this.showActive;
     this.updateFilterState();
     this.applyFilters();
+    // Força detecção de mudanças para atualizar a UI
+    this.cdr.detectChanges();
   }
 
   /**
@@ -61,6 +86,8 @@ export class AlarmsComponent implements OnInit, OnDestroy {
     this.showInactive = !this.showInactive;
     this.updateFilterState();
     this.applyFilters();
+    // Força detecção de mudanças para atualizar a UI
+    this.cdr.detectChanges();
   }
 
   /**
@@ -85,22 +112,34 @@ export class AlarmsComponent implements OnInit, OnDestroy {
    * Aplica os filtros na lista de alarmes
    */
   private applyFilters(): void {
-    if (this.filterState === 'all') {
-      this.filteredAlarms = [...this.alarms];
-    } else if (this.filterState === 'active') {
-      this.filteredAlarms = this.alarms.filter((a) => a.endedAt === null);
-    } else {
-      this.filteredAlarms = this.alarms.filter((a) => a.endedAt !== null);
-    }
+    // Filtra baseado nos estados dos botões showActive e showInactive
+    this.filteredAlarms = this.alarms.filter((alarm) => {
+      // Verifica se o alarme está ativo (endedAt é null ou undefined)
+      const isActive = alarm.endedAt === null || alarm.endedAt === undefined;
+      
+      if (isActive && this.showActive) {
+        return true;
+      }
+      if (!isActive && this.showInactive) {
+        return true;
+      }
+      return false;
+    });
 
     // Ordena: ativos primeiro, depois por data de início (mais recente primeiro)
     this.filteredAlarms.sort((a, b) => {
+      // Verifica se os alarmes estão ativos
+      const aIsActive = a.endedAt === null || a.endedAt === undefined;
+      const bIsActive = b.endedAt === null || b.endedAt === undefined;
+      
       // Ativos primeiro
-      if (a.endedAt === null && b.endedAt !== null) return -1;
-      if (a.endedAt !== null && b.endedAt === null) return 1;
+      if (aIsActive && !bIsActive) return -1;
+      if (!aIsActive && bIsActive) return 1;
 
       // Depois por data de início (mais recente primeiro)
-      return new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime();
+      const aStartedAt = a.startedAt instanceof Date ? a.startedAt : new Date(a.startedAt);
+      const bStartedAt = b.startedAt instanceof Date ? b.startedAt : new Date(b.startedAt);
+      return bStartedAt.getTime() - aStartedAt.getTime();
     });
   }
 
@@ -108,7 +147,7 @@ export class AlarmsComponent implements OnInit, OnDestroy {
    * Retorna se o alarme está ativo
    */
   isAlarmActive(alarm: Alarm): boolean {
-    return alarm.endedAt === null;
+    return alarm.endedAt === null || alarm.endedAt === undefined;
   }
 
   /**
@@ -206,14 +245,20 @@ export class AlarmsComponent implements OnInit, OnDestroy {
    * Retorna contagem de alarmes ativos
    */
   get activeCount(): number {
-    return this.alarms.filter((a) => a.endedAt === null).length;
+    return this.alarms.filter((a) => {
+      // Verifica se endedAt é null ou undefined
+      return a.endedAt === null || a.endedAt === undefined;
+    }).length;
   }
 
   /**
    * Retorna contagem de alarmes inativos
    */
   get inactiveCount(): number {
-    return this.alarms.filter((a) => a.endedAt !== null).length;
+    return this.alarms.filter((a) => {
+      // Verifica se endedAt não é null nem undefined
+      return a.endedAt !== null && a.endedAt !== undefined;
+    }).length;
   }
 
   /**

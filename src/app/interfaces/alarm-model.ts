@@ -14,6 +14,10 @@ export interface Alarm {
   // Dados adicionais
   minutesSinceLastUpdate?: number;
   minDistanceFromRoutesKm?: number;
+  // Campos do backend
+  contractId?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 export const ALARM_MESSAGES: Record<AlarmType, string> = {

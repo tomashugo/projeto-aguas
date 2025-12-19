@@ -159,6 +159,16 @@ export class ControlCenterComponent
     // Executa nos minutos 00, 05, 10, 15... 55
     this.setupAlarmCheckTimer();
 
+    // Carregar alarmes do backend ao inicializar
+    // O contractId será obtido do selectedContractId ou do UserService
+    const initialContractId = this.selectedContractId
+      ? String(this.selectedContractId)
+      : (() => {
+          const account = this.userSvc.getAccountData?.();
+          return account?.contractId ? String(account.contractId) : undefined;
+        })();
+    this.alarmService.initializeAlarms(initialContractId);
+
     // Garantir que o script do Google Maps esteja carregado antes de renderizar
     this.googleMapsLoader
       .load()

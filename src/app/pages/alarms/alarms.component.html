@@ -96,9 +96,9 @@
         Nenhum alarme encontrado
       </h3>
       <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-        @if (filterState === 'active') {
+        @if (showActive && !showInactive) {
           Não há alarmes ativos no momento.
-        } @else if (filterState === 'inactive') {
+        } @else if (!showActive && showInactive) {
           Não há alarmes inativos registrados.
         } @else {
           Todos os operadores estão dentro dos parâmetros normais.
