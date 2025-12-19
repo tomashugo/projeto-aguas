@@ -8,6 +8,8 @@ import {
   FIELD_TYPE_LABELS,
 } from 'src/app/interfaces/checklist-template-model';
 import { ChecklistService } from 'src/app/services/checklist/checklist.service';
+import { ContractService } from 'src/app/services/contract/contract.service';
+import { ContractModel } from 'src/app/interfaces/contract-model';
 
 export function formatDateBR(isoString: string): string {
   if (!isoString) return '';
@@ -32,11 +34,14 @@ export class ViewChecklistTemplateComponent implements OnInit {
   template: ChecklistTemplate | null = null;
   loading = true;
   error = '';
+  contractData: ContractModel | null = null;
+  loadingContract = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private checklistService: ChecklistService
+    private checklistService: ChecklistService,
+    private contractService: ContractService
   ) {}
 
   ngOnInit(): void {
@@ -67,6 +72,11 @@ export class ViewChecklistTemplateComponent implements OnInit {
         // Ordena os campos pela ordem
         if (this.template?.fields) {
           this.template.fields.sort((a, b) => a.order - b.order);
+        }
+
+        // Carrega dados do contrato se houver contractId
+        if (this.template?.contractId) {
+          this.loadContractData();
         }
 
         this.loading = false;
@@ -100,6 +110,25 @@ export class ViewChecklistTemplateComponent implements OnInit {
       FIELD_TYPE_LABELS[fieldType as keyof typeof FIELD_TYPE_LABELS] ||
       fieldType
     );
+  }
+
+  loadContractData(): void {
+    if (!this.template?.contractId) {
+      return;
+    }
+
+    this.loadingContract = true;
+    this.contractService.getById(this.template.contractId).subscribe({
+      next: (res: any) => {
+        this.contractData = res.contract;
+        this.loadingContract = false;
+      },
+      error: (err) => {
+        console.error('Erro ao carregar dados do contrato:', err);
+        this.contractData = null;
+        this.loadingContract = false;
+      },
+    });
   }
 }
 

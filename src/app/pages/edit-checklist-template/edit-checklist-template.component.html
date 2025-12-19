@@ -105,7 +105,7 @@
                 <select
                   id="contractId"
                   formControlName="contractId"
-                  [attr.disabled]="!isRootUser ? true : null"
+                  [disabled]="!isRootUser"
                   class="col-start-1 row-start-1 w-full appearance-none rounded-md bg-white py-1.5 pl-3 pr-8 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-gray-700 dark:*:bg-gray-800 dark:focus:outline-indigo-500 disabled:bg-gray-100 disabled:cursor-not-allowed dark:disabled:bg-gray-900"
                 >
                   <option value="">Escolher contrato</option>
@@ -146,7 +146,7 @@
             </div>
 
             <div formArrayName="fields" class="space-y-4">
-              @for (field of fields.controls; track $index; let i = $index) {
+              @for (field of fields.controls; track field.get('tempId')?.value || $index; let i = $index) {
               <div
                 [formGroupName]="i"
                 class="bg-gray-50 dark:bg-gray-900/50 rounded-lg p-4 outline outline-1 outline-gray-200 dark:outline-gray-700"
@@ -305,5 +305,14 @@
     [toastMessage]="toastMessage"
     [redirect]="redirect"
   ></toast-message>
+
+  <!-- Modal de Confirmação de Deleção de Campo -->
+  @if (fieldToDelete) {
+  <modal-delete
+    [itemName]="fieldToDelete.label"
+    [itemId]="fieldToDelete.id"
+    (deleteItem)="onConfirmDeleteField()"
+  ></modal-delete>
+  }
 </div>
 

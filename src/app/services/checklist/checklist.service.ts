@@ -61,6 +61,13 @@ export class ChecklistService {
     );
   }
 
+  deleteField(id: string) {
+    return this.http.delete(
+      `${environment.API_URL}/delete-checklist-template-field/${id}`,
+      this.httpOptions
+    );
+  }
+
   // ==================== RESPONSE QUERIES ====================
 
   listResponses(filters?: ChecklistResponseFilters) {

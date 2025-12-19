@@ -24,6 +24,7 @@ import { UserService } from 'src/app/services/user/user.service';
 import { AdmHeaderComponent } from '../../ui/adm-header/adm-header.component';
 import { AdmTabsModule } from '../../ui/adm-tabs/adm-tabs.module';
 import { ToastMessageComponent } from '../../ui/toast-message/toast-message.component';
+import { ModalDeleteComponent } from '../../ui/modal-delete/modal-delete.component';
 
 @Component({
   selector: 'app-edit-checklist-template',
@@ -37,6 +38,7 @@ import { ToastMessageComponent } from '../../ui/toast-message/toast-message.comp
     AdmHeaderComponent,
     AdmTabsModule,
     ToastMessageComponent,
+    ModalDeleteComponent,
   ],
 })
 export class EditChecklistTemplateComponent implements OnInit {
@@ -46,6 +48,8 @@ export class EditChecklistTemplateComponent implements OnInit {
   isRootUser = false;
   templateId = '';
   loading = true;
+  originalTemplate: ChecklistTemplate | null = null;
+  fieldToDelete: { id: string; label: string; index: number } | null = null;
 
   triggerMomentOptions: { value: TriggerMoment; label: string }[] = [
     { value: 'SHIFT_START', label: TRIGGER_MOMENT_LABELS['SHIFT_START'] },
@@ -87,6 +91,7 @@ export class EditChecklistTemplateComponent implements OnInit {
 
   ngOnInit(): void {
     this.templateId = this.route.snapshot.paramMap.get('id') || '';
+    this.isRootUser = this.userService.isRootUser();
     this.initForm();
     this.loadContracts();
     this.loadTemplate();
@@ -110,9 +115,13 @@ export class EditChecklistTemplateComponent implements OnInit {
     label = '',
     fieldType: FieldType = 'BOOLEAN',
     options: string[] = [],
-    order = 1
+    order = 1,
+    tempId?: string,
+    fieldId?: string
   ): FormGroup {
     return this.fb.group({
+      tempId: [tempId || `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`],
+      fieldId: [fieldId || null], // ID do campo no backend (se existir)
       label: [label, Validators.required],
       fieldType: [fieldType, Validators.required],
       options: [options.join(', ')],
@@ -125,10 +134,85 @@ export class EditChecklistTemplateComponent implements OnInit {
   }
 
   removeField(index: number): void {
-    if (this.fields.length > 1) {
+    if (this.fields.length <= 1) {
+      return;
+    }
+
+    const fieldControl = this.fields.at(index);
+    const fieldId = fieldControl.get('fieldId')?.value;
+    const fieldLabel = fieldControl.get('label')?.value || '';
+
+    // Se o campo tem ID (existe no backend), abre o modal de confirmação
+    if (fieldId) {
+      this.fieldToDelete = { id: fieldId, label: fieldLabel, index };
+      // Aguarda o Angular renderizar o modal antes de remover a classe hidden
+      setTimeout(() => {
+        const modal = document.getElementById('modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+        }
+      }, 10);
+    } else {
+      // Se é um campo novo (sem ID), remove diretamente do FormArray
       this.fields.removeAt(index);
       this.updateFieldOrders();
     }
+  }
+
+  onConfirmDeleteField(): void {
+    if (!this.fieldToDelete) {
+      return;
+    }
+
+    const fieldId = this.fieldToDelete.id;
+    
+    // Valida se o ID é válido
+    if (!fieldId || typeof fieldId !== 'string' || fieldId.trim() === '') {
+      this.toastMessage = {
+        title: 'Erro',
+        color: 'bg-rose-500',
+        message: 'ID do campo inválido',
+      };
+      this.showToastMessage();
+      this.fieldToDelete = null;
+      return;
+    }
+
+    this.checklistService.deleteField(fieldId.trim()).subscribe({
+      next: () => {
+        // Encontra o campo pelo fieldId (não pelo índice, pois pode ter mudado)
+        const fieldIndex = this.fields.controls.findIndex(
+          (control) => control.get('fieldId')?.value === fieldId
+        );
+
+        if (fieldIndex !== -1) {
+          this.fields.removeAt(fieldIndex);
+          this.updateFieldOrders();
+        }
+
+        // Recarrega o template para garantir sincronização
+        this.loadTemplate();
+
+        this.toastMessage = {
+          title: 'Sucesso',
+          color: 'bg-emerald-500',
+          message: 'Campo deletado com sucesso',
+        };
+        this.showToastMessage();
+
+        this.fieldToDelete = null;
+      },
+      error: (err) => {
+        const errorMessage = err.error?.error || err.error?.message || err.message || 'Erro ao deletar campo';
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: errorMessage,
+        };
+        this.showToastMessage();
+        this.fieldToDelete = null;
+      },
+    });
   }
 
   moveFieldUp(index: number): void {
@@ -171,11 +255,22 @@ export class EditChecklistTemplateComponent implements OnInit {
           return;
         }
 
+        // Armazena o template original
+        this.originalTemplate = template;
+
+        // Atualiza o estado do campo contractId baseado no isRootUser
+        const contractIdControl = this.form.get('contractId');
+        if (this.isRootUser) {
+          contractIdControl?.enable({ emitEvent: false });
+        } else {
+          contractIdControl?.disable({ emitEvent: false });
+        }
+
         this.form.patchValue({
           name: template.name,
           triggerMoment: template.triggerMoment,
           isRequired: template.isRequired,
-          contractId: template.contractId,
+          contractId: template.contractId || '',
         });
 
         // Limpa os campos existentes e adiciona os do template
@@ -189,7 +284,9 @@ export class EditChecklistTemplateComponent implements OnInit {
               field.label,
               field.fieldType,
               field.options || [],
-              field.order
+              field.order,
+              field.id || `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`, // Usa o ID do campo como tempId para tracking
+              field.id || undefined // fieldId para identificar campos existentes no backend
             )
           );
         });
@@ -209,8 +306,6 @@ export class EditChecklistTemplateComponent implements OnInit {
   }
 
   async loadContracts(): Promise<void> {
-    this.isRootUser = this.userService.isRootUser();
-
     if (this.isRootUser) {
       this.contractService.list().subscribe({
         next: (res: any) => {
@@ -272,29 +367,73 @@ export class EditChecklistTemplateComponent implements OnInit {
         return;
       }
 
-      const formValue = this.form.value;
+      // Habilita temporariamente o campo contractId para garantir que o valor seja incluído
+      const contractIdControl = this.form.get('contractId');
+      const wasDisabled = contractIdControl?.disabled;
+      if (wasDisabled) {
+        contractIdControl?.enable({ emitEvent: false });
+      }
 
-      // Prepara os campos para envio
-      const fields = formValue.fields.map((field: any, index: number) => ({
-        label: field.label,
-        fieldType: field.fieldType,
-        options:
-          field.fieldType === 'LIST'
-            ? field.options
-                .split(',')
-                .map((opt: string) => opt.trim())
-                .filter((opt: string) => opt !== '')
-            : [],
-        order: index + 1,
-      }));
+      // Usa getRawValue() para incluir campos desabilitados
+      const formValue = this.form.getRawValue();
+
+      // Restaura o estado anterior do campo
+      if (wasDisabled) {
+        contractIdControl?.disable({ emitEvent: false });
+      }
+
+      // Prepara os campos para envio (remove tempId e fieldId que são apenas para controle interno)
+      const fields = formValue.fields.map((field: any, index: number) => {
+        const { tempId, fieldId, ...fieldData } = field;
+        return {
+          label: fieldData.label,
+          fieldType: fieldData.fieldType,
+          options:
+            fieldData.fieldType === 'LIST'
+              ? fieldData.options
+                  .split(',')
+                  .map((opt: string) => opt.trim())
+                  .filter((opt: string) => opt !== '')
+              : [],
+          order: index + 1,
+        };
+      });
+
+      // Garante que o contractId seja incluído - pega do control diretamente para garantir
+      let contractId = contractIdControl?.value || formValue.contractId || '';
+      
+      // Se ainda estiver vazio, tenta pegar do template original
+      if (!contractId && this.originalTemplate) {
+        contractId = this.originalTemplate.contractId || '';
+      }
+
+      // Valida se o contractId está presente
+      if (!contractId || contractId.trim() === '') {
+        this.toastMessage = {
+          title: 'Erro',
+          color: 'bg-rose-500',
+          message: 'É necessário selecionar um contrato',
+        };
+        this.showToastMessage();
+        return;
+      }
 
       const templateData = {
         name: formValue.name,
         triggerMoment: formValue.triggerMoment,
         isRequired: formValue.isRequired,
-        contractId: formValue.contractId,
+        contractId: contractId,
         fields,
       };
+
+      console.log('=== DEBUG CHECKLIST TEMPLATE UPDATE ===');
+      console.log('Form valid:', this.form.valid);
+      console.log('ContractId control value:', contractIdControl?.value);
+      console.log('ContractId from getRawValue:', formValue.contractId);
+      console.log('Final contractId:', contractId);
+      console.log('Template data completo:', templateData);
+      console.log('Is Root User:', this.isRootUser);
+      console.log('======================================');
 
       this.checklistService.editTemplate(this.templateId, templateData).subscribe({
         next: () => {
