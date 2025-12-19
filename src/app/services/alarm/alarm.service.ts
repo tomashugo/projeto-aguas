@@ -139,6 +139,7 @@ export class AlarmService {
   checkOperatorAlarms(contractId?: string): void {
     const todayStr = this.getTodayDateString();
 
+    // PRIMEIRO: Carregar alarmes do backend junto com localizações e cestas
     forkJoin({
       locations: this.teamLocationService.getLatestByDate(todayStr).pipe(
         catchError(() => of({ teamLocations: [] }))
@@ -146,7 +147,21 @@ export class AlarmService {
       baskets: this.serviceBasketService.listServiceBaskets(contractId).pipe(
         catchError(() => of({ serviceBaskets: [] }))
       ),
-    }).subscribe(({ locations, baskets }) => {
+      // NOVO: Carregar alarmes do backend antes de criar novos
+      backendAlarms: this.http.get<any>(
+        `${environment.API_URL}/location-alarms${contractId ? `?contractId=${contractId}` : ''}`,
+        this.getHttpOptions()
+      ).pipe(
+        map(response => {
+          const alarmsArray = response?.alarms || [];
+          return alarmsArray.map((a: any) => this.mapAlarmFromBackend(a));
+        }),
+        catchError((error) => {
+          console.error('[AlarmService] Erro ao carregar alarmes do backend:', error);
+          return of([]);
+        })
+      )
+    }).subscribe(({ locations, baskets, backendAlarms }) => {
       const teamLocations: TeamLocation[] = locations?.teamLocations || [];
       const serviceBaskets: any[] = baskets?.serviceBaskets || [];
 
@@ -176,7 +191,8 @@ export class AlarmService {
 
       // Verifica alarmes para cada operador
       const now = new Date();
-      const currentAlarms = this.alarmsSubject.getValue();
+      // MUDANÇA: Usar alarmes do backend em vez do BehaviorSubject local
+      const currentAlarms = backendAlarms;
       const newAlarms: Alarm[] = [];
 
       operatorBasketsMap.forEach((operatorInfo, accountId) => {
@@ -193,7 +209,7 @@ export class AlarmService {
           if (result.shouldAlarm) {
             // Verifica se já existe um alarme ativo do mesmo tipo para este operador
             const existingAlarm = currentAlarms.find(
-              (a) =>
+              (a: Alarm) =>
                 a.accountId === accountId &&
                 a.type === result.type &&
                 a.endedAt === null
@@ -224,13 +240,14 @@ export class AlarmService {
                 isRead: false,
                 minutesSinceLastUpdate: result.minutesSinceLastUpdate,
                 minDistanceFromRoutesKm: result.minDistanceFromRoutesKm,
+                contractId: contractId, // IMPORTANTE: Adiciona contractId ao alarme
               });
             }
           }
         });
 
         // Verifica se alarmes ativos devem ser finalizados
-        currentAlarms.forEach((alarm) => {
+        currentAlarms.forEach((alarm: Alarm) => {
           if (alarm.accountId === accountId && alarm.endedAt === null) {
             const stillActive = alarmResults.some(
               (r) => r.type === alarm.type && r.shouldAlarm
@@ -251,7 +268,7 @@ export class AlarmService {
       const finalAlarms: Alarm[] = [];
 
       // Adiciona alarmes inativos do histórico
-      currentAlarms.forEach((alarm) => {
+      currentAlarms.forEach((alarm: Alarm) => {
         if (alarm.endedAt !== null) {
           // Verifica se não foi atualizado neste ciclo
           const wasUpdated = newAlarms.some((na) => na.id === alarm.id);
@@ -288,40 +305,47 @@ export class AlarmService {
 
     // Identifica alarmes novos e atualizados que precisam ser persistidos
     newAlarms.forEach((alarm) => {
-      const wasActive = currentAlarms.some(
-        (ca) =>
-          ca.id === alarm.id &&
-          ca.accountId === alarm.accountId &&
-          ca.type === alarm.type &&
-          ca.endedAt === null
-      );
-
-      if (wasActive) {
-        // Alarme existente atualizado - persistir
+      // Verifica se é um ID local (gerado pelo frontend) ou do backend
+      const isLocalId = alarm.id.startsWith('alarm_');
+      
+      if (isLocalId) {
+        // ID local - criar novo alarme no backend
+        console.log('[AlarmService] Criando novo alarme no backend:', alarm.operatorName, alarm.type);
         requests.push(
           this.createOrUpdateAlarm(alarm, contractId).pipe(
             catchError((error) => {
-              console.error(
-                `Erro ao persistir alarme atualizado ${alarm.id}:`,
-                error
-              );
-              return of(alarm); // Retorna o alarme local em caso de erro
+              console.error(`[AlarmService] Erro ao criar alarme ${alarm.id}:`, error);
+              return of(alarm);
             })
           )
         );
       } else {
-        // Novo alarme - persistir
-        requests.push(
-          this.createOrUpdateAlarm(alarm, contractId).pipe(
-            catchError((error) => {
-              console.error(
-                `Erro ao persistir novo alarme ${alarm.id}:`,
-                error
-              );
-              return of(alarm); // Retorna o alarme local em caso de erro
-            })
-          )
-        );
+        // ID do backend - verificar se precisa atualizar
+        const backendAlarm = currentAlarms.find(ca => ca.id === alarm.id);
+        
+        if (backendAlarm && this.hasAlarmChanged(backendAlarm, alarm)) {
+          console.log('[AlarmService] Atualizando alarme existente:', alarm.operatorName, alarm.type);
+          requests.push(
+            this.createOrUpdateAlarm(alarm, contractId).pipe(
+              catchError((error) => {
+                console.error(`[AlarmService] Erro ao atualizar alarme ${alarm.id}:`, error);
+                return of(alarm);
+              })
+            )
+          );
+        } else if (!backendAlarm) {
+          // Alarme não encontrado no backend, pode ter sido criado localmente
+          // mas ainda não persistido - criar
+          console.log('[AlarmService] Criando alarme não encontrado no backend:', alarm.operatorName, alarm.type);
+          requests.push(
+            this.createOrUpdateAlarm(alarm, contractId).pipe(
+              catchError((error) => {
+                console.error(`[AlarmService] Erro ao criar alarme ${alarm.id}:`, error);
+                return of(alarm);
+              })
+            )
+          );
+        }
       }
     });
 
@@ -338,15 +362,12 @@ export class AlarmService {
         );
 
         if (endedAlarm) {
-          // Alarme foi finalizado - persistir
+          // Alarme foi finalizado - usar endpoint específico de finalização
+          console.log('[AlarmService] Finalizando alarme:', alarm.operatorName, alarm.type);
           requests.push(
             this.endAlarm(alarm.id).pipe(
               catchError((error) => {
-                console.error(
-                  `Erro ao finalizar alarme ${alarm.id}:`,
-                  error
-                );
-                // Em caso de erro, usar o alarme finalizado localmente
+                console.error(`[AlarmService] Erro ao finalizar alarme ${alarm.id}:`, error);
                 return of(endedAlarm);
               })
             )
@@ -359,10 +380,10 @@ export class AlarmService {
     if (requests.length > 0) {
       forkJoin(requests).subscribe({
         next: (persistedAlarms) => {
-          // Cria um mapa de alarmes persistidos por chave única (accountId + type + endedAt)
+          // Cria um mapa de alarmes persistidos por chave única
           const persistedMap = new Map<string, Alarm>();
           persistedAlarms.forEach((pa) => {
-            const key = `${pa.accountId}_${pa.type}_${pa.endedAt ? 'ended' : 'active'}`;
+            const key = this.getAlarmKey(pa);
             persistedMap.set(key, pa);
           });
 
@@ -373,7 +394,7 @@ export class AlarmService {
 
             // Se não encontrou por ID, tenta por chave única
             if (!persisted) {
-              const key = `${alarm.accountId}_${alarm.type}_${alarm.endedAt ? 'ended' : 'active'}`;
+              const key = this.getAlarmKey(alarm);
               persisted = persistedMap.get(key);
             }
 
@@ -672,6 +693,24 @@ export class AlarmService {
     return `${y}-${m}-${d}`;
   }
 
+  /**
+   * Gera chave única para identificar alarmes por accountId, tipo e status
+   */
+  private getAlarmKey(alarm: { accountId: string; type: AlarmType; endedAt: Date | null }): string {
+    return `${alarm.accountId}_${alarm.type}_${alarm.endedAt ? 'inactive' : 'active'}`;
+  }
+
+  /**
+   * Verifica se um alarme foi modificado
+   */
+  private hasAlarmChanged(oldAlarm: Alarm, newAlarm: Alarm): boolean {
+    return oldAlarm.message !== newAlarm.message ||
+           oldAlarm.minutesSinceLastUpdate !== newAlarm.minutesSinceLastUpdate ||
+           oldAlarm.minDistanceFromRoutesKm !== newAlarm.minDistanceFromRoutesKm ||
+           oldAlarm.isRead !== newAlarm.isRead ||
+           (oldAlarm.endedAt === null) !== (newAlarm.endedAt === null);
+  }
+
   private generateAlarmId(): string {
     return `alarm_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
@@ -699,20 +738,28 @@ export class AlarmService {
       url += `?${params.join('&')}`;
     }
 
-    console.log('[AlarmService] Carregando alarmes da URL:', url);
-
-    return this.http.get<{ alarms: any[] }>(url, this.getHttpOptions()).pipe(
+    return this.http.get<any>(url, this.getHttpOptions()).pipe(
       map((response) => {
-        console.log('[AlarmService] Resposta do backend:', response);
-        const alarms = (response.alarms || []).map((alarm) =>
-          this.mapAlarmFromBackend(alarm)
-        );
-        console.log('[AlarmService] Alarmes mapeados:', alarms.length, alarms);
+        // Tenta diferentes formatos de resposta
+        let alarmsArray: any[] = [];
+        if (Array.isArray(response)) {
+          alarmsArray = response;
+        } else if (response && response.alarms && Array.isArray(response.alarms)) {
+          alarmsArray = response.alarms;
+        } else if (response && response.data && Array.isArray(response.data)) {
+          alarmsArray = response.data;
+        } else {
+          console.warn('[AlarmService] Formato de resposta não reconhecido:', response);
+        }
+        
+        const alarms = alarmsArray.map((alarm) => this.mapAlarmFromBackend(alarm));
+        
         this.alarmsSubject.next(alarms);
+        
         return alarms;
       }),
       catchError((error) => {
-        console.error('Erro ao carregar alarmes do backend:', error);
+        console.error('[AlarmService] Erro ao carregar alarmes do backend:', error);
         return of([]);
       })
     );
@@ -759,7 +806,7 @@ export class AlarmService {
       .pipe(
         map((response) => this.mapAlarmFromBackend(response)),
         catchError((error) => {
-          console.error('Erro ao criar/atualizar alarme no backend:', error);
+          console.error('[AlarmService] Erro ao criar/atualizar alarme no backend:', error);
           throw error;
         })
       );
@@ -855,6 +902,20 @@ export class AlarmService {
    * Converte alarme do formato do backend para o formato local
    */
   private mapAlarmFromBackend(alarm: any): Alarm {
+    // Converte endedAt de forma mais robusta
+    let endedAt: Date | null = null;
+    
+    // Verifica se endedAt existe E não é string vazia
+    if (alarm.endedAt && alarm.endedAt !== '') {
+      const endedAtDate = new Date(alarm.endedAt);
+      // Verifica se a data é válida (não é Invalid Date)
+      if (!isNaN(endedAtDate.getTime())) {
+        endedAt = endedAtDate;
+      } else {
+        console.warn('[AlarmService] endedAt inválido recebido do backend:', alarm.endedAt, 'para alarme:', alarm.id);
+      }
+    }
+
     return {
       id: alarm.id,
       accountId: alarm.accountId,
@@ -866,7 +927,7 @@ export class AlarmService {
       startedAt: alarm.startedAt
         ? new Date(alarm.startedAt)
         : new Date(),
-      endedAt: alarm.endedAt ? new Date(alarm.endedAt) : null,
+      endedAt: endedAt,
       isRead: alarm.isRead || false,
       minutesSinceLastUpdate: alarm.minutesSinceLastUpdate,
       minDistanceFromRoutesKm: alarm.minDistanceFromRoutesKm,
