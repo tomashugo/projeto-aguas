@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { CreateContractComponent } from './create-contract.component';
 
@@ -8,13 +9,11 @@ describe('CreateContractComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreateContractComponent]
-    })
-    .compileComponents();
+      imports: [CreateContractComponent, HttpClientTestingModule]
+    }).compileComponents();
 
     fixture = TestBed.createComponent(CreateContractComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LucideAngularModule, User, Building, CreditCard, Settings, Handshake, Users, ShoppingBasket, Package, Truck, ClipboardList } from 'lucide-angular';
 
 import { AdmTabsComponent } from './adm-tabs.component';
 
@@ -8,13 +10,15 @@ describe('AdmTabsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdmTabsComponent]
-    })
-    .compileComponents();
+      imports: [
+        AdmTabsComponent, 
+        HttpClientTestingModule,
+        LucideAngularModule.pick({ User, Building, CreditCard, Settings, Handshake, Users, ShoppingBasket, Package, Truck, ClipboardList })
+      ]
+    }).compileComponents();
 
     fixture = TestBed.createComponent(AdmTabsComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

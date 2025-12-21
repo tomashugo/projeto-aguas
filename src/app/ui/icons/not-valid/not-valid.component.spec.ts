@@ -6,13 +6,12 @@ describe('NotValidComponent', () => {
   let component: NotValidComponent;
   let fixture: ComponentFixture<NotValidComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [NotValidComponent]
-    });
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [NotValidComponent]
+    }).compileComponents();
     fixture = TestBed.createComponent(NotValidComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

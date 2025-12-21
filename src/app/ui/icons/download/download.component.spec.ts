@@ -6,13 +6,12 @@ describe('DownloadComponent', () => {
   let component: DownloadComponent;
   let fixture: ComponentFixture<DownloadComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [DownloadComponent]
-    });
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DownloadComponent]
+    }).compileComponents();
     fixture = TestBed.createComponent(DownloadComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

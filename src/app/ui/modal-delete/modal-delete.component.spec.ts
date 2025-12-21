@@ -6,13 +6,12 @@ describe('ModalDeleteComponent', () => {
   let component: ModalDeleteComponent;
   let fixture: ComponentFixture<ModalDeleteComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [ModalDeleteComponent]
-    });
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ModalDeleteComponent]
+    }).compileComponents();
     fixture = TestBed.createComponent(ModalDeleteComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

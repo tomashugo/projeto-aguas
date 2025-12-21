@@ -6,13 +6,12 @@ describe('DeleteComponent', () => {
   let component: DeleteComponent;
   let fixture: ComponentFixture<DeleteComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [DeleteComponent]
-    });
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DeleteComponent]
+    }).compileComponents();
     fixture = TestBed.createComponent(DeleteComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

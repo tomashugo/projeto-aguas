@@ -113,7 +113,14 @@ export class AlarmsComponent implements OnInit, OnDestroy {
    */
   private applyFilters(): void {
     // Filtra baseado nos estados dos botões showActive e showInactive
+    // Apenas alarmes que iniciaram hoje são exibidos
     this.filteredAlarms = this.alarms.filter((alarm) => {
+      // Primeiro verifica se o alarme iniciou hoje (UTC-3)
+      // Alarmes de dias anteriores são ignorados
+      if (!this.alarmService.isAlarmStartedToday(alarm)) {
+        return false;
+      }
+
       // Verifica se o alarme está ativo (endedAt é null ou undefined)
       const isActive = this.isAlarmActive(alarm);
       
@@ -251,20 +258,30 @@ export class AlarmsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Retorna contagem de alarmes ativos
+   * Retorna contagem de alarmes ativos que iniciaram hoje (UTC-3)
    */
   get activeCount(): number {
     return this.alarms.filter((a) => {
+      // Verifica se iniciou hoje
+      if (!this.alarmService.isAlarmStartedToday(a)) {
+        return false;
+      }
       // Verifica se endedAt é null, undefined ou não é uma instância válida de Date
       return a.endedAt === null || a.endedAt === undefined;
     }).length;
   }
 
   /**
-   * Retorna contagem de alarmes inativos
+   * Retorna contagem de alarmes inativos que iniciaram hoje (UTC-3)
    */
   get inactiveCount(): number {
-    return this.alarms.filter(a => !this.isAlarmActive(a)).length;
+    return this.alarms.filter(a => {
+      // Verifica se iniciou hoje
+      if (!this.alarmService.isAlarmStartedToday(a)) {
+        return false;
+      }
+      return !this.isAlarmActive(a);
+    }).length;
   }
 
   /**

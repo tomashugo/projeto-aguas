@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CreateSkillComponent } from './create-skill.component';
 
 describe('CreateSkillComponent', () => {
@@ -7,12 +8,11 @@ describe('CreateSkillComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CreateSkillComponent],
+      imports: [CreateSkillComponent, HttpClientTestingModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateSkillComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {

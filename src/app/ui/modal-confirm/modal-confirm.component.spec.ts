@@ -6,10 +6,10 @@ describe('ModalConfirmComponent', () => {
   let component: ModalConfirmComponent;
   let fixture: ComponentFixture<ModalConfirmComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [ModalConfirmComponent]
-    });
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ModalConfirmComponent]
+    }).compileComponents();
     fixture = TestBed.createComponent(ModalConfirmComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

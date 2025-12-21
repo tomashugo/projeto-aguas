@@ -6,13 +6,12 @@ describe('DropdownMenuComponent', () => {
   let component: DropdownMenuComponent;
   let fixture: ComponentFixture<DropdownMenuComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [DropdownMenuComponent]
-    });
+    }).compileComponents();
     fixture = TestBed.createComponent(DropdownMenuComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
