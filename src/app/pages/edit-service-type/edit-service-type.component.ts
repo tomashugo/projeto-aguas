@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule, CircleChevronLeft, Save } from 'lucide-angular';
+import { forkJoin, of } from 'rxjs';
 import { ServiceTypeService } from '../../services/service-type/service-type.service';
 import { ContractService } from '../../services/contract/contract.service';
 import { SkillService } from '../../services/skill/skill.service';
@@ -51,6 +52,8 @@ export class EditServiceTypeComponent implements OnInit {
     estimatedTimeMin: null as number | null,
     estimatedCost: null as number | null,
     estimatedMaterial: '',
+    estimatedReturnSuccess: null as number | null,
+    estimatedReturnFailure: null as number | null,
     priority: 50,
     contractId: '',
     skillId: '',
@@ -82,25 +85,18 @@ export class EditServiceTypeComponent implements OnInit {
     private router: Router
   ) {}
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     // Get service type ID from route params
     this.serviceTypeId = this.route.snapshot.paramMap.get('id') || '';
 
     this.isRootUser = this.userService.isRootUser();
 
+    // Prepare contract observable based on user type
+    let contracts$;
     if (this.isRootUser) {
-      // Load contracts
-      await this.contractService.list().subscribe({
-        next: (res: any) => {
-          res.contracts.forEach((item: ContractModel) => {
-            this.contractData.push(item);
-          });
-          // Initialize filtered list
-          this.filteredContracts = this.contractData;
-        },
-      });
+      contracts$ = this.contractService.list();
     } else {
-      // Non-root: restrict contract options to user's contract
+      // Non-root: use user's contract from account data
       const accountData = this.userService.getAccountData();
       if (accountData && accountData.contractId) {
         if (accountData.contract) {
@@ -132,27 +128,40 @@ export class EditServiceTypeComponent implements OnInit {
         };
         this.showToastMessage();
       }
+      contracts$ = of(null); // Empty observable for non-root users
     }
 
-    // Load skills
-    await this.skillService.list().subscribe({
-      next: (res: any) => {
-        res.skills.forEach((item: SkillModel) => {
+    // Use forkJoin to wait for contracts, skills, and service type to load together
+    // This prevents race conditions where service type data arrives before contracts are loaded
+    forkJoin({
+      contracts: contracts$,
+      skills: this.skillService.list(),
+      serviceType: this.serviceTypeService.getById(this.serviceTypeId)
+    }).subscribe({
+      next: ({ contracts, skills, serviceType: serviceTypeRes }) => {
+        // Process contracts (only for root users)
+        if (this.isRootUser && contracts) {
+          (contracts as any).contracts.forEach((item: ContractModel) => {
+            this.contractData.push(item);
+          });
+          this.filteredContracts = this.contractData;
+        }
+
+        // Process skills
+        (skills as any).skills.forEach((item: SkillModel) => {
           this.skillData.push(item);
         });
-        // Initialize filtered list to empty; will be set after data loads
         this.filteredSkills = [];
-      },
-    });
 
-    // Load service type data
-    this.serviceTypeService.getById(this.serviceTypeId).subscribe({
-      next: (res: any) => {
-        const serviceType = res.serviceType;
+        // Process service type - NOW contracts and skills are guaranteed to be loaded
+        const serviceType = (serviceTypeRes as any).serviceType;
+
         this.model.name = serviceType.name;
         this.model.estimatedTimeMin = serviceType.estimatedTimeMin;
         this.model.estimatedCost = serviceType.estimatedCost;
         this.model.estimatedMaterial = serviceType.estimatedMaterial || '';
+        this.model.estimatedReturnSuccess = serviceType.estimatedReturnSuccess;
+        this.model.estimatedReturnFailure = serviceType.estimatedReturnFailure;
         this.model.priority = serviceType.priority || 50;
         this.model.contractId = serviceType.contractId;
         this.model.skillId = serviceType.skillId || '';
@@ -161,6 +170,7 @@ export class EditServiceTypeComponent implements OnInit {
         const selectedContract = this.contractData.find(
           (c) => c.id === serviceType.contractId
         );
+
         if (selectedContract) {
           this.selectedContractId = selectedContract.id;
           this.contractSearchTerm =
@@ -184,7 +194,7 @@ export class EditServiceTypeComponent implements OnInit {
         );
       },
       error: (err) => {
-        console.error('Error loading service type:', err);
+        console.error('Error loading data:', err);
         this.router.navigate(['/service-types']);
       },
     });
@@ -323,6 +333,8 @@ export class EditServiceTypeComponent implements OnInit {
     const estimatedTimeMin = this.model.estimatedTimeMin;
     const estimatedCost = this.model.estimatedCost;
     const estimatedMaterial = this.model.estimatedMaterial || null;
+    const estimatedReturnSuccess = this.model.estimatedReturnSuccess;
+    const estimatedReturnFailure = this.model.estimatedReturnFailure;
     const priority = this.model.priority;
     const contractId = this.model.contractId;
     const skillId = this.model.skillId || null;
@@ -332,6 +344,8 @@ export class EditServiceTypeComponent implements OnInit {
       estimatedTimeMin,
       estimatedCost,
       estimatedMaterial,
+      estimatedReturnSuccess,
+      estimatedReturnFailure,
       priority,
       contractId,
       skillId,

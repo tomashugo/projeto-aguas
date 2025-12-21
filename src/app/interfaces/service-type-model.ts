@@ -7,6 +7,8 @@ export interface ServiceTypeModel {
   estimatedTimeMin: number | null;
   estimatedCost: number | null;
   estimatedMaterial: string | null;
+  estimatedReturnSuccess: number | null;
+  estimatedReturnFailure: number | null;
   priority: number;
   contractId: string;
   contract: ContractModel;

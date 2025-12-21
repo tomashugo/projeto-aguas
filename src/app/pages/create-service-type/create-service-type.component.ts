@@ -50,6 +50,8 @@ export class CreateServiceTypeComponent implements OnInit {
     estimatedTimeMin: null as number | null,
     estimatedCost: null as number | null,
     estimatedMaterial: '',
+    estimatedReturnSuccess: null as number | null,
+    estimatedReturnFailure: null as number | null,
     priority: 50,
     contractId: '',
     skillId: '',
@@ -321,6 +323,8 @@ export class CreateServiceTypeComponent implements OnInit {
     const estimatedTimeMin = this.model.estimatedTimeMin;
     const estimatedCost = this.model.estimatedCost;
     const estimatedMaterial = this.model.estimatedMaterial || null;
+    const estimatedReturnSuccess = this.model.estimatedReturnSuccess;
+    const estimatedReturnFailure = this.model.estimatedReturnFailure;
     const priority = this.model.priority;
     const contractId = this.model.contractId;
     const skillId = this.model.skillId || null;
@@ -330,6 +334,8 @@ export class CreateServiceTypeComponent implements OnInit {
       estimatedTimeMin,
       estimatedCost,
       estimatedMaterial,
+      estimatedReturnSuccess,
+      estimatedReturnFailure,
       priority,
       contractId,
       skillId,
