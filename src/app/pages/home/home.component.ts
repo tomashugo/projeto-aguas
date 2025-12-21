@@ -84,6 +84,11 @@ export class HomeComponent implements OnInit {
   skillsEconomicData: SkillEconomicData[] = [];
   skillsMap: Map<string, SkillModel> = new Map();
 
+  // Modal de memória de cálculo
+  isCalculationMemoryModalOpen = false;
+  calculationMemory: ReturnType<typeof this.getCalculationMemory> | null = null;
+  isRevenueDetailsExpanded = false;
+
   // Economic filters form - dynamic based on skills
   form = this.fb.group({
     avgProductiveServiceRevenue: [0, [Validators.min(0)]],
@@ -565,6 +570,11 @@ export class HomeComponent implements OnInit {
           this.computeAverageFirstServiceTime();
         this.metrics.averageKmPerTeam = this.computeAverageKmPerTeam();
         this.metrics.averageExecutionTime = this.computeAverageExecutionTime();
+        // Atualiza o valor do form control com a média calculada
+        this.form.controls.avgProductiveServiceRevenue.setValue(
+          this.averageServiceRevenue,
+          { emitEvent: false }
+        );
       },
       error: (error) => {
         console.error('Error loading service baskets:', error);
@@ -576,6 +586,11 @@ export class HomeComponent implements OnInit {
         this.metrics.averageFirstServiceTime = '-';
         this.metrics.averageKmPerTeam = 0;
         this.metrics.averageExecutionTime = '-';
+        // Atualiza o valor do form control com a média calculada (será 0 se não houver dados)
+        this.form.controls.avgProductiveServiceRevenue.setValue(
+          this.averageServiceRevenue,
+          { emitEvent: false }
+        );
       },
     });
   }
@@ -862,8 +877,52 @@ export class HomeComponent implements OnInit {
 
   // Derived economic values
   get productiveServicesQty(): number {
-    // Por enquanto usar valor mockado
-    return this.metrics?.serviceNotes?.executed ?? 0;
+    // Conta serviços "Finalizado" + "Não Inspecionado" (serviços produtivos)
+    return this.executedNotesQty + this.notInspectedNotesQty;
+  }
+
+  get averageServiceRevenue(): number {
+    // Calcula a média dos valores reais dos serviços finalizados
+    const revenueValues: number[] = [];
+
+    this.serviceBaskets.forEach((basket) => {
+      const hasStartedShift =
+        basket.accountId != null ||
+        (basket.account && basket.account.id != null);
+      
+      if (hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
+        basket.orders.forEach((order: any) => {
+          if (!order.status || !order.serviceType) {
+            return;
+          }
+
+          const statusName = order.status.name;
+          let revenueValue: number | null = null;
+
+          if (statusName === 'Finalizado') {
+            // Converte string para número se necessário
+            const rawValue = order.serviceType.estimatedReturnSuccess;
+            revenueValue = rawValue != null ? Number(rawValue) : null;
+          } else if (statusName === 'Não Inspecionado') {
+            // Converte string para número se necessário
+            const rawValue = order.serviceType.estimatedReturnFailure;
+            revenueValue = rawValue != null ? Number(rawValue) : null;
+          }
+
+          // Adiciona apenas se o valor for válido (não null e não undefined)
+          if (revenueValue != null && Number.isFinite(revenueValue) && revenueValue >= 0) {
+            revenueValues.push(revenueValue);
+          }
+        });
+      }
+    });
+
+    if (revenueValues.length === 0) {
+      return 0;
+    }
+
+    const sum = revenueValues.reduce((acc, val) => acc + val, 0);
+    return sum / revenueValues.length;
   }
 
   get teamsInFieldQty(): number {
@@ -915,7 +974,8 @@ export class HomeComponent implements OnInit {
   }
 
   get dailyFinancialResult(): number {
-    const avgRevenue = Number(this.form.value.avgProductiveServiceRevenue) || 0;
+    // Usa a média real calculada dos serviços ao invés do input manual
+    const avgRevenue = this.averageServiceRevenue;
     const revenue = (this.productiveServicesQty || 0) * avgRevenue;
 
     // Custo das equipes alocadas + custo diário da operação (equipes não alocadas)
@@ -993,6 +1053,248 @@ export class HomeComponent implements OnInit {
   get idleVehiclesQty(): number {
     // Total teams minus teams with active service baskets
     return this.teams.length - this.allocatedTeamIds.size;
+  }
+
+  // Memória de cálculo
+  getCalculationMemory(): {
+    revenue: {
+      productiveServicesQty: number;
+      averageRevenue: number;
+      totalRevenue: number;
+      servicesBreakdown: Array<{
+        status: string;
+        count: number;
+        totalValue: number;
+      }>;
+      serviceTypeBreakdown: Array<{
+        serviceTypeName: string;
+        serviceTypeId: string;
+        status: string;
+        count: number;
+        unitReturn: number;
+        totalReturn: number;
+      }>;
+    };
+    costs: {
+      allocatedTeams: {
+        qty: number;
+        dailyCost: number;
+        totalCost: number;
+        breakdown: Array<{
+          skillName: string;
+          qty: number;
+          dailyCost: number;
+          totalCost: number;
+        }>;
+      };
+      unallocatedTeams: {
+        qty: number;
+        dailyCost: number;
+        totalCost: number;
+        breakdown: Array<{
+          skillName: string;
+          qty: number;
+          dailyCost: number;
+          totalCost: number;
+        }>;
+      };
+    };
+    result: number;
+  } {
+    // Calcular receita
+    const executedCount = this.executedNotesQty;
+    const notInspectedCount = this.notInspectedNotesQty;
+    const productiveServicesQty = executedCount + notInspectedCount;
+    const averageRevenue = this.averageServiceRevenue;
+    const totalRevenue = productiveServicesQty * averageRevenue;
+
+    // Detalhamento dos serviços
+    const servicesBreakdown: Array<{
+      status: string;
+      count: number;
+      totalValue: number;
+    }> = [];
+
+    // Detalhamento por tipo de serviço
+    const serviceTypeMap = new Map<string, {
+      serviceTypeName: string;
+      serviceTypeId: string;
+      status: string;
+      count: number;
+      unitReturn: number;
+      totalReturn: number;
+    }>();
+
+    let executedTotal = 0;
+    let notInspectedTotal = 0;
+
+    this.serviceBaskets.forEach((basket) => {
+      const hasStartedShift =
+        basket.accountId != null ||
+        (basket.account && basket.account.id != null);
+      
+      if (hasStartedShift && basket.orders && Array.isArray(basket.orders)) {
+        basket.orders.forEach((order: any) => {
+          if (!order.status || !order.serviceType) {
+            return;
+          }
+
+          const statusName = order.status.name;
+          let revenueValue: number | null = null;
+
+          if (statusName === 'Finalizado') {
+            // Converte string para número se necessário
+            const rawValue = order.serviceType.estimatedReturnSuccess;
+            revenueValue = rawValue != null ? Number(rawValue) : null;
+            if (revenueValue != null && Number.isFinite(revenueValue) && revenueValue >= 0) {
+              executedTotal += revenueValue;
+              
+              // Agrupar por tipo de serviço
+              const key = `${order.serviceType.id}_${statusName}`;
+              const existing = serviceTypeMap.get(key);
+              if (existing) {
+                existing.count++;
+                existing.totalReturn += revenueValue;
+              } else {
+                serviceTypeMap.set(key, {
+                  serviceTypeName: order.serviceType.name || 'Desconhecido',
+                  serviceTypeId: order.serviceType.id,
+                  status: statusName,
+                  count: 1,
+                  unitReturn: revenueValue,
+                  totalReturn: revenueValue,
+                });
+              }
+            }
+          } else if (statusName === 'Não Inspecionado') {
+            // Converte string para número se necessário
+            const rawValue = order.serviceType.estimatedReturnFailure;
+            revenueValue = rawValue != null ? Number(rawValue) : null;
+            if (revenueValue != null && Number.isFinite(revenueValue) && revenueValue >= 0) {
+              notInspectedTotal += revenueValue;
+              
+              // Agrupar por tipo de serviço
+              const key = `${order.serviceType.id}_${statusName}`;
+              const existing = serviceTypeMap.get(key);
+              if (existing) {
+                existing.count++;
+                existing.totalReturn += revenueValue;
+              } else {
+                serviceTypeMap.set(key, {
+                  serviceTypeName: order.serviceType.name || 'Desconhecido',
+                  serviceTypeId: order.serviceType.id,
+                  status: statusName,
+                  count: 1,
+                  unitReturn: revenueValue,
+                  totalReturn: revenueValue,
+                });
+              }
+            }
+          }
+        });
+      }
+    });
+
+    if (executedCount > 0) {
+      servicesBreakdown.push({
+        status: 'Finalizado',
+        count: executedCount,
+        totalValue: executedTotal,
+      });
+    }
+
+    if (notInspectedCount > 0) {
+      servicesBreakdown.push({
+        status: 'Não Inspecionado',
+        count: notInspectedCount,
+        totalValue: notInspectedTotal,
+      });
+    }
+
+    // Converter map para array
+    // unitReturn já está correto pois todos os serviços do mesmo tipo com o mesmo status têm o mesmo valor unitário
+    const serviceTypeBreakdown = Array.from(serviceTypeMap.values());
+
+    // Calcular custos das equipes alocadas
+    const allocatedBreakdown: Array<{
+      skillName: string;
+      qty: number;
+      dailyCost: number;
+      totalCost: number;
+    }> = [];
+
+    let allocatedTotalCost = 0;
+    this.skillsEconomicData.forEach((skill) => {
+      if (skill.allocatedTeams > 0) {
+        const dailyCost = this.getSkillDailyCost(skill.skillId);
+        const totalCost = skill.allocatedTeams * dailyCost;
+        allocatedTotalCost += totalCost;
+        allocatedBreakdown.push({
+          skillName: skill.skillName,
+          qty: skill.allocatedTeams,
+          dailyCost: dailyCost,
+          totalCost: totalCost,
+        });
+      }
+    });
+
+    // Calcular custos das equipes não alocadas
+    const unallocatedBreakdown: Array<{
+      skillName: string;
+      qty: number;
+      dailyCost: number;
+      totalCost: number;
+    }> = [];
+
+    let unallocatedTotalCost = 0;
+    this.skillsEconomicData.forEach((skill) => {
+      if (skill.unallocatedTeams > 0) {
+        const dailyCost = this.getSkillDailyCost(skill.skillId);
+        const totalCost = skill.unallocatedTeams * dailyCost;
+        unallocatedTotalCost += totalCost;
+        unallocatedBreakdown.push({
+          skillName: skill.skillName,
+          qty: skill.unallocatedTeams,
+          dailyCost: dailyCost,
+          totalCost: totalCost,
+        });
+      }
+    });
+
+    return {
+      revenue: {
+        productiveServicesQty: productiveServicesQty,
+        averageRevenue: averageRevenue,
+        totalRevenue: totalRevenue,
+        servicesBreakdown: servicesBreakdown,
+        serviceTypeBreakdown: serviceTypeBreakdown,
+      },
+      costs: {
+        allocatedTeams: {
+          qty: this.teamsInFieldQty,
+          dailyCost: this.teamsInFieldQty > 0 ? allocatedTotalCost / this.teamsInFieldQty : 0,
+          totalCost: allocatedTotalCost,
+          breakdown: allocatedBreakdown,
+        },
+        unallocatedTeams: {
+          qty: this.unallocatedTeamsQty,
+          dailyCost: this.unallocatedTeamsQty > 0 ? unallocatedTotalCost / this.unallocatedTeamsQty : 0,
+          totalCost: unallocatedTotalCost,
+          breakdown: unallocatedBreakdown,
+        },
+      },
+      result: this.dailyFinancialResult,
+    };
+  }
+
+  openCalculationMemoryModal(): void {
+    this.calculationMemory = this.getCalculationMemory();
+    this.isCalculationMemoryModalOpen = true;
+    this.isRevenueDetailsExpanded = false; // Resetar estado de expansão
+  }
+
+  closeCalculationMemoryModal(): void {
+    this.isCalculationMemoryModalOpen = false;
   }
 
   toggleParamsCollapsed(): void {

@@ -67,7 +67,7 @@ export class AdmTabsComponent implements OnInit {
       requiresRoot: false,
     },
     {
-      name: 'Status Serviço',
+      name: 'Status',
       route: '/statuses',
       icon: 'blocks',
       requiresRoot: true,

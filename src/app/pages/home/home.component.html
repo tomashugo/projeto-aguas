@@ -141,7 +141,8 @@
               <input
                 currencyBr
                 min="0"
-                class="block w-full rounded-md border border-gray-300 bg-white pl-8 pr-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-700/50 dark:bg-gray-800 dark:text-gray-100"
+                [disabled]="true"
+                class="block w-full rounded-md border border-gray-300 bg-gray-100 pl-8 pr-3 py-2 text-sm shadow-sm cursor-not-allowed dark:border-gray-700/50 dark:bg-gray-700/50 dark:text-gray-300"
                 [formControl]="form.controls.avgProductiveServiceRevenue"
               />
             </div>
@@ -156,13 +157,15 @@
             [ngClass]="
               dailyFinancialResult >= 0 ? 'text-green-600' : 'text-red-600'
             "
-            class="text-2xl font-semibold"
+            class="text-2xl font-semibold cursor-pointer hover:underline"
+            (click)="openCalculationMemoryModal()"
+            title="Clique para ver a memória de cálculo"
           >
             {{ dailyFinancialResult | number : "1.2-2" }}
           </div>
           <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
             Fórmula: Serviços produtivos ({{ productiveServicesQty }}) x Retorno
-            médio - Custo equipes alocadas ({{ teamsInFieldQty }}) - Custo
+            médio calculado ({{ averageServiceRevenue | number : "1.2-2" }}) - Custo equipes alocadas ({{ teamsInFieldQty }}) - Custo
             equipes não alocadas ({{ unallocatedTeamsQty }})
           </div>
         </div>
@@ -241,7 +244,7 @@
             <dt>
               <div class="absolute rounded-md bg-red-500 p-3">
                 <lucide-angular
-                  name="circle-slash"
+                  name="truck"
                   color="white"
                   class="my-icon"
                 ></lucide-angular>
@@ -325,7 +328,7 @@
             <dt>
               <div class="absolute rounded-md bg-orange-500 p-3">
                 <lucide-angular
-                  name="file-minus"
+                  name="file-text"
                   color="white"
                   class="my-icon"
                 ></lucide-angular>
@@ -581,4 +584,274 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal de Memória de Cálculo -->
+  @if (isCalculationMemoryModalOpen) {
+  <div
+    class="fixed inset-0 z-50 overflow-y-auto"
+    aria-labelledby="modal-title"
+    role="dialog"
+    aria-modal="true"
+    (click)="closeCalculationMemoryModal()"
+  >
+    <!-- Backdrop -->
+    <div
+      class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+    ></div>
+
+    <!-- Modal -->
+    <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+      <div
+        class="flex min-h-full items-center justify-center p-4 text-center sm:p-0"
+        (click)="$event.stopPropagation()"
+      >
+        <div
+          class="relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-4xl dark:bg-gray-800"
+        >
+          <!-- Header -->
+          <div class="bg-gray-50 px-4 pb-4 pt-5 sm:px-6 sm:pb-4 dark:bg-gray-700/50">
+            <div class="flex items-center justify-between">
+              <h3
+                class="text-lg font-semibold leading-6 text-gray-900 dark:text-white"
+                id="modal-title"
+              >
+                Memória de Cálculo - Resultado Financeiro Diário
+              </h3>
+              <button
+                type="button"
+                (click)="closeCalculationMemoryModal()"
+                class="rounded-md bg-white text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:bg-gray-700 dark:hover:text-gray-300"
+              >
+                <span class="sr-only">Fechar</span>
+                <svg
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="px-4 pb-4 pt-5 sm:p-6">
+            @if (calculationMemory) {
+            <!-- Resultado Final -->
+            <div class="mb-6 rounded-lg border-2 p-4" [ngClass]="calculationMemory.result >= 0 ? 'border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20' : 'border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20'">
+              <div class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Resultado Final
+              </div>
+              <div class="text-3xl font-bold" [ngClass]="calculationMemory.result >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">
+                R$ {{ calculationMemory.result | number : "1.2-2" }}
+              </div>
+            </div>
+
+            <!-- Receita -->
+            <div class="mb-6">
+              <div class="mb-3 flex items-center justify-between">
+                <h4 class="text-base font-semibold text-gray-900 dark:text-white">
+                  Receita
+                </h4>
+                @if (calculationMemory.revenue.serviceTypeBreakdown.length > 0) {
+                <button
+                  type="button"
+                  (click)="isRevenueDetailsExpanded = !isRevenueDetailsExpanded"
+                  class="flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+                >
+                  <span>{{ isRevenueDetailsExpanded ? 'Ocultar' : 'Ver' }} detalhes</span>
+                  <svg
+                    class="h-4 w-4 transition-transform"
+                    [class.rotate-180]="isRevenueDetailsExpanded"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+                }
+              </div>
+              <div class="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700/30">
+                <div class="flex justify-between text-sm">
+                  <span class="text-gray-600 dark:text-gray-400">Serviços Produtivos:</span>
+                  <span class="font-medium text-gray-900 dark:text-white">{{ calculationMemory.revenue.productiveServicesQty }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                  <span class="text-gray-600 dark:text-gray-400">Retorno Médio:</span>
+                  <span class="font-medium text-gray-900 dark:text-white">R$ {{ calculationMemory.revenue.averageRevenue | number : "1.2-2" }}</span>
+                </div>
+                <div class="border-t border-gray-300 pt-2 dark:border-gray-600">
+                  <div class="flex justify-between text-sm font-semibold">
+                    <span class="text-gray-900 dark:text-white">Total Receita:</span>
+                    <span class="text-green-600 dark:text-green-400">R$ {{ calculationMemory.revenue.totalRevenue | number : "1.2-2" }}</span>
+                  </div>
+                </div>
+                
+                @if (calculationMemory.revenue.servicesBreakdown.length > 0) {
+                <div class="mt-3 space-y-1">
+                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Detalhamento por Status:</div>
+                  @for (item of calculationMemory.revenue.servicesBreakdown; track item.status) {
+                  <div class="flex justify-between text-xs">
+                    <span class="text-gray-600 dark:text-gray-400">{{ item.status }} ({{ item.count }}):</span>
+                    <span class="font-medium text-gray-900 dark:text-white">R$ {{ item.totalValue | number : "1.2-2" }}</span>
+                  </div>
+                  }
+                </div>
+                }
+
+                <!-- Detalhamento por Tipo de Serviço (Expandido) -->
+                @if (isRevenueDetailsExpanded && calculationMemory.revenue.serviceTypeBreakdown.length > 0) {
+                <div class="mt-4 space-y-2 border-t border-gray-300 pt-3 dark:border-gray-600">
+                  <div class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                    Detalhamento por Tipo de Serviço:
+                  </div>
+                  <div class="space-y-2">
+                    @for (item of calculationMemory.revenue.serviceTypeBreakdown; track item.serviceTypeId + item.status) {
+                    <div class="rounded-md border border-gray-200 bg-white p-2 dark:border-gray-600 dark:bg-gray-800">
+                      <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                          <div class="text-xs font-medium text-gray-900 dark:text-white">
+                            {{ item.serviceTypeName }}
+                          </div>
+                          <div class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Status: {{ item.status }}
+                          </div>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-xs text-gray-600 dark:text-gray-400">
+                            Qtd: {{ item.count }}
+                          </div>
+                          <div class="text-xs text-gray-600 dark:text-gray-400">
+                            Unit: R$ {{ item.unitReturn | number : "1.2-2" }}
+                          </div>
+                          <div class="mt-1 text-xs font-semibold text-green-600 dark:text-green-400">
+                            Total: R$ {{ item.totalReturn | number : "1.2-2" }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    }
+                  </div>
+                </div>
+                }
+              </div>
+            </div>
+
+            <!-- Custos -->
+            <div class="mb-6">
+              <h4 class="mb-3 text-base font-semibold text-gray-900 dark:text-white">
+                Custos
+              </h4>
+              
+              <!-- Equipes Alocadas -->
+              <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700/30">
+                <div class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Equipes Alocadas
+                </div>
+                <div class="space-y-2">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Quantidade:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ calculationMemory.costs.allocatedTeams.qty }}</span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Custo Diário Médio:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">R$ {{ calculationMemory.costs.allocatedTeams.dailyCost | number : "1.2-2" }}</span>
+                  </div>
+                  @if (calculationMemory.costs.allocatedTeams.breakdown.length > 0) {
+                  <div class="mt-2 space-y-1 border-t border-gray-300 pt-2 dark:border-gray-600">
+                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Por Skill:</div>
+                    @for (item of calculationMemory.costs.allocatedTeams.breakdown; track item.skillName) {
+                    <div class="flex justify-between text-xs">
+                      <span class="text-gray-600 dark:text-gray-400">{{ item.skillName }} ({{ item.qty }}):</span>
+                      <span class="font-medium text-gray-900 dark:text-white">R$ {{ item.totalCost | number : "1.2-2" }}</span>
+                    </div>
+                    }
+                  </div>
+                  }
+                  <div class="border-t border-gray-300 pt-2 dark:border-gray-600">
+                    <div class="flex justify-between text-sm font-semibold">
+                      <span class="text-gray-900 dark:text-white">Total:</span>
+                      <span class="text-red-600 dark:text-red-400">R$ {{ calculationMemory.costs.allocatedTeams.totalCost | number : "1.2-2" }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Equipes Não Alocadas -->
+              <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-700/30">
+                <div class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Equipes Não Alocadas
+                </div>
+                <div class="space-y-2">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Quantidade:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">{{ calculationMemory.costs.unallocatedTeams.qty }}</span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Custo Diário Médio:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">R$ {{ calculationMemory.costs.unallocatedTeams.dailyCost | number : "1.2-2" }}</span>
+                  </div>
+                  @if (calculationMemory.costs.unallocatedTeams.breakdown.length > 0) {
+                  <div class="mt-2 space-y-1 border-t border-gray-300 pt-2 dark:border-gray-600">
+                    <div class="text-xs font-medium text-gray-500 dark:text-gray-400">Por Skill:</div>
+                    @for (item of calculationMemory.costs.unallocatedTeams.breakdown; track item.skillName) {
+                    <div class="flex justify-between text-xs">
+                      <span class="text-gray-600 dark:text-gray-400">{{ item.skillName }} ({{ item.qty }}):</span>
+                      <span class="font-medium text-gray-900 dark:text-white">R$ {{ item.totalCost | number : "1.2-2" }}</span>
+                    </div>
+                    }
+                  </div>
+                  }
+                  <div class="border-t border-gray-300 pt-2 dark:border-gray-600">
+                    <div class="flex justify-between text-sm font-semibold">
+                      <span class="text-gray-900 dark:text-white">Total:</span>
+                      <span class="text-red-600 dark:text-red-400">R$ {{ calculationMemory.costs.unallocatedTeams.totalCost | number : "1.2-2" }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fórmula -->
+            <div class="rounded-lg border border-gray-200 bg-blue-50 p-4 dark:border-gray-700 dark:bg-blue-900/20">
+              <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                Fórmula:
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-400 font-mono">
+                Resultado = Receita - Custo Equipes Alocadas - Custo Equipes Não Alocadas
+              </div>
+              <div class="text-sm text-gray-600 dark:text-gray-400 font-mono mt-1">
+                {{ calculationMemory.result | number : "1.2-2" }} = {{ calculationMemory.revenue.totalRevenue | number : "1.2-2" }} - {{ calculationMemory.costs.allocatedTeams.totalCost | number : "1.2-2" }} - {{ calculationMemory.costs.unallocatedTeams.totalCost | number : "1.2-2" }}
+              </div>
+            </div>
+            }
+          </div>
+
+          <!-- Footer -->
+          <div class="bg-gray-50 px-4 py-3 sm:px-6 dark:bg-gray-700/50">
+            <button
+              type="button"
+              (click)="closeCalculationMemoryModal()"
+              class="inline-flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
 </div>
