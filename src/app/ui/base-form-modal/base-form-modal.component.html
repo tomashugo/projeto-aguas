@@ -1,0 +1,298 @@
+<div
+  id="base-form-modal"
+  class="relative hidden z-10"
+  aria-labelledby="modal-title"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+  <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+    <div
+      class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0"
+    >
+      <div
+        class="relative transform overflow-hidden rounded-lg bg-white px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl sm:p-6 dark:bg-gray-800"
+      >
+        <div class="px-4 py-5 sm:p-6">
+          <h3
+            class="text-base font-semibold leading-6 text-gray-900 dark:text-white mb-4"
+            id="modal-title"
+          >
+            {{ isEditMode ? 'Editar Base' : 'Nova Base' }}
+          </h3>
+
+          <form #baseForm="ngForm" (ngSubmit)="onSubmit()">
+            <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-6">
+              <!-- Nome (obrigatório) -->
+              <div class="col-span-full">
+                <label
+                  for="name"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Nome *</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="name"
+                    type="text"
+                    name="name"
+                    [(ngModel)]="model.name"
+                    (ngModelChange)="updateCanSave()"
+                    required
+                    [class.border-red-500]="errors['name']"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                  @if (errors['name']) {
+                  <p class="mt-1 text-sm text-red-600">{{ errors['name'] }}</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Rua -->
+              <div class="col-span-4">
+                <label
+                  for="street"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Rua</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="street"
+                    type="text"
+                    name="street"
+                    [(ngModel)]="model.street"
+                    (blur)="onAddressFieldChange()"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- Número -->
+              <div class="col-span-2">
+                <label
+                  for="number"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Número</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="number"
+                    type="text"
+                    name="number"
+                    [(ngModel)]="model.number"
+                    (blur)="onAddressFieldChange()"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- Complemento -->
+              <div class="col-span-full">
+                <label
+                  for="complement"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Complemento</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="complement"
+                    type="text"
+                    name="complement"
+                    [(ngModel)]="model.complement"
+                    (blur)="onAddressFieldChange()"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- CEP -->
+              <div class="col-span-2">
+                <label
+                  for="zipCode"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >CEP</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="zipCode"
+                    type="text"
+                    name="zipCode"
+                    [(ngModel)]="model.zipCode"
+                    (blur)="onAddressFieldChange()"
+                    placeholder="00000-000"
+                    [class.border-red-500]="errors['zipCode']"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                  @if (errors['zipCode']) {
+                  <p class="mt-1 text-sm text-red-600">{{ errors['zipCode'] }}</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Bairro -->
+              <div class="col-span-4">
+                <label
+                  for="neighborhood"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Bairro</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="neighborhood"
+                    type="text"
+                    name="neighborhood"
+                    [(ngModel)]="model.neighborhood"
+                    (blur)="onAddressFieldChange()"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- Cidade -->
+              <div class="col-span-4">
+                <label
+                  for="city"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Cidade</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="city"
+                    type="text"
+                    name="city"
+                    [(ngModel)]="model.city"
+                    (blur)="onAddressFieldChange()"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- Estado -->
+              <div class="col-span-2">
+                <label
+                  for="state"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Estado</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="state"
+                    type="text"
+                    name="state"
+                    [(ngModel)]="model.state"
+                    (blur)="onAddressFieldChange()"
+                    maxlength="2"
+                    placeholder="RJ"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <!-- Latitude -->
+              <div class="col-span-3">
+                <label
+                  for="latitude"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Latitude</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="latitude"
+                    type="number"
+                    step="any"
+                    name="latitude"
+                    [(ngModel)]="model.latitude"
+                    [disabled]="!isEditMode"
+                    placeholder="-22.9068"
+                    [class.border-red-500]="errors['latitude']"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-500 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
+                  />
+                  @if (errors['latitude']) {
+                  <p class="mt-1 text-sm text-red-600">{{ errors['latitude'] }}</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Longitude -->
+              <div class="col-span-3">
+                <label
+                  for="longitude"
+                  class="block text-sm/6 font-medium text-gray-900 dark:text-white"
+                  >Longitude</label
+                >
+                <div class="mt-2">
+                  <input
+                    id="longitude"
+                    type="number"
+                    step="any"
+                    name="longitude"
+                    [(ngModel)]="model.longitude"
+                    [disabled]="!isEditMode"
+                    placeholder="-43.1729"
+                    [class.border-red-500]="errors['longitude']"
+                    class="block w-full rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10 dark:placeholder:text-gray-500 dark:focus:outline-indigo-500 disabled:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-500 dark:disabled:bg-gray-700 dark:disabled:text-gray-400"
+                  />
+                  @if (errors['longitude']) {
+                  <p class="mt-1 text-sm text-red-600">{{ errors['longitude'] }}</p>
+                  }
+                </div>
+              </div>
+
+              <!-- Feedback de Geocoding -->
+              @if (!isEditMode) {
+              <div class="col-span-full">
+                @if (isLoadingGeocode) {
+                <div class="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400">
+                  <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span>Buscando coordenadas...</span>
+                </div>
+                } @else if (geocodeError) {
+                <div class="text-sm text-red-600 dark:text-red-400">
+                  {{ geocodeError }}
+                </div>
+                } @else if (model.latitude && model.longitude) {
+                <div class="text-sm text-emerald-600 dark:text-emerald-400">
+                  ✓ Coordenadas carregadas com sucesso
+                </div>
+                }
+              </div>
+              }
+            </div>
+
+            <div
+              class="mt-6 flex items-center justify-end gap-x-4 border-t border-gray-900/10 pt-4 dark:border-white/10"
+            >
+              <button
+                type="button"
+                (click)="hideModal()"
+                class="text-sm/6 font-semibold text-gray-900 dark:text-white hover:text-gray-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                [disabled]="!canSave"
+                class="rounded-md bg-indigo-600 px-3 py-2 text-sm/6 font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              >
+                @if (isLoadingGeocode) {
+                  <span class="flex items-center gap-2">
+                    <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Carregando...
+                  </span>
+                } @else {
+                  {{ isEditMode ? 'Atualizar' : 'Salvar' }}
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
