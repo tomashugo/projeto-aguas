@@ -1,66 +1,57 @@
-# MyApp
+# Aria — Web Console (Frontend)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.2.4.
+> **Aria** is a field-service management and route-optimization tool for utilities. It manages field service notes, matches jobs to field teams by skill, and builds optimized multi-stop routes — reducing kilometres driven, keeping priority services on track, and using field labour more effectively.
 
-## Development server
+This repository is the **web console** used by planners and dispatchers. It talks to the [Aria backend](https://github.com/tomashugo/projeto-aguas-backend), and the work it plans is executed in the [Aria field app](https://github.com/tomashugo/aria-app).
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## What it does
 
-## Environment Configuration
+- **Control Center** — live view of execution pace for service notes, with on-track / off-track status.
+- **Service basket** — create, view and manage service notes (`service-basket`, `service-basket/view/:id`), including attachments (images/video), order and route sequence.
+- **Route planning** — create optimized routes (`create-route`) and inspect them in detail (`route-detail/:id`), with route paths drawn on Google Maps, marker clustering and polylines.
+- **Multi-route optimization** — multi-router service backed by the backend routing engine, which implements TSP, CVRP, VRPTW, MDHVRPTW and PDPTW (see the backend README for the algorithms).
+- **Planning data** — manage plans, contracts, business partners, contacts, teams, team locations, skills, vehicles, warehouses, materials and service types.
+- **Spreadsheet import** — import service data from `.xlsx` files.
+- **Operations** — alarms (`alarmes`), base data (`base`), admin area (`adm`) and login.
 
-This project uses environment variables for configuration. Before running the application, you need to configure the following files:
+## Tech stack
 
-### Setting up Google Maps API Key
+- **Angular 20** (`@angular/core ^20.3.3`), **TypeScript ~5.9**
+- **Google Maps** — `@angular/google-maps`, `@googlemaps/js-api-loader`, `@googlemaps/markerclusterer`, `@mapbox/polyline`
+- **Styling** — Tailwind CSS, Flowbite, Lucide icons
+- **Data** — RxJS, `xlsx` for spreadsheet import, `date-fns`
+- **Tests** — Jasmine / Karma (`ng test`)
 
-1. **Copy the template file** to create your local environment files:
+Domain models live in `src/domain/models/` (`Job`, `Route`, `Shipment`, `Vehicle`, `Skill`, `TimeWindow`, `Break`, `Cost`, …). The routing protocol (VROOM DTOs) lives in `src/data/protocols/vroom/`, and API access in `src/app/services/` (`multi-router`, `plan`, `order`, `skill`, `team`, `team-location`, `google-maps-loader`, …).
 
-   ```bash
-   cp src/environments/environment.template.ts src/environments/environment.development.ts
-   cp src/environments/environment.template.ts src/environments/environment.ts
-   ```
+## Getting started
 
-2. **Get your Google Maps API Key** from [Google Cloud Console](https://console.cloud.google.com/)
+Prerequisites: Node.js and npm.
 
-3. **Configure the API key** in the environment files:
+```bash
+npm install
+```
 
-   - For development: `src/environments/environment.development.ts`
-   - For production: `src/environments/environment.ts`
+### Google Maps API key
 
-   Replace `YOUR_GOOGLE_MAPS_API_KEY_HERE` with your actual API key.
+This project uses environment files for configuration. Before running it:
 
-4. **Configure API restrictions** in Google Cloud Console:
-   - Go to "APIs & Services" > "Credentials"
-   - Select your API key
-   - Under "API restrictions", select "Restrict key"
-   - Add only "Maps JavaScript API"
-   - Under "Application restrictions", add your domain(s) for HTTP referrers:
-     - `localhost:*` (for local development)
-     - `yourdomain.com/*` (for production)
+```bash
+cp src/environments/environment.template.ts src/environments/environment.development.ts
+cp src/environments/environment.template.ts src/environments/environment.ts
+```
 
-### Important Security Notes
+Get a key in the [Google Cloud Console](https://console.cloud.google.com/) and put it in the environment files as `YOUR_GOOGLE_MAPS_API_KEY_HERE`. Never commit a real key — `environment.ts` is already in `.gitignore`.
 
-- **NEVER commit your actual API keys to the repository**
-- The `environment.ts` file is already in `.gitignore`
-- Always use the template file as a reference for new developers
-- Regenerate your API key if it has been exposed publicly
-- Set up billing alerts in Google Cloud Console to monitor usage
+### Run
 
-## Code scaffolding
+```bash
+npm start        # ng serve --configuration development → http://localhost:4200/
+npm run build    # production build into dist/
+npm test         # unit tests via Karma
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Related repositories
 
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- Backend (TypeScript, Express, Prisma, routing engine): https://github.com/tomashugo/projeto-aguas-backend
+- Field app (Expo / React Native, Android): https://github.com/tomashugo/aria-app
